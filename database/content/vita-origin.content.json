@@ -1,0 +1,437 @@
+{
+    "version": "vita-origin-v1",
+    "studio": {
+        "hero_eyebrow": "Beverage company",
+        "hero_title": "Refreshment made with care.",
+        "hero_body": "Vita-Origin produces drinking water, electrolyte drinks and fruit juice. Product details, nutrition information and certifications are published only after client approval through the admin panel.",
+        "intro": "Vita-Origin is a beverage manufacturer. This website shares approved product information and ways to enquire. Operational formulas and unpublished claims are never shown publicly.",
+        "why_items": [
+            {
+                "title": "Water, electrolytes and juice",
+                "body": "Product families are managed in the catalogue. Ingredients and claims appear only when approved."
+            },
+            {
+                "title": "Traceable operations",
+                "body": "Procurement, production and quality records stay inside the operations platform."
+            },
+            {
+                "title": "Partner enquiries",
+                "body": "Distributors and customers can reach the team through contact forms. Pricing is confirmed in writing."
+            }
+        ],
+        "process_steps": [
+            {
+                "title": "Discover",
+                "body": "Browse approved product information.",
+                "timeframe": ""
+            },
+            {
+                "title": "Enquire",
+                "body": "Send a distributor or customer enquiry.",
+                "timeframe": ""
+            },
+            {
+                "title": "Fulfil",
+                "body": "Orders follow credit, stock and quality release rules.",
+                "timeframe": ""
+            }
+        ],
+        "cta_title": "Talk to Vita-Origin",
+        "cta_body": "Ask about distribution, product availability or partnership. We reply by email.",
+        "cta_label": "Contact us",
+        "seo_title": "Vita-Origin \u2014 beverages",
+        "seo_description": "Vita-Origin manufactures drinking water, electrolyte drinks and fruit juice. Contact us for distribution and product information.",
+        "page_copy": {
+            "brand_line": "Vita-Origin",
+            "payment_terms": "",
+            "revision_policy": "",
+            "offers_lead": "",
+            "offers_intro": "",
+            "method_title": "Talk, build, launch",
+            "why_title": "What you can count on",
+            "faq_title": "Before you book",
+            "problem_title": "",
+            "problem_body": "",
+            "stakes_body": "",
+            "router_title": "Not sure where to start?",
+            "nav_cta": "Contact us",
+            "services_title": "Products",
+            "services_lead": "",
+            "services_cta": "Contact the studio",
+            "services_cta_body": "",
+            "services_seo_title": "Services",
+            "services_seo_description": "Services from :brand.",
+            "offers_seo_title": "Offers",
+            "offers_seo_description": "",
+            "contact_title": "Contact Vita-Origin",
+            "contact_lead": "Send a message about products, distribution or support.",
+            "contact_seo_title": "Contact",
+            "contact_seo_description": "Send a message to :brand.",
+            "inquiry_title": "Distributor enquiry",
+            "inquiry_lead": "Tell us about your territory and the products you are interested in. Pricing and terms are confirmed in writing.",
+            "inquiry_seo_title": "Contact us",
+            "inquiry_seo_description": "Send a project inquiry to :brand.",
+            "portfolio_lead": "",
+            "demos_lead": "",
+            "footer_invitation": "Contact the studio",
+            "studio_eyebrow": "Vita-Origin",
+            "studio_stamp": "From the studio",
+            "studio_film_title": "",
+            "studio_film_caption": "",
+            "studio_film_url": "",
+            "studio_film_poster": "",
+            "studio_studies_title": "Studio studies",
+            "studio_fan_title": "More from the studio",
+            "studio_fan_social_title": "Find us on socials",
+            "home_explore": "Explore the studio",
+            "home_offers_link": "See offers and prices",
+            "home_problem_label": "The problem",
+            "home_router_label": "Start here",
+            "services_heading": "Our products",
+            "services_directory_title": "Product catalogue",
+            "services_directory_image": "",
+            "services_empty_title": "Products will appear here once published",
+            "services_quote_label": "Request information",
+            "offers_heading": "Partnerships",
+            "offers_featured_slug": "",
+            "offers_gallery_title": "Offer gallery",
+            "offers_compare_title": "Compare packages",
+            "offers_empty_cta": "Discuss a custom project",
+            "offer_scope_note": "",
+            "offer_delivery_note": "",
+            "offer_payment_note": "",
+            "founding_title": "Founding clients",
+            "founding_case_study": "",
+            "founding_proof_note": "",
+            "demos_title": "Sample work",
+            "demos_seo_description": "Watch short sample videos from :brand.",
+            "demos_empty_title": "No sample work published yet",
+            "demos_empty_body": "",
+            "portfolio_title": "Engineer portfolio",
+            "portfolio_studies_title": "Studio work",
+            "portfolio_cta_title": "Have a project in mind?",
+            "portfolio_cta_body": "",
+            "about_eyebrow": "Inside the studio",
+            "about_studio_title": "",
+            "about_expertise_title": "Expertise in active use",
+            "about_cta_body": "",
+            "journal_title": "Studio journal",
+            "journal_lead": "Articles from the studio.",
+            "journal_seo_title": "Journal",
+            "journal_seo_description": "Guides, release notes and articles from :brand.",
+            "journal_empty_title": "No articles yet",
+            "journal_empty_body": "",
+            "faq_page_title": "Frequently asked questions",
+            "faq_lead_open": "Can't find what you're looking for?",
+            "faq_lead_close": "and a person will reply.",
+            "faq_seo_description": "Answers about booking, payment, delivery, revisions and support for :brand projects.",
+            "faq_followup_title": "Still have a question?",
+            "faq_followup_body": "Send a note and a person will reply. Include a reference if you have already written to the studio.",
+            "contact_eyebrow": "Correspondence",
+            "contact_write_title": "Before you write",
+            "contact_write_note": "For a service question, name the service and give a short description of the work.",
+            "contact_faq_note": "for quick answers.",
+            "contact_inquiry_note": "Need something built?",
+            "contact_privacy_note": "We only use your details to reply to you.",
+            "contact_placeholder": "What would you like to ask?",
+            "contact_received": "Thanks \u2014 your message has been sent. We'll reply by email.",
+            "inquiry_placeholder": "What would you like to build or change?",
+            "inquiry_sample_prefill": "",
+            "inquiry_received": "Thank you. Your inquiry has been received, and you will get a reply by email.",
+            "assistant_title": "",
+            "assistant_button": "Ask Vita-Origin",
+            "assistant_welcome": "Have a question about the studio?",
+            "assistant_intro": "How can we help?",
+            "assistant_placeholder": "Tell me about your idea\u2026",
+            "assistant_notice": "AI replies via Google Gemini. Keep personal details out of chat.",
+            "assistant_demo_title": "Try the chatbot",
+            "assistant_demo_help": "Ask about :brand services or pricing. Questions go to Gemini. Keep personal information out of messages.",
+            "assistant_demo_invite": "Try the studio assistant with a question from your own customers. See how it moves from a conversation to a project brief.",
+            "services_markets": "",
+            "offers_home_title": "Offers",
+            "services_home_title": "Services",
+            "portfolio_private_note": "Some details of this commercial project stay private."
+        },
+        "page_sections": {
+            "start_here": [],
+            "studies": [],
+            "fan": [],
+            "menu_images": [],
+            "primary_links": [
+                {
+                    "title": "Home",
+                    "url": "/"
+                },
+                {
+                    "title": "Products",
+                    "url": "/services"
+                },
+                {
+                    "title": "About",
+                    "url": "/about"
+                },
+                {
+                    "title": "Contact",
+                    "url": "/contact"
+                }
+            ],
+            "secondary_links": [
+                {
+                    "title": "FAQ",
+                    "url": "/faq"
+                },
+                {
+                    "title": "Privacy",
+                    "url": "/privacy"
+                }
+            ],
+            "footer_links": [
+                {
+                    "title": "Home",
+                    "url": "/"
+                },
+                {
+                    "title": "Services",
+                    "url": "/services"
+                },
+                {
+                    "title": "Portfolio",
+                    "url": "/portfolio"
+                },
+                {
+                    "title": "How we work",
+                    "url": "/how-we-work"
+                },
+                {
+                    "title": "Offers",
+                    "url": "/offers"
+                }
+            ],
+            "support_links": [],
+            "assistant_prompts": [],
+            "demos": []
+        }
+    },
+    "settings": {
+        "general": {
+            "brand_name": "Vita-Origin",
+            "tagline": "Beverages, carefully made.",
+            "logo_path": null,
+            "contact_email": "hello@vita-origin.local",
+            "support_email": "hello@vita-origin.local",
+            "notification_email": "hello@vita-origin.local",
+            "phone": null,
+            "whatsapp_number": null,
+            "address": null,
+            "currency": "BDT",
+            "tax_note": "Tax treatment is configured after client confirmation.",
+            "social_links": [],
+            "support_hours": null,
+            "support_response_time": null,
+            "footer_text": "Vita-Origin",
+            "announcement_enabled": false,
+            "announcement_text": null,
+            "announcement_url": null
+        },
+        "homepage": {
+            "hero_eyebrow": "Beverage company",
+            "hero_title": "Refreshment made with care.",
+            "hero_subtitle": "Drinking water, electrolyte drinks and fruit juice. Approved product details are managed in the admin panel.",
+            "hero_primary_label": "View products",
+            "hero_primary_url": "/services",
+            "hero_secondary_label": "Contact us",
+            "hero_secondary_url": "/contact",
+            "value_props": [],
+            "why_title": "What we make",
+            "why_intro": "Product families for water, electrolytes and juice. Public claims stay CMS-approved.",
+            "why_items": [],
+            "quality_title": "Quality first",
+            "quality_body": "Finished goods remain in quarantine until authorized QA release.",
+            "support_title": "Partners",
+            "support_body": "Distributor and customer enquiries are handled by the team.",
+            "cta_title": "Talk to Vita-Origin",
+            "cta_body": "Ask about distribution or product information.",
+            "cta_label": "Contact us",
+            "cta_url": "/contact"
+        },
+        "seo": {
+            "default_title": "Vita-Origin",
+            "default_description": "Vita-Origin manufactures drinking water, electrolyte drinks and fruit juice."
+        }
+    },
+    "inbox": "hello@vita-origin.local",
+    "categories": [
+        {
+            "slug": "water",
+            "name": "Drinking water",
+            "sort_order": 1,
+            "summary": "Purified and packaged drinking water. Detailed specs are managed in admin.",
+            "is_active": true
+        },
+        {
+            "slug": "electrolyte",
+            "name": "Electrolyte drinks",
+            "sort_order": 2,
+            "summary": "Electrolyte beverage range. Formulas are confidential; public copy is CMS-managed.",
+            "is_active": true
+        },
+        {
+            "slug": "juice",
+            "name": "Fruit juice",
+            "sort_order": 3,
+            "summary": "Fruit juice products. Nutrition and claims require approved content.",
+            "is_active": true
+        }
+    ],
+    "services": [
+        {
+            "slug": "drinking-water",
+            "category": "water",
+            "title": "Drinking water",
+            "tagline": null,
+            "summary": "Packaged drinking water. Pack sizes and nutrition details are configured in the admin panel.",
+            "body": "Product specifications, ingredients and certifications are published only from approved CMS content.",
+            "problem": null,
+            "stakes": null,
+            "outcome": null,
+            "deliverables": [
+                "CMS-managed pack sizes",
+                "No invented health claims"
+            ],
+            "process_steps": [],
+            "faqs": [],
+            "timeline": null,
+            "who_its_for": "Distributors and retail partners",
+            "price_note": "Pricing is provided on enquiry.",
+            "currency": "BDT",
+            "billing_type": "quote",
+            "is_price_public": false,
+            "cta_label": "Enquire",
+            "cta_url": "/contact?product=drinking-water",
+            "icon": "water",
+            "is_featured": false,
+            "is_active": true,
+            "sort_order": 1,
+            "seo_title": "Drinking water | Vita-Origin",
+            "seo_description": "Packaged drinking water. Pack sizes and nutrition details are configured in the admin panel."
+        },
+        {
+            "slug": "electrolyte-drink",
+            "category": "electrolyte",
+            "title": "Electrolyte drink",
+            "tagline": null,
+            "summary": "Electrolyte beverage. Exact formulation is not published publicly.",
+            "body": "Public product information is limited to approved marketing copy.",
+            "problem": null,
+            "stakes": null,
+            "outcome": null,
+            "deliverables": [
+                "Confidential formulation",
+                "Distributor enquiry welcome"
+            ],
+            "process_steps": [],
+            "faqs": [],
+            "timeline": null,
+            "who_its_for": "Distributors and retail partners",
+            "price_note": "Pricing is provided on enquiry.",
+            "currency": "BDT",
+            "billing_type": "quote",
+            "is_price_public": false,
+            "cta_label": "Enquire",
+            "cta_url": "/contact?product=electrolyte-drink",
+            "icon": "electrolyte",
+            "is_featured": false,
+            "is_active": true,
+            "sort_order": 2,
+            "seo_title": "Electrolyte drink | Vita-Origin",
+            "seo_description": "Electrolyte beverage. Exact formulation is not published publicly."
+        },
+        {
+            "slug": "fruit-juice",
+            "category": "juice",
+            "title": "Fruit juice",
+            "tagline": null,
+            "summary": "Fruit juice range. Ingredients and nutrition await client-approved content.",
+            "body": "Do not treat placeholder copy as a regulatory declaration.",
+            "problem": null,
+            "stakes": null,
+            "outcome": null,
+            "deliverables": [
+                "CMS-managed nutrition",
+                "Quality release before dispatch"
+            ],
+            "process_steps": [],
+            "faqs": [],
+            "timeline": null,
+            "who_its_for": "Distributors and retail partners",
+            "price_note": "Pricing is provided on enquiry.",
+            "currency": "BDT",
+            "billing_type": "quote",
+            "is_price_public": false,
+            "cta_label": "Enquire",
+            "cta_url": "/contact?product=fruit-juice",
+            "icon": "juice",
+            "is_featured": false,
+            "is_active": true,
+            "sort_order": 3,
+            "seo_title": "Fruit juice | Vita-Origin",
+            "seo_description": "Fruit juice range. Ingredients and nutrition await client-approved content."
+        }
+    ],
+    "offers": [],
+    "faqs": [
+        {
+            "slug": "faq-1",
+            "question": "What does Vita-Origin produce?",
+            "answer": "Drinking water, electrolyte drinks and fruit juice. Specific SKUs and pack sizes are listed when published in the catalogue.",
+            "group": "general",
+            "sort_order": 1,
+            "is_active": true
+        },
+        {
+            "slug": "faq-2",
+            "question": "How do I become a distributor?",
+            "answer": "Use the contact or enquiry form. Commercial terms are confirmed in writing.",
+            "group": "general",
+            "sort_order": 2,
+            "is_active": true
+        },
+        {
+            "slug": "faq-3",
+            "question": "Where can I find nutrition information?",
+            "answer": "Approved nutrition and ingredient statements are published on product pages by the content team. Unpublished claims are not shown.",
+            "group": "general",
+            "sort_order": 3,
+            "is_active": true
+        }
+    ],
+    "pages": [
+        {
+            "slug": "about",
+            "title": "About Vita-Origin",
+            "body": "Vita-Origin manufactures beverages including drinking water, electrolyte drinks and fruit juice. Company history, certifications and capacity figures will be published here once approved by the client.",
+            "is_active": true,
+            "summary": null,
+            "footer_group": "legal",
+            "sort_order": 0
+        },
+        {
+            "slug": "privacy",
+            "title": "Privacy",
+            "body": "We use contact details only to respond to enquiries. A full privacy policy will replace this placeholder after legal review.",
+            "is_active": true,
+            "summary": null,
+            "footer_group": "legal",
+            "sort_order": 0
+        },
+        {
+            "slug": "terms",
+            "title": "Terms",
+            "body": "Commercial terms for orders and distribution are confirmed in writing. This page is a placeholder pending legal review.",
+            "is_active": true,
+            "summary": null,
+            "footer_group": "legal",
+            "sort_order": 0
+        }
+    ]
+}

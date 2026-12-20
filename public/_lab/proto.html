@@ -1,0 +1,261 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Thread prototypes</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #0b0a0f; font: 11px ui-monospace, Menlo, monospace; color: #d9c8ff; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 2px; height: 100vh; }
+  .cell { position: relative; overflow: hidden; }
+  .cell.paper { background: #f3f0e8; color: #3b2a5c; }
+  .cell.ink { background: #0e0c11; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .label { position: absolute; left: 12px; top: 10px; letter-spacing: .1em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="cell ink"><canvas data-form="knot" data-p="3" data-q="5"></canvas><div class="label">A · Torus knot ribbon T(3,5)</div></div>
+  <div class="cell ink"><canvas data-form="lissajous"></canvas><div class="label">B · Lissajous ribbon (3,2,5)</div></div>
+  <div class="cell ink"><canvas data-form="ruled"></canvas><div class="label">C · Ruled hyperboloid, two families</div></div>
+  <div class="cell ink"><canvas data-form="tomography"></canvas><div class="label">D · Gyroid tomography, 22 slices</div></div>
+  <div class="cell paper"><canvas data-form="knot" data-p="2" data-q="5" data-paper="1"></canvas><div class="label">A2 · T(2,5) on paper</div></div>
+  <div class="cell paper"><canvas data-form="ruled" data-paper="1"></canvas><div class="label">C2 · Ruled on paper</div></div>
+</div>
+<script>
+const TAU = Math.PI * 2;
+const threadVS = `
+attribute vec2 a;
+uniform float u_form;
+uniform float u_time;
+uniform vec2 u_res;
+uniform float u_scale;
+uniform vec2 u_offset;
+uniform mat3 u_rot;
+uniform float u_p;
+uniform float u_q;
+uniform float u_threads;
+varying float v_depth;
+varying float v_k;
+const float TAU = 6.28318530718;
+
+vec3 torusKnot(float t) {
+    float R = 1.0;
+    float r = 0.45;
+    float c = R + r * cos(u_q * t);
+    return vec3(c * cos(u_p * t), c * sin(u_p * t), r * sin(u_q * t));
+}
+vec3 knotRibbon(float s, float k) {
+    float t = s * TAU;
+    vec3 C = torusKnot(t);
+    vec3 T = normalize(torusKnot(t + 0.002) - torusKnot(t - 0.002));
+    vec3 core = vec3(cos(u_p * t), sin(u_p * t), 0.0);
+    vec3 N = normalize(C - core);
+    vec3 W = normalize(cross(T, N));
+    float twist = 3.0 * t + u_time * 0.25;
+    vec3 dir = cos(twist) * W + sin(twist) * N;
+    float width = 0.34 * (0.62 + 0.38 * sin(u_q * t + 0.6));
+    return C + dir * (k - 0.5) * width;
+}
+vec3 liss(float t) {
+    return vec3(cos(3.0 * t + 0.7), cos(2.0 * t + 0.2), 0.8 * cos(5.0 * t + 1.1)) * 1.15;
+}
+vec3 lissRibbon(float s, float k) {
+    float t = s * TAU;
+    vec3 C = liss(t);
+    vec3 T = normalize(liss(t + 0.002) - liss(t - 0.002));
+    vec3 N = normalize(cross(T, normalize(C + vec3(0.0, 0.0, 0.0001))));
+    vec3 B = cross(T, N);
+    float twist = 2.0 * t;
+    vec3 dir = cos(twist) * N + sin(twist) * B;
+    float width = 0.3 * (0.6 + 0.4 * sin(4.0 * t));
+    return C + dir * (k - 0.5) * width;
+}
+vec3 ruled(float s, float k) {
+    float i = floor(k * (u_threads - 1.0) + 0.5);
+    float fam = mod(i, 2.0);
+    float theta = floor(i / 2.0) / (u_threads * 0.5) * TAU;
+    float tau = (fam > 0.5 ? 1.0 : -1.0) * 2.35;
+    vec3 A = vec3(cos(theta), -1.25, sin(theta)) * vec3(0.95, 1.0, 0.95);
+    vec3 B = vec3(cos(theta + tau), 1.25, sin(theta + tau)) * vec3(0.7, 1.0, 0.7);
+    return mix(A, B, s);
+}
+void main() {
+    float s = a.x;
+    float k = a.y;
+    vec3 P;
+    if (u_form < 0.5) P = knotRibbon(s, k);
+    else if (u_form < 1.5) P = lissRibbon(s, k);
+    else P = ruled(s, k);
+    vec3 q = u_rot * P;
+    float cam = 4.2;
+    float persp = cam / (cam - q.z);
+    vec2 xy = q.xy * persp * u_scale;
+    xy.x *= u_res.y / u_res.x;
+    gl_Position = vec4(xy + u_offset, 0.0, 1.0);
+    v_depth = q.z;
+    v_k = k;
+}`;
+const segVS = `
+attribute vec3 p;
+uniform vec2 u_res;
+uniform float u_scale;
+uniform vec2 u_offset;
+uniform mat3 u_rot;
+varying float v_depth;
+varying float v_k;
+void main() {
+    vec3 q = u_rot * p;
+    float cam = 4.2;
+    float persp = cam / (cam - q.z);
+    vec2 xy = q.xy * persp * u_scale;
+    xy.x *= u_res.y / u_res.x;
+    gl_Position = vec4(xy + u_offset, 0.0, 1.0);
+    v_depth = q.z;
+    v_k = p.z * 0.5 + 0.5;
+}`;
+const FS = `
+precision mediump float;
+varying float v_depth;
+varying float v_k;
+uniform vec3 u_colA;
+uniform vec3 u_colB;
+uniform float u_alpha;
+void main() {
+    float d = smoothstep(-1.4, 1.3, v_depth);
+    vec3 c = mix(u_colA, u_colB, v_k);
+    float a = u_alpha * mix(0.18, 1.0, d);
+    gl_FragColor = vec4(c * a, a);
+}`;
+
+function rotation(yaw, pitch, roll) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+    const Ry = [cy, 0, -sy, 0, 1, 0, sy, 0, cy];
+    const Rx = [1, 0, 0, 0, cp, sp, 0, -sp, cp];
+    const Rz = [cr, sr, 0, -sr, cr, 0, 0, 0, 1];
+    const mul = (A, B) => {
+        const C = new Array(9).fill(0);
+        for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) C[c * 3 + r] += A[i * 3 + r] * B[c * 3 + i];
+        return C;
+    };
+    return new Float32Array(mul(Rz, mul(Rx, Ry)));
+}
+
+function program(gl, vs, fs) {
+    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, make(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+}
+
+function gyroidSlices(count, grid) {
+    const out = [];
+    const f = 2.6;
+    const g = (x, y, z) => Math.sin(x * f) * Math.cos(y * f) + Math.sin(y * f) * Math.cos(z * f) + Math.sin(z * f) * Math.cos(x * f);
+    for (let si = 0; si < count; si++) {
+        const z = -1 + (2 * si) / (count - 1);
+        const radius = Math.sqrt(Math.max(0, 1 - z * z * 0.55));
+        const vals = [];
+        for (let j = 0; j <= grid; j++) for (let i = 0; i <= grid; i++) {
+            const x = -1 + (2 * i) / grid, y = -1 + (2 * j) / grid;
+            vals.push(g(x * 1.6, y * 1.6, z * 1.6));
+        }
+        const at = (i, j) => vals[j * (grid + 1) + i];
+        const lerp = (a, b, va, vb) => a + (b - a) * (va / (va - vb));
+        for (let j = 0; j < grid; j++) for (let i = 0; i < grid; i++) {
+            const x0 = -1 + (2 * i) / grid, y0 = -1 + (2 * j) / grid, d = 2 / grid;
+            const v0 = at(i, j), v1 = at(i + 1, j), v2 = at(i + 1, j + 1), v3 = at(i, j + 1);
+            const pts = [];
+            if ((v0 > 0) !== (v1 > 0)) pts.push([lerp(x0, x0 + d, v0, v1), y0]);
+            if ((v1 > 0) !== (v2 > 0)) pts.push([x0 + d, lerp(y0, y0 + d, v1, v2)]);
+            if ((v2 > 0) !== (v3 > 0)) pts.push([lerp(x0 + d, x0, v2, v3), y0 + d]);
+            if ((v3 > 0) !== (v0 > 0)) pts.push([x0, lerp(y0 + d, y0, v3, v0)]);
+            for (let n = 0; n + 1 < pts.length; n += 2) {
+                const [ax, ay] = pts[n], [bx, by] = pts[n + 1];
+                if (Math.hypot(ax, ay) > radius || Math.hypot(bx, by) > radius) continue;
+                out.push(ax, ay, z * 0.9, bx, by, z * 0.9);
+            }
+        }
+    }
+    return new Float32Array(out);
+}
+
+document.querySelectorAll('canvas').forEach((canvas) => {
+    const form = canvas.dataset.form;
+    const paper = canvas.dataset.paper === '1';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+    const gl = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true });
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.enable(gl.BLEND);
+    if (paper) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    else gl.blendFunc(gl.ONE, gl.ONE);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    let prog, count, mode;
+    if (form === 'tomography') {
+        prog = program(gl, segVS, FS);
+        gl.useProgram(prog);
+        const data = gyroidSlices(22, 90);
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'p');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+        count = data.length / 3;
+        mode = 'arrays';
+    } else {
+        prog = program(gl, threadVS, FS);
+        gl.useProgram(prog);
+        const threads = 56, samples = form === 'ruled' ? 24 : 560;
+        const verts = [], idx = [];
+        for (let i = 0; i < threads; i++) {
+            for (let j = 0; j < samples; j++) {
+                verts.push(j / (samples - 1), i / (threads - 1));
+                if (j < samples - 1) idx.push(i * samples + j, i * samples + j + 1);
+            }
+        }
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'a');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        const ib = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+        count = idx.length;
+        mode = 'elements';
+        gl.uniform1f(gl.getUniformLocation(prog, 'u_form'), form === 'knot' ? 0 : form === 'lissajous' ? 1 : 2);
+        gl.uniform1f(gl.getUniformLocation(prog, 'u_p'), Number(canvas.dataset.p || 3));
+        gl.uniform1f(gl.getUniformLocation(prog, 'u_q'), Number(canvas.dataset.q || 5));
+        gl.uniform1f(gl.getUniformLocation(prog, 'u_threads'), threads);
+        gl.uniform1f(gl.getUniformLocation(prog, 'u_time'), 0.0);
+    }
+    const angles = { knot: [0.35, -0.55, 0.2], lissajous: [0.5, -0.4, 0.1], ruled: [0.3, 0.35, 0.12], tomography: [0.55, -0.95, 0.3] }[form];
+    gl.uniformMatrix3fv(gl.getUniformLocation(prog, 'u_rot'), false, rotation(...angles));
+    gl.uniform2f(gl.getUniformLocation(prog, 'u_res'), canvas.width, canvas.height);
+    gl.uniform1f(gl.getUniformLocation(prog, 'u_scale'), form === 'ruled' ? 0.62 : form === 'tomography' ? 0.82 : 0.6);
+    gl.uniform2f(gl.getUniformLocation(prog, 'u_offset'), 0, 0);
+    if (paper) {
+        gl.uniform3f(gl.getUniformLocation(prog, 'u_colA'), 0.10, 0.08, 0.14);
+        gl.uniform3f(gl.getUniformLocation(prog, 'u_colB'), 0.36, 0.20, 0.62);
+        gl.uniform1f(gl.getUniformLocation(prog, 'u_alpha'), 0.55);
+    } else {
+        gl.uniform3f(gl.getUniformLocation(prog, 'u_colA'), 0.62, 0.50, 0.95);
+        gl.uniform3f(gl.getUniformLocation(prog, 'u_colB'), 0.96, 0.92, 0.86);
+        gl.uniform1f(gl.getUniformLocation(prog, 'u_alpha'), 0.32);
+    }
+    if (mode === 'arrays') gl.drawArrays(gl.LINES, 0, count);
+    else gl.drawElements(gl.LINES, count, gl.UNSIGNED_SHORT, 0);
+});
+window.__done = true;
+</script>
+</body>
+</html>

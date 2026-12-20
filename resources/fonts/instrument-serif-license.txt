@@ -1,0 +1,6 @@
+Instrument Serif
+Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full license text is published at https://openfontlicense.org/open-font-license-20210510/
+and is the same OFL-1.1 text included with Inter in this directory.

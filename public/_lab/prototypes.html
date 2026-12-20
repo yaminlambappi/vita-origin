@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vita-Origin prototypes</title>
+<style>
+    html, body { margin: 0; background: #09080c; color: #f0ece3; font-family: ui-monospace, monospace; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+    figure { position: relative; margin: 0; height: 100vh; min-height: 100vh; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; background: #09080c; }
+    figcaption { position: absolute; top: 14px; left: 18px; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: #c5bac0; }
+    .caption-body { position: absolute; left: 18px; bottom: 16px; right: 18px; font-size: 11px; letter-spacing: .08em; color: #8e8793; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div class="grid">
+    <figure>
+        <canvas id="a"></canvas>
+        <figcaption>A — Gyroid lattice / TPMS field</figcaption>
+        <div class="caption-body">Raymarched triply periodic minimal surface, truncated inside a sculpted volume. Topology is mathematically continuous.</div>
+    </figure>
+    <figure>
+        <canvas id="b"></canvas>
+        <figcaption>B — Attractor filament / flow field</figcaption>
+        <div class="caption-body">Tens of thousands of GPU particles advected through a strange attractor. The form emerges from computation.</div>
+    </figure>
+    <figure>
+        <canvas id="c"></canvas>
+        <figcaption>C — Braided torus knot / ribbon weave</figcaption>
+        <div class="caption-body">Parametric (p,q) torus knot rendered as interlocking ribbons with carved lamellae.</div>
+    </figure>
+</div>
+
+<script type="module">
+// --------------------------------------------------------------
+// Utilities
+// --------------------------------------------------------------
+function compile(gl, type, source) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
+    return s;
+}
+function program(gl, vs, fs) {
+    const p = gl.createProgram();
+    const v = compile(gl, gl.VERTEX_SHADER, vs);
+    const f = compile(gl, gl.FRAGMENT_SHADER, fs);
+    gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(p)); return null; }
+    return p;
+}
+function fsQuad(gl, program) {
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(program, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+}
+function fit(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+}
+
+// --------------------------------------------------------------
+// Prototype A — Gyroid lattice raymarch
+// --------------------------------------------------------------
+function protoA() {
+    const canvas = document.getElementById('a');
+    const gl = canvas.getContext('webgl');
+    const vs = 'attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }';
+    const fs = `
+precision highp float;
+uniform vec2 res;
+uniform float t;
+#define TAU 6.2831853
+
+float sdSphere(vec3 p, float r){ return length(p)-r; }
+float sdTorus(vec3 p, vec2 t){ vec2 q = vec2(length(p.xz)-t.x, p.y); return length(q)-t.y; }
+
+float gyroid(vec3 p, float k){
+    return (sin(p.x*k)*cos(p.y*k) + sin(p.y*k)*cos(p.z*k) + sin(p.z*k)*cos(p.x*k)) / k;
+}
+
+// Signed distance to a lattice built from multiple nested gyroids of different frequencies
+float map(vec3 p){
+    // slow tumble
+    float a = t*0.12;
+    mat2 R = mat2(cos(a),-sin(a),sin(a),cos(a));
+    p.xz = R*p.xz;
+    p.yz = mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7)) * p.yz;
+
+    float base = gyroid(p, 3.6);
+    float fine = gyroid(p, 7.4);
+    float micro = gyroid(p, 15.0);
+    // Combine scales — subtract finer layers to get a carved thickness
+    float g = abs(base) - 0.034 + 0.018*fine - 0.004*micro;
+    // Clip to a smooth hollow torus volume so the lattice becomes a sculpted object
+    float hull = max(sdTorus(p, vec2(0.95, 0.42)), -sdSphere(p-vec3(0.0,0.0,0.0), 0.28));
+    return max(g, hull);
+}
+
+vec3 normal(vec3 p){
+    vec2 e = vec2(0.0015, 0.0);
+    return normalize(vec3(
+        map(p+e.xyy)-map(p-e.xyy),
+        map(p+e.yxy)-map(p-e.yxy),
+        map(p+e.yyx)-map(p-e.yyx)));
+}
+
+void main(){
+    vec2 uv = (gl_FragCoord.xy - 0.5*res) / res.y;
+    vec3 ro = vec3(0.0, 0.15, 3.0);
+    vec3 rd = normalize(vec3(uv, -1.65));
+
+    float d = 0.0, h;
+    vec3 pos;
+    for(int i=0;i<110;i++){
+        pos = ro + rd*d;
+        h = map(pos);
+        if(abs(h) < 0.0012 || d > 6.0) break;
+        d += h*0.72;
+    }
+    vec3 col = vec3(0.035,0.03,0.055);
+    if(d < 6.0){
+        vec3 n = normal(pos);
+        vec3 light1 = normalize(vec3(-0.6, 0.85, 0.5));
+        vec3 light2 = normalize(vec3(0.5, -0.2, 0.7));
+        float lam = clamp(dot(n, light1), 0.0, 1.0);
+        float fill = clamp(dot(n, light2), 0.0, 1.0);
+        float rim = pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 2.3);
+
+        // Ambient occlusion from three short rays
+        float ao = 0.0;
+        for(int i=1;i<=4;i++){
+            float h2 = map(pos + n*float(i)*0.035);
+            ao += (float(i)*0.035 - h2)/float(i);
+        }
+        ao = clamp(1.0 - ao*2.6, 0.2, 1.0);
+
+        vec3 deep = vec3(0.08, 0.04, 0.16);
+        vec3 body = vec3(0.49, 0.32, 0.72);
+        vec3 lift = vec3(0.93, 0.87, 0.77);
+        col = mix(deep, body, pow(lam, 0.8));
+        col = mix(col, lift, pow(lam, 8.0)*0.9);
+        col += 0.12*vec3(0.44, 0.22, 0.6)*fill;
+        col += 0.55*vec3(0.95, 0.88, 0.76)*rim*ao;
+        col *= ao;
+
+        // subtle volumetric fog near the hull
+        col = mix(col, vec3(0.06,0.05,0.08), smoothstep(2.5, 5.0, d));
+    }
+    // vignette
+    col *= 1.0 - 0.35*length(uv*vec2(1.0,1.2));
+    // grain
+    col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5) * 0.015;
+    gl_FragColor = vec4(col, 1.0);
+}`;
+    const prog = program(gl, vs, fs);
+    gl.useProgram(prog);
+    fsQuad(gl, prog);
+    const uRes = gl.getUniformLocation(prog, 'res');
+    const uT = gl.getUniformLocation(prog, 't');
+    const start = performance.now();
+    function tick(){
+        fit(canvas);
+        gl.viewport(0,0,canvas.width,canvas.height);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uT, (performance.now()-start)/1000);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        requestAnimationFrame(tick);
+    }
+    tick();
+}
+
+// --------------------------------------------------------------
+// Prototype B — GPU attractor filament
+// --------------------------------------------------------------
+function protoB() {
+    const canvas = document.getElementById('b');
+    const gl = canvas.getContext('webgl');
+    // Instance-less: draw many points, each with its own seed
+    const N = 24000;
+    const seeds = new Float32Array(N);
+    for (let i=0;i<N;i++) seeds[i] = i/N;
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+
+    const vs = `
+attribute float s;
+uniform float t;
+uniform vec2 res;
+varying float vD;
+varying float vI;
+
+// Thomas cyclically symmetric attractor integrated analytically across many steps
+void main(){
+    float seed = s;
+    // Start from a uniform cube mapped through a hash
+    float h1 = fract(sin(seed*72.1 + 3.1)*43758.5);
+    float h2 = fract(sin(seed*51.7 + 7.7)*23421.1);
+    float h3 = fract(sin(seed*91.3 + 1.3)*35421.9);
+    vec3 p = vec3(h1,h2,h3)*4.0 - 2.0;
+    float b = 0.19; // attractor parameter
+    // Integrate forward by K steps, each step advances dt
+    const int K = 90;
+    float phase = t*0.18 + seed*2.0;
+    float dt = 0.08 + 0.02*sin(phase);
+    for (int i=0;i<K;i++){
+        vec3 v = vec3(sin(p.y)-b*p.x, sin(p.z)-b*p.y, sin(p.x)-b*p.z);
+        p += v*dt;
+    }
+    // slow global tumble
+    float a = t*0.15;
+    mat2 R = mat2(cos(a),-sin(a),sin(a),cos(a));
+    p.xz = R*p.xz;
+    p.yz = mat2(cos(a*.6),-sin(a*.6),sin(a*.6),cos(a*.6))*p.yz;
+
+    float z = p.z*0.5;
+    vec2 proj = p.xy * 0.26 / (1.6 - z*0.3);
+    gl_Position = vec4(proj, -z*0.3, 1.0);
+    gl_PointSize = max(1.0, 2.6 - z*0.6);
+    vD = z;
+    vI = seed;
+}`;
+    const fs = `
+precision highp float;
+varying float vD;
+varying float vI;
+void main(){
+    vec2 q = gl_PointCoord - 0.5;
+    float m = exp(-dot(q,q)*22.0);
+    vec3 cool = vec3(0.70, 0.55, 0.92);
+    vec3 warm = vec3(0.96, 0.84, 0.68);
+    vec3 col = mix(cool, warm, smoothstep(-0.6, 1.1, vD));
+    col *= (0.35 + 0.65*m);
+    gl_FragColor = vec4(col*m*0.95, m*0.75);
+}`;
+    const prog = program(gl, vs, fs);
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const loc = gl.getAttribLocation(prog, 's');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 1, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+
+    const uT = gl.getUniformLocation(prog, 't');
+    const uRes = gl.getUniformLocation(prog, 'res');
+    const start = performance.now();
+    function tick(){
+        fit(canvas);
+        gl.viewport(0,0,canvas.width,canvas.height);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uT, (performance.now()-start)/1000);
+        gl.clearColor(0.035,0.03,0.047,1); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.POINTS, 0, N);
+        requestAnimationFrame(tick);
+    }
+    tick();
+}
+
+// --------------------------------------------------------------
+// Prototype C — Woven torus knot / ribbon weave
+// --------------------------------------------------------------
+function protoC() {
+    const canvas = document.getElementById('c');
+    const gl = canvas.getContext('webgl', { antialias: true });
+    const RIBBONS = 7;
+    const SAMPLES = 420;
+    const vertices = [];
+    const indices = [];
+    for (let r = 0; r < RIBBONS; r++) {
+        for (let i = 0; i <= SAMPLES; i++) {
+            const t = i / SAMPLES;
+            for (let w = 0; w <= 1; w++) {
+                vertices.push(t, r / (RIBBONS - 1), w);
+            }
+            if (i < SAMPLES) {
+                const base = (r * (SAMPLES + 1) + i) * 2;
+                indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+            }
+        }
+    }
+    const vb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+    const vs = `
+attribute vec3 p;
+uniform float t;
+uniform vec2 res;
+varying vec3 vN;
+varying float vR;
+varying float vT;
+varying float vW;
+#define TAU 6.2831853
+
+vec3 curve(float s){
+    float P = 3.0;
+    float Q = 7.0;
+    float R = 1.3;
+    float r = 0.42;
+    float u = s*TAU*P;
+    float v = s*TAU*Q;
+    float rad = R + r*cos(v);
+    return vec3(rad*cos(u), rad*sin(u), r*sin(v));
+}
+
+void main(){
+    float ribbon = p.y;
+    float w = p.z;
+    float s = p.x;
+    vec3 c = curve(s);
+    vec3 c2 = curve(s + 0.0004);
+    vec3 tangent = normalize(c2 - c);
+    vec3 up = vec3(0.0, 0.0, 1.0);
+    vec3 side = normalize(cross(tangent, up));
+    vec3 normal = normalize(cross(side, tangent));
+    float width = 0.16;
+    float off = (ribbon - 0.5) * width * 2.0;
+    float phase = t*0.9 + ribbon*2.3;
+    float weave = sin(s*TAU*7.0 + phase) * 0.06;
+    float thick = 0.004;
+    vec3 position = c + side * off + normal * weave + (w-0.5)*thick*normal;
+
+    float a = t*0.15;
+    mat3 R = mat3(cos(a),0.,sin(a), 0.,1.,0., -sin(a),0.,cos(a));
+    mat3 R2 = mat3(1.,0.,0., 0.,cos(a*.7),-sin(a*.7), 0.,sin(a*.7),cos(a*.7));
+    position = R2*R*position;
+    vec3 nrm = R2*R*normal;
+
+    float z = position.z;
+    vec2 proj = position.xy * 0.72 / (1.6 - z*0.16);
+    gl_Position = vec4(proj, -z*0.12, 1.0);
+    vN = nrm;
+    vR = ribbon;
+    vT = s;
+    vW = w;
+}`;
+    const fs = `
+precision mediump float;
+varying vec3 vN;
+varying float vR;
+varying float vT;
+varying float vW;
+void main(){
+    vec3 l = normalize(vec3(-0.4, 0.8, 0.5));
+    float lam = clamp(dot(normalize(vN), l), 0.0, 1.0);
+    float rim = pow(1.0 - lam, 2.4);
+    vec3 deep = vec3(0.09, 0.04, 0.18);
+    vec3 body = vec3(0.48, 0.32, 0.76);
+    vec3 lift = vec3(0.94, 0.86, 0.72);
+    vec3 col = mix(deep, body, lam);
+    col = mix(col, lift, rim*0.5);
+    // carve lamellae into the ribbons
+    float lam2 = 0.5 + 0.5*cos(vT*220.0);
+    col *= 0.72 + 0.28*lam2;
+    // ribbon separation lines
+    float edge = step(0.015, vW) * step(vW, 0.985);
+    col = mix(vec3(0.95,0.9,0.8), col, edge);
+    gl_FragColor = vec4(col, 1.0);
+}`;
+    const prog = program(gl, vs, fs);
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.enable(gl.DEPTH_TEST);
+    const uT = gl.getUniformLocation(prog, 't');
+    const uRes = gl.getUniformLocation(prog, 'res');
+    const start = performance.now();
+    function tick(){
+        fit(canvas);
+        gl.viewport(0,0,canvas.width,canvas.height);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uT, (performance.now()-start)/1000);
+        gl.clearColor(0.035,0.03,0.047,1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+        requestAnimationFrame(tick);
+    }
+    tick();
+}
+
+protoA();
+protoB();
+protoC();
+</script>
+</body>
+</html>

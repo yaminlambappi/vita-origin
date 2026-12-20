@@ -1,0 +1,233 @@
+{
+    "version": "launch-empty-v1",
+    "studio": {
+        "hero_eyebrow": "Software studio",
+        "hero_title": "Vita-Origin",
+        "hero_body": "",
+        "intro": "",
+        "why_items": [],
+        "process_steps": [],
+        "cta_title": "Get in touch",
+        "cta_body": "",
+        "cta_label": "Book a call",
+        "seo_title": "Vita-Origin",
+        "seo_description": "Vita-Origin software studio.",
+        "page_copy": {
+            "brand_line": ":brand",
+            "payment_terms": "",
+            "revision_policy": "",
+            "offers_lead": "",
+            "offers_intro": "",
+            "method_title": "Talk, build, launch",
+            "why_title": "What you can count on",
+            "faq_title": "Before you book",
+            "problem_title": "",
+            "problem_body": "",
+            "stakes_body": "",
+            "router_title": "Not sure where to start?",
+            "nav_cta": "Book a call",
+            "services_title": "Studio services",
+            "services_lead": "",
+            "services_cta": "Contact the studio",
+            "services_cta_body": "",
+            "services_seo_title": "Services",
+            "services_seo_description": "Services from :brand.",
+            "offers_seo_title": "Offers",
+            "offers_seo_description": "",
+            "contact_title": "Contact the studio",
+            "contact_lead": "Send a message about your project or question.",
+            "contact_seo_title": "Contact",
+            "contact_seo_description": "Send a message to :brand.",
+            "inquiry_title": "Book a call",
+            "inquiry_lead": "Tell us what you would like to work on.",
+            "inquiry_seo_title": "Book a call",
+            "inquiry_seo_description": "Send a project inquiry to :brand.",
+            "portfolio_lead": "",
+            "demos_lead": "",
+            "footer_invitation": "Contact the studio",
+            "studio_eyebrow": "Software & AI Studio",
+            "studio_stamp": "From the studio",
+            "studio_film_title": "",
+            "studio_film_caption": "",
+            "studio_film_url": "",
+            "studio_film_poster": "",
+            "studio_studies_title": "Studio studies",
+            "studio_fan_title": "More from the studio",
+            "studio_fan_social_title": "Find us on socials",
+            "home_explore": "Explore the studio",
+            "home_offers_link": "See offers and prices",
+            "home_problem_label": "The problem",
+            "home_router_label": "Start here",
+            "services_heading": "Studio services",
+            "services_directory_title": "Engineering services",
+            "services_directory_image": "",
+            "services_empty_title": "No services published yet",
+            "services_quote_label": "Request a quote",
+            "offers_heading": "Offers",
+            "offers_featured_slug": "",
+            "offers_gallery_title": "Offer gallery",
+            "offers_compare_title": "Compare packages",
+            "offers_empty_cta": "Discuss a custom project",
+            "offer_scope_note": "",
+            "offer_delivery_note": "",
+            "offer_payment_note": "",
+            "founding_title": "Founding clients",
+            "founding_case_study": "",
+            "founding_proof_note": "",
+            "demos_title": "Sample work",
+            "demos_seo_description": "Watch short sample videos from :brand.",
+            "demos_empty_title": "No sample work published yet",
+            "demos_empty_body": "",
+            "portfolio_title": "Engineer portfolio",
+            "portfolio_studies_title": "Studio work",
+            "portfolio_cta_title": "Have a project in mind?",
+            "portfolio_cta_body": "",
+            "about_eyebrow": "Inside the studio",
+            "about_studio_title": "",
+            "about_expertise_title": "Expertise in active use",
+            "about_cta_body": "",
+            "journal_title": "Studio journal",
+            "journal_lead": "Articles from the studio.",
+            "journal_seo_title": "Journal",
+            "journal_seo_description": "Guides, release notes and articles from :brand.",
+            "journal_empty_title": "No articles yet",
+            "journal_empty_body": "",
+            "faq_page_title": "Frequently asked questions",
+            "faq_lead_open": "Can't find what you're looking for?",
+            "faq_lead_close": "and a person will reply.",
+            "faq_seo_description": "Answers about booking, payment, delivery, revisions and support for :brand projects.",
+            "faq_followup_title": "Still have a question?",
+            "faq_followup_body": "Send a note and a person will reply. Include a reference if you have already written to the studio.",
+            "contact_eyebrow": "Correspondence",
+            "contact_write_title": "Before you write",
+            "contact_write_note": "For a service question, name the service and give a short description of the work.",
+            "contact_faq_note": "for quick answers.",
+            "contact_inquiry_note": "Need something built?",
+            "contact_privacy_note": "We only use your details to reply to you.",
+            "contact_placeholder": "What would you like to ask?",
+            "contact_received": "Thanks — your message has been sent. We'll reply by email.",
+            "inquiry_placeholder": "What would you like to build or change?",
+            "inquiry_sample_prefill": "",
+            "inquiry_received": "Thank you. Your inquiry has been received, and you will get a reply by email.",
+            "assistant_title": ":brand AI studio assistant",
+            "assistant_button": "Ask :brand",
+            "assistant_welcome": "Have a question about the studio?",
+            "assistant_intro": "How can we help?",
+            "assistant_placeholder": "Tell me about your idea…",
+            "assistant_notice": "AI replies via Google Gemini. Keep personal details out of chat.",
+            "assistant_demo_title": "Try the chatbot",
+            "assistant_demo_help": "Ask about :brand services or pricing. Questions go to Gemini. Keep personal information out of messages.",
+            "assistant_demo_invite": "Try the studio assistant with a question from your own customers. See how it moves from a conversation to a project brief.",
+            "services_markets": "",
+            "offers_home_title": "Offers",
+            "services_home_title": "Services",
+            "portfolio_private_note": "Some details of this commercial project stay private."
+        },
+        "page_sections": {
+            "start_here": [],
+            "studies": [],
+            "fan": [],
+            "menu_images": [],
+            "primary_links": [
+                {
+                    "title": "Home",
+                    "url": "/"
+                },
+                {
+                    "title": "Services",
+                    "url": "/services"
+                },
+                {
+                    "title": "Portfolio",
+                    "url": "/portfolio"
+                },
+                {
+                    "title": "How we work",
+                    "url": "/how-we-work"
+                }
+            ],
+            "secondary_links": [
+                {
+                    "title": "Offers",
+                    "url": "/offers"
+                },
+                {
+                    "title": "Demos",
+                    "url": "/demos"
+                },
+                {
+                    "title": "Blog",
+                    "url": "/blog"
+                },
+                {
+                    "title": "About",
+                    "url": "/about"
+                },
+                {
+                    "title": "Contact",
+                    "url": "/contact"
+                }
+            ],
+            "footer_links": [
+                {
+                    "title": "Home",
+                    "url": "/"
+                },
+                {
+                    "title": "Services",
+                    "url": "/services"
+                },
+                {
+                    "title": "Portfolio",
+                    "url": "/portfolio"
+                },
+                {
+                    "title": "How we work",
+                    "url": "/how-we-work"
+                },
+                {
+                    "title": "Offers",
+                    "url": "/offers"
+                }
+            ],
+            "support_links": [],
+            "assistant_prompts": [],
+            "demos": []
+        }
+    },
+    "settings": {
+        "general": {
+            "tagline": "",
+            "footer_text": "",
+            "tax_note": "",
+            "announcement_enabled": false,
+            "announcement_text": null,
+            "announcement_url": null
+        },
+        "homepage": {
+            "hero_eyebrow": "Software studio",
+            "hero_title": "Vita-Origin",
+            "hero_subtitle": "",
+            "hero_primary_label": "Book a call",
+            "hero_primary_url": "/start",
+            "hero_secondary_label": "",
+            "hero_secondary_url": null,
+            "value_props": [],
+            "why_title": "",
+            "why_intro": "",
+            "why_items": [],
+            "quality_title": "",
+            "quality_body": "",
+            "support_title": "",
+            "support_body": "",
+            "cta_title": "Get in touch",
+            "cta_body": "",
+            "cta_label": "Book a call",
+            "cta_url": "/start"
+        },
+        "seo": {
+            "default_title": "Vita-Origin",
+            "default_description": "Vita-Origin software studio."
+        }
+    }
+}

@@ -1,0 +1,52 @@
+.line-print.engraving {
+    --plate: #e8e2ef;
+    --cut: #d7c4e7;
+    --edge: #573b78;
+    --register: #82718e;
+    background-color: var(--plate);
+    background-image: radial-gradient(ellipse at 51% 88%, #84649322, transparent 46%),
+        radial-gradient(ellipse at 36% 20%, #ffffff70, transparent 68%);
+    box-shadow: inset 0 0 0 1px #33233d1a;
+}
+.engraving.print-dark {
+    --plate: #19161e;
+    --cut: #402f55;
+    --edge: #c5a0ec;
+    --register: #8c7c98;
+    background-image: radial-gradient(ellipse at 52% 73%, #67537a45, transparent 53%),
+        radial-gradient(ellipse at 10% 5%, #40344266, transparent 70%);
+}
+.line-print.engraving > svg {
+    margin: 0 auto;
+    width: 100%;
+    height: 100%;
+}
+.engraving .engraving-guides {
+    stroke: var(--register);
+    stroke-width: 1;
+    opacity: .75;
+    fill: none;
+}
+.engraving g.engraving-cuts:nth-child(n) {
+    opacity: 1;
+    transform: translate(calc(var(--drift-x, 0px) * var(--band) * .28), calc(var(--drift-y, 0px) * var(--band) * .28));
+}
+@media (prefers-reduced-motion: reduce) {
+    .engraving g.engraving-cuts:nth-child(n) { transform: none; }
+}
+.engraving .engraving-cuts path {
+    fill: var(--cut);
+    stroke: var(--edge);
+    stroke-width: .94;
+    stroke-linejoin: round;
+}
+@supports (color: color-mix(in srgb, black, white)) {
+    .engraving .engraving-cuts path {
+        fill: color-mix(in srgb, var(--cut) calc(48% + var(--layer) * 7%), var(--plate));
+        stroke: color-mix(in srgb, var(--edge) calc(60% + var(--layer) * 8%), var(--cut));
+    }
+}
+.engraving .engraving-cuts:last-child path:last-child {
+    fill: var(--cut);
+    stroke-width: 1.2;
+}

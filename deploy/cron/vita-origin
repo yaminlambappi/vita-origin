@@ -1,0 +1,3 @@
+# Laravel scheduler for Vita-Origin. Install with: sudo cp deploy/cron/vita-origin /etc/cron.d/vita-origin
+# Runs: scheduled publishing (every 5 minutes) and queue/activity-log pruning.
+* * * * * www-data cd /var/www/vita-origin/current && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
