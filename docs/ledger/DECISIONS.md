@@ -55,6 +55,14 @@ ADR-style. Status values: `assumed` \| `proposed` \| `confirmed` \| `superseded`
 - **Decision:** All synthetic recipes, QC examples, prices in seeds are labeled DEMO / not real; client-data-required in register.  
 - **Rationale:** Food-safety and honesty rules (AGENTS §0.5, §9).
 
+## D-011 — §2.6 public catalogue URL and illustrations
+
+- **Status:** assumed  
+- **Date:** 2026-12-20  
+- **Decision:** Canonical public catalogue is `/products` with beverage isometric SVG symbols; `/services` 301s. Underlying `services` DB tables remain until a dedicated product module migration. DEMO copy is neutral beverage language with no health/cert claims.  
+- **Rationale:** AGENTS §2.6 mandatory language + 3D visual transformation without a risky big-bang schema rename mid-Phase 0/1.  
+- **Consequences:** Admin may still say “services” in code paths; public surfaces must not.
+
 ## D-009 — Inventory valuation default
 
 - **Status:** assumed  

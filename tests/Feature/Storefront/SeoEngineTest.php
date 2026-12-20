@@ -38,7 +38,7 @@ it('publishes product pages with unique metadata and structured data', function 
     $this->get($service->url())
         ->assertOk()
         ->assertSee('<meta name="twitter:title"', false)
-        ->assertSee('"@type":"Service"', false)
+        ->assertSee('"@type":"Product"', false)
         ->assertSee('"@type":"WebPage"', false);
 
     $this->get(route('storefront.offers.index'))

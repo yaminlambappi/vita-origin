@@ -46,7 +46,7 @@
             <x-storefront.reading-body :markdown="$post->body">
                 <div class="reading-close">
                     <a href="{{ route('storefront.blog.index') }}" class="text-link">Journal index</a>
-                    <a href="{{ route('storefront.services.index') }}" class="text-link">View services</a>
+                    <a href="{{ route('storefront.products.index') }}" class="text-link">View products</a>
                 </div>
             </x-storefront.reading-body>
         </section>

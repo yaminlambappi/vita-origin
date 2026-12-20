@@ -25,11 +25,11 @@
                     <a class="track-intro-feature" href="#capabilities">
                         <span class="mono">{{ $studioCopy['services_directory_title'] }}</span>
                         <strong>{{ $serviceCount }}</strong>
-                        <span>Browse services <i aria-hidden="true">↘</i></span>
+                        <span>Browse products <i aria-hidden="true">↘</i></span>
                     </a>
-                    @if ($hasPublishedOffers)<a class="track-intro-tile" href="{{ route('storefront.offers.index') }}"><span>Compare</span> Launch offers <i aria-hidden="true">↗</i></a>@endif
+                    @if ($hasPublishedOffers)<a class="track-intro-tile" href="{{ route('storefront.offers.index') }}"><span>Compare</span> Partnerships <i aria-hidden="true">↗</i></a>@endif
                     @if ($hasProcessPage)
-                        <a class="track-intro-tile" href="{{ url('/how-we-work') }}"><span>Delivery</span> How we work <i aria-hidden="true">↗</i></a>
+                        <a class="track-intro-tile" href="{{ url('/how-we-work') }}"><span>Process</span> How we work <i aria-hidden="true">↗</i></a>
                     @endif
                 </div>
             </div>
@@ -37,21 +37,21 @@
     </section>
 
     @if ($categories->isNotEmpty())
-        <section class="scene track-message" data-palette="ink" aria-label="About {{ $store->brand_name }} services">
+        <section class="scene track-message" data-palette="ink" aria-label="About {{ $store->brand_name }} products">
             <x-storefront.signature :text="$studioCopy['brand_line'] ?? $store->brand_name" :caption="false" />
             <p data-chapter-arrival>{{ $studioCopy['services_seo_description'] }}</p>
         </section>
-        <section class="scene track-stats" aria-label="Studio capabilities" data-palette="ink">
+        <section class="scene track-stats" aria-label="Product range" data-palette="ink">
             @if (filled($studioCopy['services_directory_image']))
-                <img src="{{ url($studioCopy['services_directory_image']) }}" alt="{{ $store->brand_name }} services" loading="lazy" decoding="async" width="750" height="314">
+                <img src="{{ url($studioCopy['services_directory_image']) }}" alt="{{ $store->brand_name }} products" loading="lazy" decoding="async" width="750" height="314">
             @endif
             <dl class="container-page">
                 <div>
-                    <dt>{{ Str::plural('Service', $serviceCount) }}</dt>
+                    <dt>{{ Str::plural('Product', $serviceCount) }}</dt>
                     <dd>{{ sprintf('%02d', $serviceCount) }}</dd>
                 </div>
                 <div>
-                    <dt>{{ Str::plural('Specialism', $categories->count()) }}</dt>
+                    <dt>{{ Str::plural('Category', $categories->count()) }}</dt>
                     <dd>{{ sprintf('%02d', $categories->count()) }}</dd>
                 </div>
             </dl>
@@ -62,10 +62,10 @@
         <div class="container-page">
             <h2 class="works-title" id="directory-heading">{{ $studioCopy['services_directory_title'] }}<span class="accent-stop">.</span></h2>
             @if ($categories->isNotEmpty())
-                <nav class="directory-jumps" aria-label="Service categories">
+                <nav class="directory-jumps" aria-label="Product categories">
                     @foreach ($categories as $category)
                         <a href="#cat-{{ $category->slug }}">
-                            <x-storefront.service-symbol :category="$category->slug" />
+                            <x-storefront.product-symbol :category="$category->slug" />
                             {{ $category->name }} <span aria-hidden="true">↓</span>
                         </a>
                     @endforeach

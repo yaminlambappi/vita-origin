@@ -1,0 +1,47 @@
+
+   PASS  Tests\Feature\Storefront\AgencySiteTest
+  ✓ it publishes beverage products and distributor enquiry              14.73s  
+  ✓ it stores a distributor inquiry and ignores a hidden honeypot        0.14s  
+
+   PASS  Tests\Feature\Storefront\ContactAndNewsletterTest
+  ✓ it renders the contact page                                          0.29s  
+  ✓ it stores enquiries, links customers and sends notifications         0.28s  
+  ✓ it validates contact submissions                                     0.25s  
+  ✓ it silently drops bot submissions                                    0.27s  
+  ✓ it flags link-heavy messages as spam without notifying anyone        0.30s  
+  ✓ it rate limits the contact form                                      0.29s  
+  ✓ it runs the double opt-in newsletter flow                            0.31s  
+  ✓ it rejects unknown newsletter tokens and disabled sign-ups           0.29s  
+
+   PASS  Tests\Feature\Storefront\LanguageAuditTest
+  ✓ it keeps public pages free of agency vocabulary and developer place… 0.41s  
+
+   PASS  Tests\Feature\Storefront\OfferDetailTest
+  ✓ it shows Vita-Origin product pages without public prices             0.11s  
+  ✓ it lists beverage product catalogue                                  0.11s  
+
+   PASS  Tests\Feature\Storefront\SeoEngineTest
+  ✓ it emits aligned titles, twitter cards, canonicals and webpage sche… 0.10s  
+  ✓ it publishes product pages with unique metadata and structured data  0.12s  
+  ✓ it keeps blog articles in the public sitemap when insights are enab… 0.09s  
+
+   PASS  Tests\Feature\Storefront\StorefrontTest
+  ✓ it renders the Vita-Origin homepage with beverage catalogue cues     0.12s  
+  ✓ it keeps unsolicited testimonials out of the buying path             0.06s  
+  ✓ it renders insights, FAQ and published pages                         0.10s  
+  ✓ it only shows published legal pages in the footer                    0.06s  
+  ✓ it builds a sitemap of public product URLs only                      0.10s  
+  ✓ it serves robots.txt that blocks private areas in production and ev… 0.05s  
+  ✓ it adds security headers and keeps the admin out of search engines   0.07s  
+  ✓ it searches published journal entries by title and excerpt           0.06s  
+
+   PASS  Tests\Feature\Storefront\VitaOriginStorefrontSmokeTest
+  ✓ it renders the Vita-Origin public site without LamLab branding       0.36s  
+  ✓ it redirects retired portfolio URLs to about                         0.27s  
+
+   PASS  Tests\Feature\Admin\CatalogMediaTest
+  ✓ it appends and manages mixed product media while carrying forward i… 0.19s  
+
+  Tests:    27 passed (293 assertions)
+  Duration: 19.62s
+

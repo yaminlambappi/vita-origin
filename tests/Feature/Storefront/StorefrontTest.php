@@ -61,9 +61,10 @@ it('builds a sitemap of public product URLs only', function () {
     $this->get('/sitemap.xml')->assertOk()
         ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
         ->assertSee($published->url(), false)
-        ->assertDontSee(url('/services/fruit-juice'), false)
+        ->assertDontSee(url('/products/fruit-juice'), false)
         ->assertSee(url('/about'), false)
-        ->assertDontSee('/products', false);
+        ->assertSee(url('/products'), false)
+        ->assertDontSee('/checkout', false);
 });
 
 it('serves robots.txt that blocks private areas in production and everything elsewhere', function () {

@@ -21,7 +21,7 @@
                     @if ($offerCatalog->isNotEmpty())
                         <a class="catalog-button" href="#offers">Explore packages <span aria-hidden="true">↓</span></a>
                     @endif
-                    @if ($hasPublishedServices)<a class="catalog-link" href="{{ route('storefront.services.index') }}">Custom services <span aria-hidden="true">↗</span></a>@endif
+                    @if ($hasPublishedServices)<a class="catalog-link" href="{{ route('storefront.products.index') }}">Product catalogue <span aria-hidden="true">↗</span></a>@endif
                 </div>
             </div>
         </div>

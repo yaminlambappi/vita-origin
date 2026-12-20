@@ -42,7 +42,7 @@
                     </span>
                 </a>
             @endif
-            <a class="origin-scroll" href="#studio-story">{{ $studioCopy['home_explore'] }} <span aria-hidden="true">↓</span></a>
+            <a class="origin-scroll" href="#products">{{ $studioCopy['home_explore'] }} <span aria-hidden="true">↓</span></a>
             <button type="button" class="hero-swipe" data-hero-lock aria-pressed="false" hidden>Tap to lock <span aria-hidden="true">↔</span></button>
         </section>
     </div>
@@ -83,16 +83,16 @@
     @endif
 
     @if ($studio->show_services && $serviceCategories->isNotEmpty())
-        <section id="services" class="scene works service-catalogue" data-palette="paper" aria-labelledby="services-heading">
+        <section id="products" class="scene works service-catalogue" data-palette="paper" aria-labelledby="products-heading">
             <div class="container-page">
                 <header class="works-head">
-                    <h2 id="services-heading" class="works-title">{{ $studioCopy['services_home_title'] }}<span class="accent-stop">.</span></h2>
+                    <h2 id="products-heading" class="works-title">{{ $studioCopy['services_home_title'] }}<span class="accent-stop">.</span></h2>
                     <p class="works-note">{{ str_replace(':service_count', ucfirst(\Illuminate\Support\Number::spell($serviceCategories->sum(fn ($category) => $category->services->count()))), $studioCopy['services_lead']) }}</p>
-                    <a class="text-link" href="{{ route('storefront.services.index') }}">Full service directory <span aria-hidden="true">↗</span></a>
+                    <a class="text-link" href="{{ route('storefront.products.index') }}">Full product catalogue <span aria-hidden="true">↗</span></a>
                 </header>
-                <div class="service-slider" data-service-slider data-gallery aria-labelledby="services-heading" role="region" aria-roledescription="carousel">
-                    <div class="service-slider-tabs" role="group" aria-label="Filter services by category">
-                        <button class="service-slider-tab is-active" type="button" data-gallery-filter data-service-filter="all" aria-pressed="true">All services</button>
+                <div class="service-slider" data-service-slider data-gallery aria-labelledby="products-heading" role="region" aria-roledescription="carousel">
+                    <div class="service-slider-tabs" role="group" aria-label="Filter products by category">
+                        <button class="service-slider-tab is-active" type="button" data-gallery-filter data-service-filter="all" aria-pressed="true">All products</button>
                         @foreach ($serviceCategories as $category)
                             <button class="service-slider-tab" type="button" data-gallery-filter data-service-filter="{{ $category->slug }}" aria-pressed="false">{{ $category->name }}</button>
                         @endforeach
@@ -105,7 +105,7 @@
                                     @if ($cover = $service->mediaItems()[0] ?? null)
                                         <x-storefront.catalog-media :item="$cover" :controls="false" class="service-panel-image" width="960" height="540" />
                                     @else
-                                        <x-storefront.service-symbol :category="$service->icon ?: $category->slug" />
+                                        <x-storefront.product-symbol :category="$service->icon ?: $category->slug" />
                                     @endif
                                 </div>
                                 <div class="service-panel-shade">
@@ -116,14 +116,14 @@
                                         @if ($service->is_price_public && $service->price_note)
                                             <p class="service-panel-summary">{{ $service->price_note }}</p>
                                         @endif
-                                        <a class="service-panel-link" href="{{ $service->url() }}">Explore service <span aria-hidden="true">↗</span></a>
+                                        <a class="service-panel-link" href="{{ $service->url() }}">View product <span aria-hidden="true">↗</span></a>
                                     </div>
                                 </div>
                             </article>
                         @endforeach
                     @endforeach
                     </div>
-                    @include('storefront.partials.gallery-controls', ['item' => 'service'])
+                    @include('storefront.partials.gallery-controls', ['item' => 'product'])
                 </div>
             </div>
         </section>

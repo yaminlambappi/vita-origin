@@ -34,7 +34,7 @@
                 </x-storefront.empty-state>
             @else
                 <x-storefront.empty-state icon="book" :title="$studioCopy['journal_empty_title']" :body="$studioCopy['journal_empty_body']">
-                    <a href="{{ route('storefront.services.index') }}" class="transmit"><span>View services</span><i aria-hidden="true"></i></a>
+                    <a href="{{ route('storefront.products.index') }}" class="transmit"><span>View products</span><i aria-hidden="true"></i></a>
                 </x-storefront.empty-state>
             @endif
         </div>

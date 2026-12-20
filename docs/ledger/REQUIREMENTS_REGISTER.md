@@ -24,5 +24,7 @@
 | REQ-015 | Core vs client boundary for reuse | Template | assumed | LamLab | `client/vita-origin` + guide | §2.4 | 2026-12-20 |
 | REQ-016 | Approval engine + audit trail | Platform | assumed | LamLab | Phase 1 delivery | — | 2026-12-20 |
 | REQ-017 | Immutable stock ledger + concurrent reservation safety | Inventory | assumed | LamLab | Tests for double allocation | ProcurementStockLedgerTest | 2026-12-20 |
+| REQ-018 | §2.6 beverage vocabulary on all public surfaces | Storefront | assumed | LamLab | No agency terms / admin placeholders on rendered pages | LanguageAuditTest | 2026-12-20 |
+| REQ-019 | DEMO public product summaries (neutral, no claims) | Storefront | client-data-required | Client | Replace DEMO catalogue copy at onboarding | vita-origin-catalog.php | 2026-12-20 |
 
 _Supersedes flat `docs/REQUIREMENTS_REGISTER.md` (redirect stub retained)._

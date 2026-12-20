@@ -8,12 +8,15 @@ it('publishes beverage products and distributor enquiry', function () {
     seedPublishedStorefront();
     $this->seed(VitaOriginCatalogSeeder::class);
 
-    $this->get('/services')->assertOk()
+    $this->get('/products')->assertOk()
         ->assertSeeText('Drinking water')
         ->assertSeeText('Electrolyte drink')
         ->assertSeeText('Fruit juice')
         ->assertDontSeeText('LamLab')
+        ->assertDontSeeText('All services')
         ->assertDontSeeText('Custom Software Development');
+
+    $this->get('/services')->assertRedirect('/products');
 
     $this->get('/portfolio')->assertRedirect('/about');
 

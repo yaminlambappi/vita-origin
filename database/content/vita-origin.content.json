@@ -3,7 +3,7 @@
     "studio": {
         "hero_eyebrow": "Beverage company",
         "hero_title": "Refreshment made with care.",
-        "hero_body": "Vita-Origin produces drinking water, electrolyte drinks and fruit juice. Product details, nutrition information and certifications are published only after client approval through the admin panel.",
+        "hero_body": "Vita-Origin produces drinking water, electrolyte drinks and fruit juice. Drinking water, electrolyte drinks and fruit juice for wholesale and retail partners.",
         "intro": "Vita-Origin is a beverage manufacturer. This website shares approved product information and ways to enquire. Operational formulas and unpublished claims are never shown publicly.",
         "why_items": [
             {
@@ -39,7 +39,7 @@
         "cta_title": "Talk to Vita-Origin",
         "cta_body": "Ask about distribution, product availability or partnership. We reply by email.",
         "cta_label": "Contact us",
-        "seo_title": "Vita-Origin \u2014 beverages",
+        "seo_title": "Vita-Origin — beverages",
         "seo_description": "Vita-Origin manufactures drinking water, electrolyte drinks and fruit juice. Contact us for distribution and product information.",
         "page_copy": {
             "brand_line": "Vita-Origin",
@@ -58,7 +58,7 @@
             "services_title": "Products",
             "services_lead": "",
             "services_cta": "Contact us",
-            "services_cta_body": "",
+            "services_cta_body": "Ask about pack sizes, distribution or wholesale supply. We reply by email.",
             "services_seo_title": "Products",
             "services_seo_description": "Products from :brand.",
             "offers_seo_title": "Partnerships",
@@ -91,7 +91,7 @@
             "services_directory_title": "Product catalogue",
             "services_directory_image": "",
             "services_empty_title": "Products will appear here once published",
-            "services_quote_label": "Request information",
+            "services_quote_label": "Request a price list",
             "offers_heading": "Partnerships",
             "offers_featured_slug": "",
             "offers_gallery_title": "Offer gallery",
@@ -134,7 +134,7 @@
             "contact_inquiry_note": "Need something built?",
             "contact_privacy_note": "We only use your details to reply to you.",
             "contact_placeholder": "What would you like to ask?",
-            "contact_received": "Thanks \u2014 your message has been sent. We'll reply by email.",
+            "contact_received": "Thanks — your message has been sent. We'll reply by email.",
             "inquiry_placeholder": "What would you like to build or change?",
             "inquiry_sample_prefill": "",
             "inquiry_received": "Thank you. Your inquiry has been received, and you will get a reply by email.",
@@ -142,7 +142,7 @@
             "assistant_button": "Ask Vita-Origin",
             "assistant_welcome": "Have a question about Vita-Origin?",
             "assistant_intro": "How can we help?",
-            "assistant_placeholder": "Tell us what you need\u2026",
+            "assistant_placeholder": "Tell us what you need…",
             "assistant_notice": "AI assistant is disabled. Use the contact form.",
             "assistant_demo_title": "Ask Vita-Origin",
             "assistant_demo_help": "AI chat is disabled. Use contact or distributor enquiry forms.",
@@ -236,7 +236,7 @@
         "homepage": {
             "hero_eyebrow": "Beverage company",
             "hero_title": "Refreshment made with care.",
-            "hero_subtitle": "Drinking water, electrolyte drinks and fruit juice. Approved product details are managed in the admin panel.",
+            "hero_subtitle": "Drinking water, electrolyte drinks and fruit juice. Pack sizes and pricing are confirmed with partners in writing.",
             "hero_primary_label": "View products",
             "hero_primary_url": "/services",
             "hero_secondary_label": "Contact us",
@@ -272,7 +272,7 @@
             "slug": "electrolyte",
             "name": "Electrolyte drinks",
             "sort_order": 2,
-            "summary": "Electrolyte beverage range. Formulas are confidential; public copy is CMS-managed.",
+            "summary": "Electrolyte beverage range. Prepared for wholesale and retail partners.",
             "is_active": true
         },
         {
@@ -289,20 +289,20 @@
             "category": "water",
             "title": "Drinking water",
             "tagline": null,
-            "summary": "Packaged drinking water. Pack sizes and nutrition details are configured in the admin panel.",
+            "summary": "Packaged drinking water in a range of pack sizes.",
             "body": "Product specifications, ingredients and certifications are published only from approved CMS content.",
             "problem": null,
             "stakes": null,
             "outcome": null,
             "deliverables": [
-                "CMS-managed pack sizes",
-                "No invented health claims"
+                "Multiple pack sizes",
+                "Lot-coded finished goods"
             ],
             "process_steps": [],
             "faqs": [],
             "timeline": null,
             "who_its_for": "Distributors and retail partners",
-            "price_note": "Pricing is provided on enquiry.",
+            "price_note": "Pricing is confirmed in writing.",
             "currency": "BDT",
             "billing_type": "quote",
             "is_price_public": false,
@@ -313,27 +313,27 @@
             "is_active": true,
             "sort_order": 1,
             "seo_title": "Drinking water | Vita-Origin",
-            "seo_description": "Packaged drinking water. Pack sizes and nutrition details are configured in the admin panel."
+            "seo_description": "Packaged drinking water. Packaged drinking water in a range of pack sizes."
         },
         {
             "slug": "electrolyte-drink",
             "category": "electrolyte",
             "title": "Electrolyte drink",
             "tagline": null,
-            "summary": "Electrolyte beverage. Exact formulation is not published publicly.",
+            "summary": "Electrolyte beverage. Electrolyte drinks prepared for wholesale partners.",
             "body": "Public product information is limited to approved marketing copy.",
             "problem": null,
             "stakes": null,
             "outcome": null,
             "deliverables": [
-                "Confidential formulation",
+                "Wholesale supply",
                 "Distributor enquiry welcome"
             ],
             "process_steps": [],
             "faqs": [],
             "timeline": null,
             "who_its_for": "Distributors and retail partners",
-            "price_note": "Pricing is provided on enquiry.",
+            "price_note": "Pricing is confirmed in writing.",
             "currency": "BDT",
             "billing_type": "quote",
             "is_price_public": false,
@@ -344,27 +344,27 @@
             "is_active": true,
             "sort_order": 2,
             "seo_title": "Electrolyte drink | Vita-Origin",
-            "seo_description": "Electrolyte beverage. Exact formulation is not published publicly."
+            "seo_description": "Electrolyte beverage. Electrolyte drinks prepared for wholesale partners."
         },
         {
             "slug": "fruit-juice",
             "category": "juice",
             "title": "Fruit juice",
             "tagline": null,
-            "summary": "Fruit juice range. Ingredients and nutrition await client-approved content.",
-            "body": "Do not treat placeholder copy as a regulatory declaration.",
+            "summary": "Fruit juice range. Fruit juice in pack formats suited to retail and foodservice.",
+            "body": "Specs confirmed with partners in writing.",
             "problem": null,
             "stakes": null,
             "outcome": null,
             "deliverables": [
-                "CMS-managed nutrition",
+                "Retail and foodservice packs",
                 "Quality release before dispatch"
             ],
             "process_steps": [],
             "faqs": [],
             "timeline": null,
             "who_its_for": "Distributors and retail partners",
-            "price_note": "Pricing is provided on enquiry.",
+            "price_note": "Pricing is confirmed in writing.",
             "currency": "BDT",
             "billing_type": "quote",
             "is_price_public": false,
@@ -375,7 +375,7 @@
             "is_active": true,
             "sort_order": 3,
             "seo_title": "Fruit juice | Vita-Origin",
-            "seo_description": "Fruit juice range. Ingredients and nutrition await client-approved content."
+            "seo_description": "Fruit juice range. Fruit juice in pack formats suited to retail and foodservice."
         }
     ],
     "offers": [],

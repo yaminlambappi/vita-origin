@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Storefront;
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
 use App\Models\Page;
-use App\Models\PortfolioProfile;
-use App\Models\PortfolioProject;
 use App\Models\Post;
 use App\Models\Service;
 use App\Models\StudioSetting;
@@ -41,12 +39,8 @@ class SeoController extends Controller
                 ->where(fn ($query) => $query->whereNull('redirect_to')->orWhere('redirect_to', ''))
                 ->get(['id', 'slug', 'updated_at']);
             if ($services->isNotEmpty()) {
-                $urls->push(['loc' => route('storefront.services.index'), 'priority' => '0.8', 'changefreq' => 'weekly']);
+                $urls->push(['loc' => route('storefront.products.index'), 'priority' => '0.8', 'changefreq' => 'weekly']);
                 $add($services, '0.8');
-            }
-            if (PortfolioProfile::query()->where('is_published', true)->exists()) {
-                $urls->push(['loc' => route('storefront.portfolio'), 'priority' => '0.7', 'changefreq' => 'weekly']);
-                $add(PortfolioProject::published()->get(['id', 'slug', 'updated_at']), '0.7');
             }
 
             return $urls->all();
@@ -164,16 +158,12 @@ class SeoController extends Controller
             '',
             '## Primary pages',
             '',
-            '- [Home](' . route('storefront.home') . '): Studio overview',
-            '- [Services](' . route('storefront.services.index') . '): AI development, custom software, automation',
-            '- [Offers](' . route('storefront.offers.index') . '): Packaged studio engagements',
+            '- [Home](' . route('storefront.home') . '): Vita-Origin beverages',
+            '- [Products](' . route('storefront.products.index') . '): Drinking water, electrolyte drinks and juice',
+            '- [Partnerships](' . route('storefront.offers.index') . '): Distribution and wholesale enquiries',
             '- [Contact](' . route('storefront.contact') . '): Get in touch',
-            '- [Book a call](' . route('storefront.inquiry') . '): Project inquiry',
+            '- [Distributor enquiry](' . route('storefront.inquiry') . '): Partner with Vita-Origin',
         ];
-
-        if (PortfolioProfile::query()->where('is_published', true)->exists()) {
-            $lines[] = '- [Portfolio](' . route('storefront.portfolio') . '): Selected work';
-        }
         if (Faq::published()->exists()) {
             $lines[] = '- [FAQ](' . route('storefront.faq') . '): Common questions';
         }

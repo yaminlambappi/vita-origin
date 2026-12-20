@@ -49,7 +49,7 @@ class Service extends Model
 
     public function url(): string
     {
-        return route('storefront.services.show', $this->slug);
+        return route('storefront.products.show', $this->slug);
     }
 
     public function imageUrl(): ?string

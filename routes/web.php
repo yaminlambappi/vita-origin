@@ -92,7 +92,8 @@ Route::get('admin-console/{path?}', fn (?string $path = null) => redirect('/admi
 
 Route::permanentRedirect('account/{path?}', '/contact?type=support')->where('path', '.*');
 
-foreach (['products', 'products/{path}', 'categories/{path}', 'tags/{path}', 'collections/{path}', 'bundles', 'bundles/{path}', 'checkout/{path}', 'thank-you'] as $legacy) {
+// Legacy digital-commerce URLs (retired). Do NOT include /products — that is the Vita catalogue (§2.6).
+foreach (['categories/{path}', 'tags/{path}', 'collections/{path}', 'bundles', 'bundles/{path}', 'checkout/{path}', 'thank-you'] as $legacy) {
     Route::get($legacy, fn () => redirect('/', 301))->where('path', '.*');
 }
 
@@ -111,12 +112,14 @@ Route::name('storefront.')->group(function () {
     Route::get('blog', [Storefront\BlogController::class, 'index'])->name('blog.index');
     Route::get('blog/{slug}', [Storefront\BlogController::class, 'show'])->name('blog.show');
 
-    Route::get('services', [Storefront\ServiceController::class, 'index'])->name('services.index');
-    Route::get('services/{slug}', [Storefront\ServiceController::class, 'show'])->name('services.show');
-    // Vita-Origin AI assistant / chatbot retired for Vita-Origin (outbound AI disabled).
+    // Public catalogue (§2.6): /products is canonical; /services 301 for any indexed URLs.
+    Route::get('products', [Storefront\ServiceController::class, 'index'])->name('products.index');
+    Route::get('products/{slug}', [Storefront\ServiceController::class, 'show'])->name('products.show');
+    Route::permanentRedirect('services', '/products');
+    Route::get('services/{slug}', fn (string $slug) => redirect('/products/' . $slug, 301));
     Route::get('offers', [Storefront\OfferController::class, 'index'])->name('offers.index');
     Route::get('offers/{slug}', [Storefront\OfferController::class, 'show'])->name('offers.show');
-    Route::permanentRedirect('demos', '/services');
+    Route::permanentRedirect('demos', '/products');
     Route::permanentRedirect('portfolio', '/about');
     Route::permanentRedirect('portfolio/{slug}', '/about')->where('slug', '.*');
     Route::get('start', [Storefront\ProjectInquiryController::class, 'show'])->name('inquiry');

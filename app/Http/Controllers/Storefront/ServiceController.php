@@ -23,14 +23,14 @@ class ServiceController extends Controller
 
         $copy = StudioSetting::publicCopy();
         $seo = Seo::make($copy['services_seo_title'], $copy['services_seo_description'])
-            ->canonical(route('storefront.services.index'))
-            ->breadcrumbs([['Home', route('storefront.home')], ['Services', route('storefront.services.index')]])
+            ->canonical(route('storefront.products.index'))
+            ->breadcrumbs([['Home', route('storefront.home')], ['Products', route('storefront.products.index')]])
             ->webpage()
             ->schema([
                 '@type' => 'CollectionPage',
                 'name' => $copy['services_seo_title'],
                 'description' => $copy['services_seo_description'],
-                'url' => route('storefront.services.index'),
+                'url' => route('storefront.products.index'),
                 'mainEntity' => [
                     '@type' => 'ItemList',
                     'itemListElement' => $categories->flatMap->services->values()->map(fn ($service, $index) => [
@@ -58,12 +58,12 @@ class ServiceController extends Controller
 
         $copy = StudioSetting::publicCopy();
         $schema = [
-            '@type' => 'Service',
+            '@type' => 'Product',
             'name' => $service->name,
             'description' => $service->summary,
-            'provider' => ['@type' => 'Organization', 'name' => $store->brand_name, 'url' => route('storefront.home')],
+            'brand' => ['@type' => 'Brand', 'name' => $store->brand_name],
             'url' => $service->url(),
-            'areaServed' => array_values(array_filter(array_map('trim', explode(',', $copy['services_markets'])))),
+            'category' => $service->category?->name,
         ];
         if ($service->is_price_public && $service->starting_price) {
             $schema['offers'] = [
@@ -78,7 +78,7 @@ class ServiceController extends Controller
             ->image($service->imageUrl())
             ->breadcrumbs([
                 ['Home', route('storefront.home')],
-                ['Services', route('storefront.services.index')],
+                ['Products', route('storefront.products.index')],
                 [$service->name, $service->url()],
             ])
             ->webpage()

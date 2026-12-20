@@ -56,8 +56,25 @@ After each reversible step, append: what changed, commands, exit codes, evidence
 - PHPStan Domain noise not yet cleaned
 - Admin ops UI still thin vs Domain services (Phase 1)
 
+### 2026-12-20 — AGENTS §2.6 language + beverage 3D symbols
+
+**What changed**
+- Public catalogue canonical URL `/products` (301 from `/services`); removed legacy commerce redirect that hijacked `/products`
+- UI copy: Full product catalogue / All products / View product; removed admin-panel placeholders from DEMO catalogue copy
+- Added `x-storefront.product-symbol` isometric beverage set (water, electrolyte, juice, droplet, crate, pallet, tank, flask, truck); `specialism-art` keyed to beverage categories
+- `LanguageAuditTest` + evidence under `docs/audit/evidence/language-audit-*.txt` and `language-crawl.txt`
+
+**Commands**
+| Command | Result |
+| --- | --- |
+| Language audit before | `language-audit-before.txt` (20 hits) |
+| Language audit after (public surfaces) | 3 residual non-public hits (admin comment, retired JS, Gumroad mail) |
+| Public crawl | `lamlab`/agency phrase hits=`[]` on `/`, `/products`, product detail, contact, faq, start |
+| `php artisan test tests/Feature/Storefront …` | **27 passed**, exit 0 |
+
 **Next action**
 - Phase 1: approval engine + SoD on PO approve; audit viewer; receiving UX; keep Operations Pest green
+- Follow-up: rename admin `Service` model/table when safe; delete retired `studio-assistant.js` / Gumroad mail copy
 
 ---
 

@@ -1,0 +1,3 @@
+routes/web.php:16:| Admin panel (/admin)
+resources/js/studio-assistant.js:117:            actionLink(status, 'Start a project', root.dataset.inquiry);
+resources/views/mail/admin-order-notification.blade.php:24:**Action needed:** this Gumroad product is not mapped to a Vita-Origin product, so the customer cannot access downloads in their Vita-Origin library yet. Map the product and link the order in the admin panel.

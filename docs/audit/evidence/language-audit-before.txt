@@ -1,0 +1,20 @@
+database/migrations/2026_12_12_000000_refresh_about_studio_story.php:15:You book a free 20-minute call. If there is a fit, you get a written scope and a price before any build. We do not publish client names, quotes, or results we do not have. Founding clients can approve an honest case study after delivery. That is how the proof will be earned.
+database/migrations/2026_12_12_000000_refresh_about_studio_story.php:19:Vita-Origin. Software & AI Studio. Intelligence, Engineered.
+database/migrations/2026_12_12_000000_refresh_about_studio_story.php:35:Founding clients can approve a case study after delivery. It documents the problem, what changed, and what the business can use now.
+database/migrations/2026_11_18_100000_create_agency_and_portfolio_tables.php:21:            $table->string('cta_label')->default('Start a project');
+database/content/vita-origin.content.json:292:            "summary": "Packaged drinking water. Pack sizes and nutrition details are configured in the admin panel.",
+database/content/vita-origin.content.json:316:            "seo_description": "Packaged drinking water. Pack sizes and nutrition details are configured in the admin panel."
+database/content/vita-origin-catalog.php:36:            'summary' => 'Packaged drinking water. Pack sizes and nutrition details are configured in the admin panel.',
+database/migrations/2026_12_19_000100_refresh_default_offer_questions.php:13:        'ai-powered-workforce' => [
+tests/Feature/Storefront/VitaOriginStorefrontSmokeTest.php:16:        ->assertDontSeeText('Intelligence, Engineered')
+tests/Feature/Storefront/StorefrontTest.php:22:        ->assertDontSeeText('Intelligence, Engineered')
+database/migrations/2026_12_14_000000_store_public_studio_content.php:31:            if ($copy['services_lead'] === 'Seven ways to start. Each one has a public starting price, or a clear way to get a quote.') {
+database/migrations/2026_12_14_000000_store_public_studio_content.php:32:                $copy['services_lead'] = ':service_count ways to start. Each one has a public starting price, or a clear way to get a quote.';
+resources/js/studio-assistant.js:117:            actionLink(status, 'Start a project', root.dataset.inquiry);
+resources/views/storefront/services/index.blade.php:28:                        <span>Browse services <i aria-hidden="true">↘</i></span>
+resources/views/storefront/services/show.blade.php:18:                <a class="catalog-link" href="{{ route('storefront.services.index') }}">All services</a>
+resources/views/storefront/home.blade.php:91:                    <a class="text-link" href="{{ route('storefront.services.index') }}">Full service directory <span aria-hidden="true">↗</span></a>
+resources/views/storefront/home.blade.php:94:                    <div class="service-slider-tabs" role="group" aria-label="Filter services by category">
+resources/views/storefront/home.blade.php:95:                        <button class="service-slider-tab is-active" type="button" data-gallery-filter data-service-filter="all" aria-pressed="true">All services</button>
+resources/views/storefront/home.blade.php:119:                                        <a class="service-panel-link" href="{{ $service->url() }}">Explore service <span aria-hidden="true">↗</span></a>
+resources/css/layout-fixes.css:768:/* Offers and service directory */

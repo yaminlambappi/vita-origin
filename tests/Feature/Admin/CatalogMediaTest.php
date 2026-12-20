@@ -26,7 +26,7 @@ it('appends and manages mixed product media while carrying forward its old singl
 
     [$legacy, $image, $video] = $service->refresh()->mediaItems();
     expect($legacy['path'])->toBe($legacyPath);
-    $this->get('/services/drinking-water')->assertOk()
+    $this->get('/products/drinking-water')->assertOk()
         ->assertSee(CatalogMedia::url($legacy), false)
         ->assertSee(CatalogMedia::url($image), false)
         ->assertSee(CatalogMedia::url($video), false);

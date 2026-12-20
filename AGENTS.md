@@ -75,6 +75,35 @@ If dependencies are outdated or vulnerable: create `docs/audit/UPGRADE_PLAN.md` 
 
 ---
 
+## 2.6 Language, content and 3D visual-language transformation (mandatory)
+
+The codebase came from a tech/agency website. Keeping its *design* is required; keeping its *language* is a defect. Every public and admin string must read as a beverage manufacturer and supplier, never as a software/agency firm.
+
+### 2.6.1 Vocabulary mapping (apply to UI copy, routes, nav, CMS fields, models, DB tables, seeds, SEO, emails, alt text, 404/empty/error states)
+| Remove (agency/tech) | Use (Vita-Origin) |
+|---|---|
+| services, our services, service directory, "Full service directory" | products, our range, product catalogue, "Full product catalogue" |
+| "All services" tab | "All products" |
+| "Explore service" button | "View product" / "See details" |
+| service category / service detail | product category (Drinking water, Electrolyte drinks, Fruit juice) / product detail |
+| solutions, platform, stack, digital transformation, scalable, AI-powered, agile, sprint, MVP, deploy, client success, case study, portfolio, get a quote for your project, book a demo | quality, sourcing, purity, hydration, freshness, production, bottling, distribution, wholesale, partner with us, distributor enquiry, request a price list |
+| "Contact us" (generic) | keep label if suitable, but target "Contact / Distributor enquiry" |
+| testimonials, clients, projects | partners, stockists, distributors (only real, approved ones) |
+- Rename underlying code concepts too, not just text: routes (`/services` → `/products`), controllers, models, tables, translation keys, CSS/JS identifiers, sitemap and structured data. Add 301 redirects only if the old route could have been indexed; otherwise remove it.
+- **No placeholder or developer-facing copy on public pages.** Text such as "configured in the admin panel", "lorem ipsum", "coming soon", "TBD", "service", "demo" must never reach a public page. If real content is missing, use short, plausible, neutral beverage copy that makes no health, purity, certification or sourcing claim (e.g. "Packaged drinking water in a range of pack sizes."), mark it `DEMO COPY` in the content register, and list it in the sign-off pack for the client to replace. Never invent health benefits, mineral values, certifications, origins or awards.
+- Tone: clear, fresh, confident, plain language. Short sentences. No jargon, no buzzwords. Product names, pack sizes and specs come from configurable product data.
+- Run a language audit (search for the removed terms in the table above across `resources/`, `routes/`, `app/`, `database/`, `lang/`, `public/`, seeders and fixtures) and save the output in the ledger. A rendered-page crawl must also show none of them.
+
+### 2.6.2 Preserve the 3D / dimensional UI language (non-negotiable)
+Keep the signature look: dark ink background, bone/off-white text, lime accent, oversized display type, boxed grids with thin borders, tab filters, numbered sliders with tick progress, dotted-contour/topographic backgrounds, isometric line-and-fill 3D illustrations with a lime offset shadow, pill buttons, and the existing motion/transition behavior.
+- **Replace the generic 3D illustrations with beverage-themed ones in the same visual style** (same stroke weight, isometric angle, lime offset-shadow, dotted/contour background, same animation). Required set: water bottle, electrolyte sports bottle, juice carton/bottle with fruit slice, water droplet, crate/case and pallet (for distribution), filling-line/production-tank icon, quality/lab flask icon, delivery truck. Provide them as reusable SVG components (or the format the repo already uses) keyed by product category, so every product and section has an on-brand 3D visual. The current generic cube must not remain as a product image.
+- Product cards and product detail pages must show the product's own 3D illustration (or an approved photo) via configurable media fields; fall back to the category illustration, never a generic box.
+- Any new screen (catalogue, product detail, distributor enquiry, portal) must reuse these tokens and components. ERP screens use the same colour tokens and typography in dense layouts but do not need decorative 3D except in empty states, dashboards headers and onboarding.
+- Keep contrast and accessibility: illustrations are decorative (`aria-hidden`) unless they convey information; respect `prefers-reduced-motion`.
+- Logo/wordmark: keep the existing header layout and placement; use a neutral Vita-Origin wordmark placeholder until the client approves brand assets. Remove any leftover mark from the previous brand (e.g. replace the centered "VO"-style badge only if it is a LamLab mark; otherwise keep).
+
+---
+
 ## 3. Discovery and configuration contract
 
 The client has provided only a one-line brief and no approved requirements, so LamLab defines the baseline scope. Discovery shifts from "waiting for answers" to **assume, build configurable, then validate with the client during demos and onboarding**.
@@ -232,7 +261,7 @@ Flow: demand (forecast/orders) → production plan → capacity check → approv
 
 ## 15. Public website, CMS and customer portal
 
-- Preserve the existing visual experience; replace all content with approved Vita-Origin branding.
+- Preserve the existing visual experience (including the 3D visual language) and replace all copy and illustrations per §2.6; replace all content with Vita-Origin branding (placeholder tokens until approved).
 - Pages: home, product catalog, product detail, about, quality & sourcing (only approved claims), sustainability (only approved), distributor inquiry, careers (optional), contact, FAQ, blog/news (optional), legal pages (terms, privacy, cookies — drafts flagged for legal review).
 - Product data: variants and pack sizes, accessible media with alt text, approved ingredients/nutrition info, availability rules. **No invented health claims, certifications or awards.**
 - SEO: metadata, sitemap, robots, structured data (Organization, Product), social cards, performance/accessibility budgets.
@@ -369,6 +398,7 @@ Build only after the core vertical slice works; each is flagged in the register 
 
 - Unit tests: calculations, unit conversions, rounding, state machines. Integration tests against the real DB for constraints, transactions, locking. Feature tests for permissions/policies. Browser tests for key workflows. Visual regression vs baseline.
 - Must test: concurrency (double allocation), duplicate submissions, partial failures/rollbacks, expired lots, unit conversion, rounding, timezone boundaries, reversals, import errors, idempotent retries.
+- Add a language/content test that fails the build if forbidden agency terms or developer placeholder copy (§2.6.1) appear in rendered public pages, translation files or seeders.
 - Run lint, static analysis, security/dependency audit, migrations (fresh + upgrade), build and full suite. Never weaken or delete tests to get green; fix causes.
 - Record commands, exit codes and artifacts in the ledger. Synthetic fixtures explicitly marked demo; never seed fake operational data into production.
 - Commit coherent changes with clear messages; do not overwrite unrelated user work. No deploys or external mutations without approval.
