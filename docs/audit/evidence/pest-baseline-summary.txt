@@ -1,0 +1,103 @@
+   FAIL  Tests\Feature\AccessControlTest
+  ⨯ the launch seeder publishes a complete storefront and preserves lat… 0.21s  
+   FAIL  Tests\Feature\Admin\AdminPagesRenderTest
+  ⨯ it shows the studio menu and not the product catalogue               0.24s  
+   FAIL  Tests\Feature\Admin\CatalogMediaTest
+  ⨯ it publishes only the selected offer cover on cards and keeps the r… 0.06s  
+  ⨯ it appends and manages mixed service media while carrying forward i… 0.06s  
+   FAIL  Tests\Feature\Admin\ContentAdminTest
+  ⨯ it updates store settings per group with validation                  0.06s  
+   FAIL  Tests\Feature\Admin\StudioOfferTest
+  ⨯ it uses the shared datatable and Select2 controls in the offers adm… 0.07s  
+  ⨯ it publishes uploaded offer artwork and editable packages throughou… 0.25s  
+  ⨯ it removes one package without changing the remaining booking key a… 0.06s  
+   FAIL  Tests\Feature\Admin\StudioStudyTest
+  ⨯ it manages study artwork through the studio menu and publishes card… 0.23s  
+  ⨯ it rejects unsafe and missing images and supports linked studio med… 0.12s  
+   FAIL  Tests\Feature\Content\SeedVitaOriginContentTest
+  ⨯ it does not write on a dry run and is idempotent after a real run    0.07s  
+  ⨯ it fails strict mode when a public field still has an owner placeho… 0.07s  
+  ⨯ it rolls a snapshot back and deactivates a seeder row removed from…  0.07s  
+  ⨯ it upgrades the empty launch setup through the only database seeder  0.26s  
+  ⨯ it installs missing launch records without overwriting existing sit… 0.23s  
+   FAIL  Tests\Feature\Storefront\AgencySiteTest
+  ⨯ it publishes the software services and the engineer portfolio        0.12s  
+  ⨯ it stores a project inquiry and ignores a hidden honeypot            0.07s  
+  ⨯ it lets an admin create the first public portfolio profile           0.09s  
+   FAIL  Tests\Feature\Storefront\ChatbotTest
+  ⨯ it only adds the widget to the chatbot offer and keeps the key serv… 0.11s  
+  ⨯ it requires CSRF and validates the 300-character input limit         0.06s  
+  ⨯ it returns an inquiry link while the demo is disabled                0.07s  
+  ⨯ it limits each IP to ten messages for ten minutes                    0.06s  
+  ⨯ it shares the daily cap across IPs, survives a cache clear, and res… 0.06s  
+  ⨯ it only returns approved answers even if Gemini returns an unexpect… 0.07s  
+   FAIL  Tests\Feature\Storefront\SeoEngineTest
+  ⨯ it publishes service and offer pages with unique metadata and struc… 0.14s  
+  ⨯ it adds creative work schema and profile open graph type for portfo… 0.12s  
+   FAIL  Tests\Feature\Storefront\StorefrontLaunchTest
+  ⨯ it lists launch offers after the problem and services, with public…  0.11s  
+  ⨯ it publishes each offer detail with metadata, five FAQs, payment te… 0.11s  
+  ⨯ it publishes each offer detail with metadata, five FAQs, payment te… 0.09s  
+  ⨯ it publishes each offer detail with metadata, five FAQs, payment te… 0.11s  
+  ⨯ it publishes each offer detail with metadata, five FAQs, payment te… 0.12s  
+  ⨯ it links to configured payment instructions and rejects unknown off… 0.10s  
+  ⨯ it keeps the video gallery hidden until the video and poster are pr… 0.10s  
+  ⨯ it keeps the configured engineer line on the portfolio               0.08s  
+  ⨯ it links each service to its own brief and respects unpublished pri… 0.08s  
+  ⨯ it keeps the price, delivery and booking key together for each pack… 0.09s  
+  ⨯ it offers a comparison index and routes old library links to suppor… 0.10s  
+  ⨯ it prefills the offer, saves the booking and queues both emails      0.08s  
+   FAIL  Tests\Feature\Storefront\StorefrontTest
+  ⨯ it renders the agency homepage without a product catalogue           0.19s  
+   FAIL  Tests\Feature\Storefront\StudioAssistantTest
+  ⨯ it shows the assistant across the public site and uses it for the c… 0.23s  
+  ⨯ it grounds replies in admin knowledge and passes a reviewable brief… 0.12s  
+  ⨯ it handles provider failure and rejects oversized input before the…  0.09s  
+   FAIL  Tests\Feature\Storefront\StudioContentTest
+  ⨯ it publishes saved storefront content across pages while keeping un… 0.32s  
+  ⨯ it rejects unsafe destinations in storefront lists and media         1.45s  
+   FAILED  Tests\Feature\AccessControlTest > the launch seeder publishes a c…   
+   FAILED  Tests\Feature\Admin\AdminPagesRenderTest > it shows the studio me…   
+   FAILED  Tests\Feature\Admin\CatalogMediaTest > it…  ModelNotFoundException   
+   FAILED  Tests\Feature\Admin\CatalogMediaTest > it…  ModelNotFoundException   
+   FAILED  Tests\Feature\Admin\ContentAdminTest > it updates store settings…    
+   FAILED  Tests\Feature\Admin\StudioOfferTest > it uses the shared datatabl…   
+   FAILED  Tests\Feature\Admin\StudioOfferTest > it publishes uploaded offer…   
+   FAILED  Tests\Feature\Admin\StudioOfferTest > it…   ModelNotFoundException   
+   FAILED  Tests\Feature\Admin\StudioStudyTest > it manages study artwork th…   
+   FAILED  Tests\Feature\Admin\StudioStudyTest > it rejects unsafe and missi…   
+   FAILED  Tests\Feature\Content\SeedVitaOriginContentTest > it does not wri…   
+   FAILED  Tests\Feature\Content\SeedVitaOriginContentTest > it fails strict…   
+   FAILED  Tests\Feature\Content\SeedVitaOriginContentTest > it rolls a snap…   
+   FAILED  Tests\Feature\Content\SeedVitaOriginContentTest > it upgrades the…   
+   FAILED  Tests\Feature\Content\SeedVitaOriginContentTest > it installs mis…   
+   FAILED  Tests\Feature\Storefront\AgencySiteTest > it publishes the softwa…   
+   FAILED  Tests\Feature\Storefront\AgencySiteTest > it stor…  ErrorException   
+   FAILED  Tests\Feature\Storefront\AgencySiteTest > it lets an admin create…   
+   FAILED  Tests\Feature\Storefront\ChatbotTest > it only adds the widget to…   
+   FAILED  Tests\Feature\Storefront\ChatbotTest > it…  RouteNotFoundException   
+   FAILED  Tests\Feature\Storefront\ChatbotTest > it returns an inquiry link…   
+   FAILED  Tests\Feature\Storefront\ChatbotTest > it…  RouteNotFoundException   
+   FAILED  Tests\Feature\Storefront\ChatbotTest > it…  RouteNotFoundException   
+   FAILED  Tests\Feature\Storefront\ChatbotTest > it…  RouteNotFoundException   
+   FAILED  Tests\Feature\Storefront\SeoEngineTest > it publishes service and…   
+   FAILED  Tests\Feature\Storefront\SeoEngineTest >…   RouteNotFoundException   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it lists launch o…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it publishes each…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it publishes each…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it publishes each…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it publishes each…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it links to confi…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it keeps the vide…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it keeps the conf…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunch…  ModelNotFoundException   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunch…  ModelNotFoundException   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunchTest > it offers a compa…   
+   FAILED  Tests\Feature\Storefront\StorefrontLaunch…  ModelNotFoundException   
+   FAILED  Tests\Feature\Storefront\StorefrontTest > it renders the agency h…   
+   FAILED  Tests\Feature\Storefront\StudioAssistantTest > it shows the assis…   
+   FAILED  Tests\Feature\Storefront\StudioAssistantTest > it grounds replies…   
+   FAILED  Tests\Feature\Storefront\StudioAssistantTest > it handles provide…   
+   FAILED  Tests\Feature\Storefront\StudioContentTest > it publishes saved s…   
+   FAILED  Tests\Feature\Storefront\StudioContentTest > it r…  QueryException   
+  Tests:    44 failed, 77 passed (550 assertions)

@@ -1,0 +1,71 @@
+./core/README.md:1:# Core (reusable LamLab foundation)
+./AGENTS.md:3:**Owner:** LamLab | **Client:** Vita-Origin (first paid client on the LamLab reusable core)
+./AGENTS.md:5:**Status:** Master engineering directive. **Ownership mode:** the client gave only a one-line brief ("a complete system from front-end to production, raw materials, sales, stock and everything in between") and no approved requirements. LamLab therefore owns scope, design and delivery decisions. Agents make decisions using the defaults in this file and record them; they do not wait for client answers. Any requirement the client later approves supersedes these defaults (see §3).
+./AGENTS.md:7:**Ownership principle:** LamLab builds a complete, configurable, industry-standard system. The client enters their own regulated and business-specific data (recipes, QC limits, shelf life, tax rates, prices, certifications) during onboarding. LamLab never fabricates that data; the product ships with the screens, validation and workflows to capture it, plus clearly labeled demo data.
+./AGENTS.md:18:6. **Ownership mode:** do not wait for client answers on design or business-process choices. Decide using the defaults in this file and standard industry practice for beverage manufacturing, record the decision and rationale in `DECISIONS.md` (state `assumed`), and proceed. Ask the human (LamLab) only for: destructive/irreversible operations, external spending, production deployment, and anything that could create food-safety, legal or financial liability if guessed wrong.
+./AGENTS.md:25:- **Core**: reusable LamLab foundation (auth, roles, CMS, media, localization, notifications, admin shell, deployment tooling). No client data.
+./AGENTS.md:41:## 2. Repository transformation (LamLab copy → Vita-Origin)
+./AGENTS.md:43:This repository is a copy of the LamLab website codebase. LamLab's original repo, history and production deployment must remain untouched.
+./AGENTS.md:47:- Create branch `vita-origin/main-work` and a recoverable baseline commit/tag `baseline-lamlab-copy`. Never force-push; never push to production without approval.
+./AGENTS.md:48:- Use a **new** environment: new database name, storage namespace/bucket, app key, app name/identity, mail/payment/analytics accounts, queue and cache prefixes. Never connect to LamLab live database, storage, mail, payment, analytics or AI accounts. Never delete production data or secrets.
+./AGENTS.md:58:### 2.3 Cleanup (remove LamLab-specific material after tracing references)
+./AGENTS.md:62:- **Verification (required):** repo-wide case-insensitive search for `lamlab`, LamLab domains, emails, phone numbers, addresses, social handles, analytics/tracking IDs, API keys, and names of LamLab customers. Fresh-database run (`migrate:fresh` + seed) and a crawl of every route must show zero LamLab branding or customer data. Save the search commands and output to the ledger.
+./AGENTS.md:66:LamLab will reuse this repository for later clients. Therefore:
+./AGENTS.md:69:- Provide `docs/template/NEW_CLIENT_GUIDE.md` and a script/checklist (`scripts/new-client.*`) that: creates a client branch, swaps brand tokens/assets, resets config, generates new keys, clears seeds, and runs the LamLab/Vita-residue search (§2.3) for the new client name.
+./AGENTS.md:70:- Do not introduce multi-tenancy unless a client explicitly requires it. Document license and IP boundaries (what LamLab owns vs what the client owns) in `docs/template/LICENSE_BOUNDARIES.md` for review by LamLab; do not make legal claims.
+./AGENTS.md:80:The client has provided only a one-line brief and no approved requirements, so LamLab defines the baseline scope. Discovery shifts from "waiting for answers" to **assume, build configurable, then validate with the client during demos and onboarding**.
+./AGENTS.md:338:- **Phase 0 — Audit, isolation, cleanup, reusable core, discovery register.** Gate: no LamLab data/branding at runtime (search + crawl evidence), existing reusable features pass tests, visual regression reviewed, ledger/register/decision log exist.
+./routes/web.php:38:        // LamLab portfolio / studio-studies admin removed in Phase 0 (see KEEP_REMOVE_REFACTOR.md)
+./tests/Feature/Storefront/OfferDetailTest.php:18:        ->assertDontSeeText('LamLab')
+./tests/Feature/Storefront/OfferDetailTest.php:28:        ->assertDontSeeText('LamLab');
+./tests/Feature/Storefront/VitaOriginStorefrontSmokeTest.php:11:it('renders the Vita-Origin public site without LamLab branding', function () {
+./tests/Feature/Storefront/VitaOriginStorefrontSmokeTest.php:15:        ->assertDontSeeText('LamLab')
+./tests/Feature/Storefront/VitaOriginStorefrontSmokeTest.php:20:        $this->get($path)->assertOk()->assertDontSeeText('LamLab');
+./tests/Feature/Storefront/StorefrontTest.php:21:        ->assertDontSeeText('LamLab')
+./tests/Feature/AccessControlTest.php:41:        ->assertDontSeeText('LamLab');
+./tests/Feature/Storefront/AgencySiteTest.php:15:        ->assertDontSeeText('LamLab')
+./tests/Feature/Storefront/SeoEngineTest.php:46:        ->assertDontSeeText('LamLab');
+./scripts/new-client.sh:17:echo "[ ] Run residue search for prior client names and lamlab"
+./public/video/README.md:1:LamLab studio hero video removed in Phase 0; see baseline-lamlab-copy tag.
+./docs/ledger/DECISIONS.md:26:- **Decision:** During Phase 0, keep `services`/`studio_offers` tables as the public product catalog presentation; remove LamLab portfolio/AI/Gumroad surfaces first.  
+./docs/ledger/DECISIONS.md:35:- **Rationale:** Isolation from LamLab accounts; no accidental spend or data leak.
+./docs/ledger/DECISIONS.md:62:- **Decision:** Because the working copy had no `.git`, initialize a new repo, tag `baseline-lamlab-copy` as the recoverable freeze of this copy, then work on `vita-origin/main-work`.  
+./docs/ledger/DECISIONS.md:63:- **Rationale:** AGENTS §2.1 requires branch + tag; original LamLab remotes must never be used.  
+./docs/ledger/DECISIONS.md:64:- **Consequences:** No LamLab commit history in this tree; baseline tag is the rollback point.
+./docs/ledger/IMPLEMENTATION_LEDGER.md:4:**Baseline tag:** `baseline-lamlab-copy`  
+./docs/ledger/IMPLEMENTATION_LEDGER.md:34:| Residue preview `rg -i lamlab` (excl. vendor/node/storage) | 0 — hits in `AGENTS.md`, `OfferDetailTest.php` only |
+./docs/ledger/IMPLEMENTATION_LEDGER.md:54:| 0 | No LamLab residue; ledger; baseline; tests/visual | **In progress** |
+./docs/ledger/REQUIREMENTS_REGISTER.md:3:**Owner:** LamLab  
+./docs/ledger/REQUIREMENTS_REGISTER.md:9:| REQ-000 | Single legal entity, one factory, ≥1 warehouse, multiple lines | Org | assumed | LamLab | Sites/warehouses configurable | DECISIONS D-001 | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:10:| REQ-001 | Channels: direct + retail + distributor; B2B portal on; B2C checkout off | Sales | assumed | LamLab | Feature flags in `config/vita.php` | `.env.example` | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:11:| REQ-002 | Base currency + multi-currency support | Finance | assumed | LamLab | Currency on money docs | `VITA_CURRENCY` | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:12:| REQ-003 | Native inventory/production/quality/sales | Ops | assumed | LamLab | Domain services + migrations | `app/Domain/*` | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:13:| REQ-004 | Accounting: journal export; native ledger switchable off by default | Finance | assumed | LamLab | `VITA_NATIVE_LEDGER=false` | config/vita.php | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:14:| REQ-005 | Payroll off; AI off | Platform | assumed | LamLab | No payroll module; assistant/chatbot false | config/vita.php | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:15:| REQ-006 | FEFO default; receipt into quarantine; no auto QA release | Inventory/QA | assumed | LamLab | Domain rules + tests | Operations Pest | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:23:| REQ-014 | Phase 0: no LamLab branding at runtime | Platform | assumed | LamLab | Search + crawl evidence | Phase 0 ledger | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:24:| REQ-015 | Core vs client boundary for reuse | Template | assumed | LamLab | `client/vita-origin` + guide | §2.4 | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:25:| REQ-016 | Approval engine + audit trail | Platform | assumed | LamLab | Phase 1 delivery | — | 2026-12-20 |
+./docs/ledger/REQUIREMENTS_REGISTER.md:26:| REQ-017 | Immutable stock ledger + concurrent reservation safety | Inventory | assumed | LamLab | Tests for double allocation | ProcurementStockLedgerTest | 2026-12-20 |
+./docs/discovery/SAMPLE_DOCUMENT_REQUEST.md:15:Mark confidential fields; LamLab will not invent missing regulated values.
+./docs/template/NEW_CLIENT_GUIDE.md:3:1. Copy from LamLab core template (not a prior client's formulas).  
+./docs/template/NEW_CLIENT_GUIDE.md:9:7. Run residue search for previous client names + `lamlab`.  
+./docs/template/LICENSE_BOUNDARIES.md:1:# License and IP Boundaries (draft for LamLab review)
+./docs/template/LICENSE_BOUNDARIES.md:3:**Not legal advice.** For internal LamLab review before client contract language is finalized.
+./docs/template/LICENSE_BOUNDARIES.md:7:| Reusable platform code (auth, CMS, admin shell, Domain engine frameworks) | LamLab |
+./docs/template/LICENSE_BOUNDARIES.md:9:| DEMO seeds and synthetic fixtures | LamLab (not production data) |
+./docs/template/LICENSE_BOUNDARIES.md:12:Do not make public legal claims until LamLab counsel/ops approve.
+./docs/audit/KEEP_REMOVE_REFACTOR.md:14:| Agency portfolio (skills, experience, education, projects, profile) | **REMOVE** (routes/menus/nav first) | LamLab engineer portfolio | Broken bookmarks → 404/redirect | Restore routes from baseline tag |
+./docs/audit/KEEP_REMOVE_REFACTOR.md:15:| Studio studies + Hyperdimension marketing assets | **REMOVE** | LamLab design showcase | Missing images on old URLs | Baseline tag |
+./docs/audit/KEEP_REMOVE_REFACTOR.md:20:| LamLab video `intelligence-engineered.mp4`, `_lab/`, `demos/` | **REMOVE** | Brand residue / unused prototypes | Broken hero if still referenced | Baseline; replace with placeholder |
+./docs/audit/KEEP_REMOVE_REFACTOR.md:30:3. Remove/replace LamLab media; fix storefront references
+./docs/audit/REPO_AUDIT.md:4:**Auditor:** LamLab coding agent (this session)  
+./docs/audit/REPO_AUDIT.md:5:**Source:** Copy of LamLab website codebase, transformed toward Vita-Origin ERP  
+./docs/audit/REPO_AUDIT.md:6:**Git at audit start:** No `.git` directory present — repository was re-initialized in this session for `baseline-lamlab-copy` / `vita-origin/main-work`
+./docs/audit/REPO_AUDIT.md:99:### Remove or quarantine (LamLab agency / digital commerce)
+./docs/audit/REPO_AUDIT.md:108:2. Commerce/catalog/content/agency (Nov–Dec 2026 LamLab-era)  
+./docs/audit/REPO_AUDIT.md:144:**Rule:** never point this tree at LamLab production DB/storage/mail/payment/analytics.
+./docs/audit/REPO_AUDIT.md:152:| String `lamlab` (excl. vendor/node/storage/AGENTS) | Essentially only `AGENTS.md` + test assertion `assertDontSeeText('LamLab')` |
+./docs/audit/REPO_AUDIT.md:163:- No recoverable `baseline-lamlab-copy` tag (no git at session start)
+./docs/audit/REPO_AUDIT.md:175:1. Re-init git → commit frozen tree → tag `baseline-lamlab-copy` → branch `vita-origin/main-work`
+./docs/audit/REPO_AUDIT.md:190:| No git history from LamLab original | Baseline tag is the recoverable restore point for this copy only |

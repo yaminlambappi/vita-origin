@@ -1,0 +1,362 @@
+Note: Using configuration file /home/yamin/Documents/vita-origin/phpstan.neon.
+  0/12 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%[1G[2K 12/12 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+ ------ --------------------------------------------------------------------- 
+  Line   Inventory/StockLedger.php                                            
+ ------ --------------------------------------------------------------------- 
+  39     Offset 'quantity' on array{movement_type: string, item_id: int,      
+         warehouse_id: int, uom_id: int, quantity: float|int|string,          
+         stock_status: string, lot_id?: int|null, bin_id?: int|null, ...} on  
+         left side of ?? always exists and is not nullable.                   
+         🪪  nullCoalesce.offset                                              
+  65     Parameter #1 $num1 of function bcadd expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  71     Parameter #2 $num2 of function bcsub expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  76     Property App\Models\StockBalance::$on_hand (float) does not accept   
+         string.                                                              
+         🪪  assign.propertyType                                              
+  122    Parameter #1 $num1 of function bcmul expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  230    Parameter #1 $num1 of function bcsub expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  230    Parameter #2 $num2 of function bcsub expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  235    Parameter #1 $num1 of function bcadd expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  235    Property App\Models\StockBalance::$reserved (float) does not accept  
+         string.                                                              
+         🪪  assign.propertyType                                              
+  261    Anonymous function has an unused use $userId.                        
+         🪪  closure.unusedUse                                                
+  275    Parameter #1 $num1 of function bcsub expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  275    Parameter #2 $num2 of function bcsub expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  275    Property App\Models\StockBalance::$reserved (float) does not accept  
+         string.                                                              
+         🪪  assign.propertyType                                              
+  276    Parameter #1 $num1 of function bccomp expects numeric-string, float  
+         given.                                                               
+         🪪  argument.type                                                    
+  302    Parameter #1 $num1 of function bcsub expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+  302    Parameter #2 $num2 of function bcsub expects numeric-string, float   
+         given.                                                               
+         🪪  argument.type                                                    
+ ------ --------------------------------------------------------------------- 
+
+ ------ ---------------------------------------------------------------------- 
+  Line   Manufacturing/RecipeService.php                                       
+ ------ ---------------------------------------------------------------------- 
+  53     Parameter #1 $array (non-empty-list<array{item_id: int, uom_id: int,  
+         quantity: float|int|numeric-string, scrap_percent?:                   
+         float|int|numeric-string, is_critical?: bool, notes?: string|null}>)  
+         of array_values is already a list, call has no effect.                
+         🪪  arrayValues.list                                                  
+         💡 Because the type is coming from a PHPDoc, you can turn off this    
+            check by setting treatPhpDocTypesAsCertain: false in your          
+            phpstan.neon.                                                      
+  85     Property App\Models\RecipeVersion::$snapshot (string|null) does not   
+         accept array<string, array<int, array<string, null>>|string>.         
+         🪪  assign.propertyType                                               
+ ------ ---------------------------------------------------------------------- 
+
+ ------ ---------------------------------------------------------------------------------------- 
+  Line   Manufacturing/WorkOrderService.php                                                      
+ ------ ---------------------------------------------------------------------------------------- 
+  61     Access to an undefined property                                                         
+         Illuminate\Database\Eloquent\Model::$code.                                              
+         🪪  property.notFound                                                                   
+         💡 Learn more:                                                                          
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  64     Parameter #1 $callback of method                                                        
+         Illuminate\Database\Eloquent\Collection<int,Illuminate\Database\Eloquent\Model>::map()  
+         contains unresolvable type.                                                             
+         🪪  argument.unresolvableType                                                           
+  65     Access to an undefined property                                                         
+         Illuminate\Database\Eloquent\Model::$item_id.                                           
+         🪪  property.notFound                                                                   
+         💡 Learn more:                                                                          
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  66     Access to an undefined property                                                         
+         Illuminate\Database\Eloquent\Model::$uom_id.                                            
+         🪪  property.notFound                                                                   
+         💡 Learn more:                                                                          
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  67     Access to an undefined property                                                         
+         Illuminate\Database\Eloquent\Model::$quantity.                                          
+         🪪  property.notFound                                                                   
+         💡 Learn more:                                                                          
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  68     Access to an undefined property                                                         
+         Illuminate\Database\Eloquent\Model::$scrap_percent.                                     
+         🪪  property.notFound                                                                   
+         💡 Learn more:                                                                          
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  76     Access to an undefined property                                                         
+         Illuminate\Database\Eloquent\Model::$output_item_id.                                    
+         🪪  property.notFound                                                                   
+         💡 Learn more:                                                                          
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  271    Access to an undefined property                                                         
+         Illuminate\Database\Eloquent\Model::$quantity.                                          
+         🪪  property.notFound                                                                   
+         💡 Learn more:                                                                          
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property                
+  275    Property App\Models\WorkOrder::$completed_qty (float) does not accept                   
+         string.                                                                                 
+         🪪  assign.propertyType                                                                 
+  276    Property App\Models\WorkOrder::$scrap_qty (float) does not accept                       
+         string.                                                                                 
+         🪪  assign.propertyType                                                                 
+ ------ ---------------------------------------------------------------------------------------- 
+
+ ------ -------------------------------------------------------------------------------- 
+  Line   Procurement/PurchaseOrderService.php                                            
+ ------ -------------------------------------------------------------------------------- 
+  67     Parameter #1 $array (non-empty-list<array{item_id: int, uom_id: int,            
+         qty_ordered: float|int|numeric-string, unit_price?:                             
+         float|int|numeric-string, tax_rate?: float|int|numeric-string,                  
+         description?: string|null}>) of array_values is already a list, call            
+         has no effect.                                                                  
+         🪪  arrayValues.list                                                            
+         💡 Because the type is coming from a PHPDoc, you can turn off this              
+            check by setting treatPhpDocTypesAsCertain: false in your                    
+            phpstan.neon.                                                                
+  179    Negated boolean expression is always false.                                     
+         🪪  booleanNot.alwaysFalse                                                      
+         💡 Because the type is coming from a PHPDoc, you can turn off this              
+            check by setting treatPhpDocTypesAsCertain: false in your                    
+            phpstan.neon.                                                                
+  188    Parameter #1 $num1 of function bcsub expects numeric-string, float              
+         given.                                                                          
+         🪪  argument.type                                                               
+  188    Parameter #2 $num2 of function bcsub expects numeric-string, float              
+         given.                                                                          
+         🪪  argument.type                                                               
+  242    Parameter #1 $num1 of function bcadd expects numeric-string, float              
+         given.                                                                          
+         🪪  argument.type                                                               
+  242    Property App\Models\PurchaseOrderLine::$qty_received (float) does not           
+         accept string.                                                                  
+         🪪  assign.propertyType                                                         
+  247    Parameter #1 $key of method                                                     
+         Illuminate\Support\Collection<int,Illuminate\Database\Eloquent\Model>::every()  
+         expects (callable(Illuminate\Database\Eloquent\Model, int):                     
+         bool)|Illuminate\Database\Eloquent\Model|string,                                
+         Closure(App\Models\PurchaseOrderLine): bool given.                              
+         🪪  argument.type                                                               
+  247    Parameter #1 $num1 of function bccomp expects numeric-string, float             
+         given.                                                                          
+         🪪  argument.type                                                               
+  247    Parameter #2 $num2 of function bccomp expects numeric-string, float             
+         given.                                                                          
+         🪪  argument.type                                                               
+ ------ -------------------------------------------------------------------------------- 
+
+ ------ -------------------------------------------------------------------------------- 
+  Line   Sales/SalesOrderService.php                                                     
+ ------ -------------------------------------------------------------------------------- 
+  68     Parameter #1 $array (non-empty-list<array{item_id: int, uom_id: int,            
+         qty_ordered: float|int|numeric-string, unit_price?:                             
+         float|int|numeric-string}>) of array_values is already a list, call             
+         has no effect.                                                                  
+         🪪  arrayValues.list                                                            
+         💡 Because the type is coming from a PHPDoc, you can turn off this              
+            check by setting treatPhpDocTypesAsCertain: false in your                    
+            phpstan.neon.                                                                
+  92     Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_ordered.                               
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  95     Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  105    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  111    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  117    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$id.                                        
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  119    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$id.                                        
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  121    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_reserved.                              
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  121    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_reserved.                              
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  126    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  188    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  192    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_dispatched.                            
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  192    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_ordered.                               
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  200    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$id.                                        
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  215    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  220    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$id.                                        
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  222    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$id.                                        
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  227    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  230    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  233    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$uom_id.                                    
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  239    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$id.                                        
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  245    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$id.                                        
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  246    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  248    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$uom_id.                                    
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  252    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_dispatched.                            
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  252    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_dispatched.                            
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  257    Parameter #1 $key of method                                                     
+         Illuminate\Support\Collection<int,Illuminate\Database\Eloquent\Model>::every()  
+         expects (callable(Illuminate\Database\Eloquent\Model, int):                     
+         bool)|Illuminate\Database\Eloquent\Model|string,                                
+         Closure(App\Models\SalesOrderLine): bool given.                                 
+         🪪  argument.type                                                               
+  282    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_dispatched.                            
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  285    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_dispatched.                            
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  285    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$unit_price.                                
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  304    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_dispatched.                            
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  307    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  310    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$item_id.                                   
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  312    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_dispatched.                            
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  313    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$unit_price.                                
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  314    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$qty_dispatched.                            
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+  314    Access to an undefined property                                                 
+         Illuminate\Database\Eloquent\Model::$unit_price.                                
+         🪪  property.notFound                                                           
+         💡 Learn more:                                                                  
+            https://phpstan.org/blog/solving-phpstan-access-to-undefined-property        
+ ------ -------------------------------------------------------------------------------- 
+
+ [ERROR] Found 74 errors                                                        
+

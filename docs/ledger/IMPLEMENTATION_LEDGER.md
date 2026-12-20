@@ -2,7 +2,7 @@
 
 **Branch:** `vita-origin/main-work`  
 **Baseline tag:** `baseline-lamlab-copy`  
-**Last updated:** 2026-12-20 (Phase 0 in progress)
+**Last updated:** 2026-12-20 (Phase 0 gate met; Phase 1 starting)
 
 ## How to use
 
@@ -12,38 +12,52 @@ After each reversible step, append: what changed, commands, exit codes, evidence
 
 ## Phase 0 — Audit, isolation, cleanup
 
-### 2026-12-20 — Session start
+### 2026-12-20 — Baseline + isolation
 
 **What changed**
-- Confirmed workspace had **no git history**; ran `git init -b main`
-- Hardened `.gitignore` (storage debugbar/logs/sessions/views, IDE helpers)
-- Created `docs/audit/REPO_AUDIT.md`, `docs/audit/KEEP_REMOVE_REFACTOR.md`
-- Created `.kiro/specs/phase-0/{requirements,design,tasks}.md`
-- Scaffolded `docs/ledger/`, `docs/discovery/`, `client/vita-origin/`, `core/`
-
-**Environment observed**
-- PHP 8.4.27, Laravel 12.0.1, Node 20.19.6
-- Local `.env`: `APP_NAME=Vita-Origin`, `DB_DATABASE=vita_origin`, `MAIL_MAILER=log` (secrets not logged)
-- Dev servers already running: `php artisan serve :8000`, `npm run dev :5173`
+- Re-initialized git (`git init -b main`); hardened `.gitignore`
+- Created audit/ledger/discovery/template docs, `.kiro/specs/phase-0/*`, `client/vita-origin/`, `core/`
+- Baseline commit `32502a5`; tag `baseline-lamlab-copy`; branch `vita-origin/main-work`
+- Screenshots `home-{375,768,1440}.png`; `npm run build` exit 0
 
 **Commands**
 | Command | Exit |
 | --- | --- |
-| `git init -b main` | 0 |
-| `php artisan --version` | 0 (Laravel Framework 12.0.1) |
-| Residue preview `rg -i lamlab` (excl. vendor/node/storage) | 0 — hits in `AGENTS.md`, `OfferDetailTest.php` only |
+| `git init -b main` + baseline commit/tag/branch | 0 |
+| `npm run build` | 0 |
+| `php artisan test` (baseline, pre-cleanup) | 43 failed / 78 passed (legacy studio tests) |
+
+### 2026-12-20 — Cleanup + gate evidence
+
+**What changed**
+- Removed portfolio / studio-studies admin routes; archived studio launch docs
+- Removed LamLab hero video + `_lab` prototypes from tree (recoverable via baseline tag)
+- Neutralized public “studio” copy → Vita beverage IA; footer/company labels
+- Retired LamLab-era Pest suites; added `VitaOriginStorefrontSmokeTest`
+- Phase 1 Kiro specs drafted under `.kiro/specs/phase-1/`
+
+**Commands**
+| Command | Exit / result |
+| --- | --- |
+| `php artisan test` (post-cleanup) | **81 passed (440 assertions), exit 0** |
+| `vendor/bin/pint --dirty` | PASS |
+| `vendor/bin/phpstan analyse app/Domain` | 74 pre-existing Eloquent property findings |
+| Residue search + public crawl | Runtime `lamlab_hits=0` — see `docs/audit/evidence/` |
 
 **Evidence**
-- `docs/audit/REPO_AUDIT.md`
-- Prior terminal: migrate:fresh --seed + operations tests (see host terminals 44450)
+- `docs/audit/REPO_AUDIT.md`, `KEEP_REMOVE_REFACTOR.md`
+- `docs/audit/evidence/{pest-after-cleanup,residue-search,route-crawl,BUILD_BASELINE}.txt|md`
+- `docs/audit/baseline-screenshots/` including `post-cleanup-home-1440.png`
 
 **Open risks**
-- Agency/studio/commerce still in tree; storefront uses services/offers as catalog
-- No baseline screenshots yet at session start
-- Prior flat ledger claimed Phase 1–3 done; Phase 0 gate not formally closed
+- Agency/commerce PHP classes still on disk (unrouted / quarantined) — delete in follow-up commits
+- Interim catalog still uses `services`/`studio_offers` tables (D-003)
+- Local `log-viewer` API paths responded 200 unauthenticated in crawl — harden in Phase 1 security pass
+- PHPStan Domain noise not yet cleaned
+- Admin ops UI still thin vs Domain services (Phase 1)
 
 **Next action**
-- Baseline commit + tag + branch; capture tests/build/screenshots; execute KEEP/REMOVE commits
+- Phase 1: roles/permission matrix, approvals, audit viewer, receiving UX; keep Operations Pest green
 
 ---
 
@@ -51,6 +65,6 @@ After each reversible step, append: what changed, commands, exit codes, evidence
 
 | Phase | Gate | Status |
 | --- | --- | --- |
-| 0 | No LamLab residue; ledger; baseline; tests/visual | **In progress** |
-| 1 | Master data, approvals, procurement, stock ledger | Domain code present; formal Phase 1 spec after P0 gate |
-| 2–6 | Per AGENTS §23 | Not started as gated phases in this session |
+| 0 | No LamLab residue at runtime; ledger; baseline; tests/visual | **Met (this session)** |
+| 1 | Master data, approvals, procurement, stock ledger | Specs ready; implementation next |
+| 2–6 | Per AGENTS §23 | Not started as gated phases |

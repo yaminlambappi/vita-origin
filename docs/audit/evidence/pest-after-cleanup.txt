@@ -1,0 +1,131 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    0.24s  
+
+   PASS  Tests\Feature\AccessControlTest
+  ✓ seeder creates roles, menus, permissions and the superadmin         27.77s  
+  ✓ the Vita seeder publishes beverage catalogue content and preserves…  0.39s  
+  ✓ superuser can access users and admin console                         0.31s  
+  ✓ role permissions control access to pages                             0.28s  
+  ✓ non admin roles cannot open the admin console                        0.28s  
+  ✓ admin can create a user with the default password                    0.38s  
+
+   PASS  Tests\Feature\Admin\AdminPagesRenderTest
+  ✓ it renders the Vita-Origin admin screens                             0.52s  
+  ✓ it shows operations menus and not Gumroad catalogue                  0.22s  
+  ✓ it keeps the log viewer and API docs private in production           0.14s  
+
+   PASS  Tests\Feature\Admin\CatalogMediaTest
+  ✓ it appends and manages mixed product media while carrying forward i… 0.33s  
+
+   PASS  Tests\Feature\Admin\ContentAdminTest
+  ✓ it protects content management from unauthorised staff               0.09s  
+  ✓ it manages pages and blocks reserved slugs                           0.05s  
+  ✓ it manages FAQs                                                      0.03s  
+  ✓ it manages blog posts with covers and scheduling                     0.32s  
+  ✓ it requires a source link before publishing a testimonial            0.06s  
+  ✓ it replies to enquiries by email and records the history             0.08s  
+  ✓ it lists, exports and deletes newsletter subscribers                 0.04s  
+  ✓ it updates store settings per group with validation                  0.10s  
+
+   PASS  Tests\Feature\Api\AuthTest
+  ✓ api login returns a token                                            0.04s  
+  ✓ api login rejects wrong password                                     0.03s  
+  ✓ api login rejects inactive users                                     0.02s  
+  ✓ api profile can be updated                                           0.03s  
+  ✓ api password can be changed                                          0.04s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                         0.02s  
+  ✓ users can authenticate using the login screen                        0.03s  
+  ✓ users can not authenticate with invalid password                     0.23s  
+  ✓ users can logout                                                     0.03s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                              0.03s  
+  ✓ password can be confirmed                                            0.03s  
+  ✓ password is not confirmed with invalid password                      0.23s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered                           0.03s  
+  ✓ reset password link can be requested                                 0.05s  
+  ✓ reset password screen can be rendered                                0.04s  
+  ✓ password can be reset with valid token                               0.04s  
+
+   PASS  Tests\Feature\Auth\PasswordUpdateTest
+  ✓ password can be updated                                              0.03s  
+  ✓ correct password must be provided to update password                 0.03s  
+
+   PASS  Tests\Feature\Content\SeedVitaOriginContentTest
+  ✓ it does not write on a dry run and is idempotent after a real run    0.10s  
+  ✓ it fails strict mode when a public field still has an owner placeho… 0.02s  
+  ✓ it installs missing Vita content without overwriting existing homep… 0.24s  
+
+   PASS  Tests\Feature\Content\VitaOriginCatalogSeederTest
+  ✓ it seeds three published beverage products idempotently              0.09s  
+  ✓ it preserves administrator-managed catalog rows                      0.09s  
+  ✓ it replaces previous catalog rows with Vita-Origin products only     0.13s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ it serves the storefront at the site root                            0.24s  
+  ✓ it redirects guests from the admin dashboard to the login page       0.02s  
+  ✓ it redirects legacy admin URLs to their new location                 0.02s  
+
+   PASS  Tests\Feature\Operations\ManufacturingQualityTest
+  ✓ it runs a beverage batch with genealogy, failed QC block, and appro… 0.21s  
+
+   PASS  Tests\Feature\Operations\ProcurementStockLedgerTest
+  ✓ it supports partial goods receipt into quarantine then QA release    0.11s  
+  ✓ it prevents overselling under concurrent reservations                0.11s  
+  ✓ it transfers stock between warehouses without losing quantity        0.11s  
+  ✓ it blocks self-approval of purchase orders                           0.06s  
+  ✓ it is idempotent on repeated goods receipt posting                   0.09s  
+
+   PASS  Tests\Feature\Operations\RecallAndJournalTest
+  ✓ it traces supplier lot forward to finished goods for mock recall     0.07s  
+  ✓ it posts only balanced journal entries                               0.06s  
+
+   PASS  Tests\Feature\Operations\SalesFulfillmentTest
+  ✓ it fulfills a sales order with partial dispatch, lot trace and invo… 0.24s  
+  ✓ it refuses dispatch of blocked lots                                  0.15s  
+
+   PASS  Tests\Feature\Storefront\AgencySiteTest
+  ✓ it publishes beverage products and distributor enquiry               0.12s  
+  ✓ it stores a distributor inquiry and ignores a hidden honeypot        0.11s  
+
+   PASS  Tests\Feature\Storefront\ContactAndNewsletterTest
+  ✓ it renders the contact page                                          0.22s  
+  ✓ it stores enquiries, links customers and sends notifications         0.23s  
+  ✓ it validates contact submissions                                     0.22s  
+  ✓ it silently drops bot submissions                                    0.21s  
+  ✓ it flags link-heavy messages as spam without notifying anyone        0.21s  
+  ✓ it rate limits the contact form                                      0.28s  
+  ✓ it runs the double opt-in newsletter flow                            0.25s  
+  ✓ it rejects unknown newsletter tokens and disabled sign-ups           0.23s  
+
+   PASS  Tests\Feature\Storefront\OfferDetailTest
+  ✓ it shows Vita-Origin product pages without public prices             0.11s  
+  ✓ it lists beverage product catalogue                                  0.10s  
+
+   PASS  Tests\Feature\Storefront\SeoEngineTest
+  ✓ it emits aligned titles, twitter cards, canonicals and webpage sche… 0.13s  
+  ✓ it publishes product pages with unique metadata and structured data  0.14s  
+  ✓ it keeps blog articles in the public sitemap when insights are enab… 0.10s  
+
+   PASS  Tests\Feature\Storefront\StorefrontTest
+  ✓ it renders the Vita-Origin homepage with beverage catalogue cues     0.15s  
+  ✓ it keeps unsolicited testimonials out of the buying path             0.06s  
+  ✓ it renders insights, FAQ and published pages                         0.11s  
+  ✓ it only shows published legal pages in the footer                    0.06s  
+  ✓ it builds a sitemap of public product URLs only                      0.12s  
+  ✓ it serves robots.txt that blocks private areas in production and ev… 0.06s  
+  ✓ it adds security headers and keeps the admin out of search engines   0.09s  
+  ✓ it searches published journal entries by title and excerpt           0.06s  
+
+   PASS  Tests\Feature\Storefront\VitaOriginStorefrontSmokeTest
+  ✓ it renders the Vita-Origin public site without LamLab branding       0.31s  
+  ✓ it redirects retired portfolio URLs to about                         0.23s  
+
+  Tests:    81 passed (440 assertions)
+  Duration: 38.92s
+

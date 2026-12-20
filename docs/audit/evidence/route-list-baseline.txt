@@ -1,0 +1,231 @@
+GET|HEAD	/	storefront.home
+GET|HEAD	_debugbar/assets/javascript	debugbar.assets.js
+GET|HEAD	_debugbar/assets/stylesheets	debugbar.assets.css
+DELETE	_debugbar/cache/{key}/{tags?}	debugbar.cache.delete
+GET|HEAD	_debugbar/clockwork/{id}	debugbar.clockwork
+GET|HEAD	_debugbar/open	debugbar.openhandler
+POST	_debugbar/queries/explain	debugbar.queries.explain
+POST	_ignition/execute-solution	ignition.executeSolution
+GET|HEAD	_ignition/health-check	ignition.healthCheck
+POST	_ignition/update-config	ignition.updateConfig
+GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS	account/{path?}	
+GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS	admin	
+GET|HEAD	admin-console/{path?}	
+GET|HEAD	admin/console/menus	menus.index
+POST	admin/console/menus	menus.store
+PUT|PATCH	admin/console/menus/{menu}	menus.update
+DELETE	admin/console/menus/{menu}	menus.destroy
+GET|HEAD	admin/console/permissions	permissions.index
+POST	admin/console/permissions	permissions.store
+PUT|PATCH	admin/console/permissions/{permission}	permissions.update
+DELETE	admin/console/permissions/{permission}	permissions.destroy
+DELETE	admin/console/permissions/{permission}/destroy-not-exists	permissions.destroy-not-exists
+GET|HEAD	admin/console/sync-controller-permissions/{permission}	permissions.sync-controller-permissions
+GET|HEAD	admin/console/sync-permissions	permissions.sync
+GET|HEAD	admin/console/system-info	system-info
+GET|HEAD	admin/console/user-roles	user-roles.index
+POST	admin/console/user-roles	user-roles.store
+PUT|PATCH	admin/console/user-roles/{user_role}	user-roles.update
+DELETE	admin/console/user-roles/{user_role}	user-roles.destroy
+GET|HEAD	admin/console/user-roles/{user_role}/config	user-roles.config
+PUT	admin/console/user-roles/{user_role}/update-menus	user-roles.update-menus
+PUT	admin/console/user-roles/{user_role}/update-permissions	user-roles.update-permissions
+GET|HEAD	admin/dashboard	dashboard
+GET|HEAD	admin/educations	educations.index
+POST	admin/educations	educations.store
+GET|HEAD	admin/educations/create	educations.create
+PUT|PATCH	admin/educations/{education}	educations.update
+DELETE	admin/educations/{education}	educations.destroy
+GET|HEAD	admin/educations/{education}/edit	educations.edit
+GET|HEAD	admin/enquiries	enquiries.index
+GET|HEAD	admin/enquiries/{enquiry}	enquiries.show
+PUT|PATCH	admin/enquiries/{enquiry}	enquiries.update
+POST	admin/enquiries/{enquiry}/reply	enquiries.reply
+GET|HEAD	admin/faqs	faqs.index
+POST	admin/faqs	faqs.store
+GET|HEAD	admin/faqs/create	faqs.create
+PUT|PATCH	admin/faqs/{faq}	faqs.update
+DELETE	admin/faqs/{faq}	faqs.destroy
+GET|HEAD	admin/faqs/{faq}/edit	faqs.edit
+GET|HEAD	admin/items	items.index
+POST	admin/items	items.store
+GET|HEAD	admin/items/create	items.create
+PUT|PATCH	admin/items/{item}	items.update
+GET|HEAD	admin/items/{item}/edit	items.edit
+GET|HEAD	admin/lots	lots.index
+GET|HEAD	admin/lots/{lot}	lots.show
+POST	admin/lots/{lot}/block	lots.block
+POST	admin/lots/{lot}/release	lots.release
+GET|HEAD	admin/newsletter-subscribers	newsletter-subscribers.index
+GET|HEAD	admin/newsletter-subscribers/export	newsletter-subscribers.export
+DELETE	admin/newsletter-subscribers/{newsletter_subscriber}	newsletter-subscribers.destroy
+GET|HEAD	admin/offers	offers.index
+POST	admin/offers	offers.store
+GET|HEAD	admin/offers/create	offers.create
+PUT|PATCH	admin/offers/{offer}	offers.update
+DELETE	admin/offers/{offer}	offers.destroy
+GET|HEAD	admin/offers/{offer}/edit	offers.edit
+GET|HEAD	admin/pages	pages.index
+POST	admin/pages	pages.store
+GET|HEAD	admin/pages/create	pages.create
+PUT|PATCH	admin/pages/{page}	pages.update
+DELETE	admin/pages/{page}	pages.destroy
+GET|HEAD	admin/pages/{page}/edit	pages.edit
+GET|HEAD	admin/partners	partners.index
+POST	admin/partners	partners.store
+GET|HEAD	admin/partners/create	partners.create
+PUT|PATCH	admin/partners/{partner}	partners.update
+GET|HEAD	admin/partners/{partner}/edit	partners.edit
+GET|HEAD	admin/portfolio-profile	portfolio-profile.edit
+PUT	admin/portfolio-profile	portfolio-profile.update
+GET|HEAD	admin/portfolio-projects	portfolio-projects.index
+POST	admin/portfolio-projects	portfolio-projects.store
+GET|HEAD	admin/portfolio-projects/create	portfolio-projects.create
+PUT|PATCH	admin/portfolio-projects/{portfolio_project}	portfolio-projects.update
+DELETE	admin/portfolio-projects/{portfolio_project}	portfolio-projects.destroy
+GET|HEAD	admin/portfolio-projects/{portfolio_project}/edit	portfolio-projects.edit
+GET|HEAD	admin/portfolio-skills	portfolio-skills.index
+POST	admin/portfolio-skills	portfolio-skills.store
+GET|HEAD	admin/portfolio-skills/create	portfolio-skills.create
+PUT|PATCH	admin/portfolio-skills/{portfolio_skill}	portfolio-skills.update
+DELETE	admin/portfolio-skills/{portfolio_skill}	portfolio-skills.destroy
+GET|HEAD	admin/portfolio-skills/{portfolio_skill}/edit	portfolio-skills.edit
+GET|HEAD	admin/posts	posts.index
+POST	admin/posts	posts.store
+GET|HEAD	admin/posts/create	posts.create
+PUT|PATCH	admin/posts/{post}	posts.update
+DELETE	admin/posts/{post}	posts.destroy
+GET|HEAD	admin/posts/{post}/edit	posts.edit
+GET|HEAD	admin/project-leads	project-leads.index
+GET|HEAD	admin/project-leads/{project_lead}	project-leads.show
+PUT|PATCH	admin/project-leads/{project_lead}	project-leads.update
+GET|HEAD	admin/purchase-orders	purchase-orders.index
+POST	admin/purchase-orders	purchase-orders.store
+GET|HEAD	admin/purchase-orders/create	purchase-orders.create
+GET|HEAD	admin/purchase-orders/{purchase_order}	purchase-orders.show
+POST	admin/purchase-orders/{purchase_order}/approve	purchase-orders.approve
+POST	admin/purchase-orders/{purchase_order}/receive	purchase-orders.receive
+POST	admin/purchase-orders/{purchase_order}/submit	purchase-orders.submit
+GET|HEAD	admin/recalls	recalls.index
+GET|HEAD	admin/recalls/trace	recalls.show
+GET|HEAD	admin/service-categories	service-categories.index
+POST	admin/service-categories	service-categories.store
+GET|HEAD	admin/service-categories/create	service-categories.create
+PUT|PATCH	admin/service-categories/{service_category}	service-categories.update
+DELETE	admin/service-categories/{service_category}	service-categories.destroy
+GET|HEAD	admin/service-categories/{service_category}/edit	service-categories.edit
+GET|HEAD	admin/services	services.index
+POST	admin/services	services.store
+GET|HEAD	admin/services/create	services.create
+PUT|PATCH	admin/services/{service}	services.update
+DELETE	admin/services/{service}	services.destroy
+GET|HEAD	admin/services/{service}/edit	services.edit
+GET|HEAD	admin/settings	settings.edit
+PUT	admin/settings/{group}	settings.update
+GET|HEAD	admin/stock-balances	stock-balances.index
+GET|HEAD	admin/studio-settings	studio-settings.edit
+PUT	admin/studio-settings	studio-settings.update
+GET|HEAD	admin/studio-studies	studio-studies.index
+POST	admin/studio-studies	studio-studies.store
+GET|HEAD	admin/studio-studies/create	studio-studies.create
+PUT|PATCH	admin/studio-studies/{studio_study}	studio-studies.update
+DELETE	admin/studio-studies/{studio_study}	studio-studies.destroy
+GET|HEAD	admin/studio-studies/{studio_study}/edit	studio-studies.edit
+GET|HEAD	admin/testimonials	testimonials.index
+POST	admin/testimonials	testimonials.store
+GET|HEAD	admin/testimonials/create	testimonials.create
+PUT|PATCH	admin/testimonials/{testimonial}	testimonials.update
+DELETE	admin/testimonials/{testimonial}	testimonials.destroy
+GET|HEAD	admin/testimonials/{testimonial}/edit	testimonials.edit
+GET|HEAD	admin/users	users.index
+POST	admin/users	users.store
+POST	admin/users-bulk-upload	users.bulk-upload
+GET|HEAD	admin/users/create	users.create
+POST	admin/users/update-status/{id}	users.update-status
+GET|HEAD	admin/users/{user}	users.show
+PUT|PATCH	admin/users/{user}	users.update
+DELETE	admin/users/{user}	users.destroy
+GET|HEAD	admin/users/{user}/edit	users.edit
+GET|HEAD	admin/users/{user}/password-reset	users.password-reset
+GET|HEAD	admin/work-experiences	work-experiences.index
+POST	admin/work-experiences	work-experiences.store
+GET|HEAD	admin/work-experiences/create	work-experiences.create
+PUT|PATCH	admin/work-experiences/{work_experience}	work-experiences.update
+DELETE	admin/work-experiences/{work_experience}	work-experiences.destroy
+GET|HEAD	admin/work-experiences/{work_experience}/edit	work-experiences.edit
+POST	api/change-password	
+POST	api/login	
+POST	api/logout	
+GET|HEAD	api/profile	
+POST	api/profile/update	profile.update
+POST	api/profile/update-photo	profile.updatePhoto
+GET|HEAD	blog	storefront.blog.index
+GET|HEAD	blog/{slug}	storefront.blog.show
+GET|HEAD	bundles	
+GET|HEAD	bundles/{path}	
+GET|HEAD	categories/{path}	
+GET|HEAD	checkout/{path}	
+GET|HEAD	collections/{path}	
+GET|HEAD	confirm-password	password.confirm
+POST	confirm-password	
+GET|HEAD	contact	storefront.contact
+POST	contact	storefront.contact.store
+GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS	dashboard	
+GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS	demos	storefront.
+GET|HEAD	docs/api	scramble.docs.ui
+GET|HEAD	docs/api.json	scramble.docs.document
+GET|HEAD	fake-login	fake-login
+GET|HEAD	faq	storefront.faq
+GET|HEAD	forgot-password	password.request
+POST	forgot-password	password.email
+GET|HEAD	livewire/livewire.js	
+GET|HEAD	livewire/livewire.min.js.map	
+GET|HEAD	livewire/preview-file/{filename}	livewire.preview-file
+POST	livewire/update	livewire.update
+POST	livewire/upload-file	livewire.upload-file
+GET|HEAD	llms.txt	storefront.llms
+POST	log-viewer/api/clear-cache-all	log-viewer.files.clear-cache-all
+POST	log-viewer/api/delete-multiple-files	log-viewer.files.delete-multiple-files
+GET|HEAD	log-viewer/api/files	log-viewer.files
+DELETE	log-viewer/api/files/{fileIdentifier}	log-viewer.files.delete
+POST	log-viewer/api/files/{fileIdentifier}/clear-cache	log-viewer.files.clear-cache
+GET|HEAD	log-viewer/api/files/{fileIdentifier}/download	log-viewer.files.download
+GET|HEAD	log-viewer/api/files/{fileIdentifier}/download/request	log-viewer.files.request-download
+GET|HEAD	log-viewer/api/folders	log-viewer.folders
+DELETE	log-viewer/api/folders/{folderIdentifier}	log-viewer.folders.delete
+POST	log-viewer/api/folders/{folderIdentifier}/clear-cache	log-viewer.folders.clear-cache
+GET|HEAD	log-viewer/api/folders/{folderIdentifier}/download	log-viewer.folders.download
+GET|HEAD	log-viewer/api/folders/{folderIdentifier}/download/request	log-viewer.folders.request-download
+GET|HEAD	log-viewer/api/hosts	log-viewer.hosts
+GET|HEAD	log-viewer/api/logs	log-viewer.logs
+GET|HEAD	log-viewer/{view?}	log-viewer.index
+GET|HEAD	login	login
+POST	login	
+POST	logout	logout
+POST	newsletter	storefront.newsletter.subscribe
+GET|HEAD	newsletter/confirm/{token}	storefront.newsletter.confirm
+GET|HEAD	newsletter/unsubscribe/{token}	storefront.newsletter.unsubscribe
+POST	newsletter/unsubscribe/{token}	storefront.newsletter.unsubscribe.confirm
+GET|HEAD	offers	storefront.offers.index
+GET|HEAD	offers/{slug}	storefront.offers.show
+GET|HEAD	pages/{slug}	storefront.pages.show
+PUT	password	password.update
+GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS	portfolio	storefront.
+GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS	portfolio/{slug}	storefront.
+GET|HEAD	products	
+GET|HEAD	products/{path}	
+POST	reset-password	password.store
+GET|HEAD	reset-password/{token}	password.reset
+GET|HEAD	robots.txt	storefront.robots
+GET|HEAD	sanctum/csrf-cookie	sanctum.csrf-cookie
+GET|HEAD	services	storefront.services.index
+GET|HEAD	services/{slug}	storefront.services.show
+GET|HEAD	sitemap.xml	storefront.sitemap
+GET|HEAD	start	storefront.inquiry
+POST	start	storefront.inquiry.store
+GET|HEAD	studio/mark/{version}.png	storefront.mark
+GET|HEAD	tags/{path}	
+GET|HEAD	thank-you	
+GET|HEAD	up	
+GET|HEAD	users/{path?}	
+GET|HEAD	{slug}	storefront.pages.root
