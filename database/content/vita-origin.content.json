@@ -8,7 +8,7 @@
         "why_items": [
             {
                 "title": "Water, electrolytes and juice",
-                "body": "Product families are managed in the catalogue. Ingredients and claims appear only when approved."
+                "body": "Water, electrolyte drinks and juice for partners. Claims appear only when approved."
             },
             {
                 "title": "Traceable operations",
@@ -47,7 +47,7 @@
             "revision_policy": "",
             "offers_lead": "",
             "offers_intro": "",
-            "method_title": "Talk, build, launch",
+            "method_title": "Discover, enquire, fulfil",
             "why_title": "What you can count on",
             "faq_title": "Before you book",
             "problem_title": "",
@@ -164,7 +164,7 @@
                 },
                 {
                     "title": "Products",
-                    "url": "/services"
+                    "url": "/products"
                 },
                 {
                     "title": "About",
@@ -192,7 +192,7 @@
                 },
                 {
                     "title": "Products",
-                    "url": "/services"
+                    "url": "/products"
                 },
                 {
                     "title": "About",
@@ -238,7 +238,7 @@
             "hero_title": "Refreshment made with care.",
             "hero_subtitle": "Drinking water, electrolyte drinks and fruit juice. Pack sizes and pricing are confirmed with partners in writing.",
             "hero_primary_label": "View products",
-            "hero_primary_url": "/services",
+            "hero_primary_url": "/products",
             "hero_secondary_label": "Contact us",
             "hero_secondary_url": "/contact",
             "value_props": [],
