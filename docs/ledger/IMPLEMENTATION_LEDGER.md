@@ -57,7 +57,27 @@ After each reversible step, append: what changed, commands, exit codes, evidence
 - Admin ops UI still thin vs Domain services (Phase 1)
 
 **Next action**
-- Phase 1: roles/permission matrix, approvals, audit viewer, receiving UX; keep Operations Pest green
+- Phase 1: approval engine + SoD on PO approve; audit viewer; receiving UX; keep Operations Pest green
+
+---
+
+## Phase 1 — Identity, permissions, master data, approvals, procurement, stock
+
+### 2026-12-20 — Ops roles bootstrap
+
+**What changed**
+- `OperationsRolesSeeder` + wired into `DatabaseSeeder`
+- `docs/security/PERMISSION_MATRIX.md` (assumed)
+- Decisions D-009 (weighted average valuation), D-010 (ops roles)
+- Pest: `OperationsRolesSeederTest` pass
+
+**Commands**
+| Command | Exit |
+| --- | --- |
+| `php artisan test tests/Feature/Operations/OperationsRolesSeederTest.php` | 0 (1 passed) |
+
+**Evidence**
+- `docs/audit/evidence/pest-phase1-roles.txt`
 
 ---
 
@@ -66,5 +86,5 @@ After each reversible step, append: what changed, commands, exit codes, evidence
 | Phase | Gate | Status |
 | --- | --- | --- |
 | 0 | No LamLab residue at runtime; ledger; baseline; tests/visual | **Met (this session)** |
-| 1 | Master data, approvals, procurement, stock ledger | Specs ready; implementation next |
+| 1 | Master data, approvals, procurement, stock ledger | **In progress** (roles/matrix done) |
 | 2–6 | Per AGENTS §23 | Not started as gated phases |
