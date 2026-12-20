@@ -26,8 +26,8 @@
                 <x-storefront.thread-study />
                 <a class="catalog-button" href="{{ route('storefront.contact') }}">{{ $studioCopy['footer_invitation'] }} <span aria-hidden="true">↗</span></a>
             </div>
-            <nav class="reference-footer-nav reference-footer-studio" aria-label="{{ $socials ? 'Studio and social links' : 'Studio links' }}">
-                <p>{{ $socials ? 'Follow on' : 'Studio' }}</p>
+            <nav class="reference-footer-nav reference-footer-studio" aria-label="{{ $socials ? 'Company and social links' : 'Company links' }}">
+                <p>{{ $socials ? 'Follow on' : 'Company' }}</p>
                 @foreach ($socials as $network => $url)
                     <a href="{{ $url }}">{{ ucfirst(str_replace(['_', '-'], ' ', $network)) }}</a>
                 @endforeach
@@ -36,7 +36,7 @@
                 @if($navHasPosts)<a href="{{ route('storefront.blog.index') }}">Insights</a>@endif
                 @if($integrations->newsletter_enabled)
                     <details id="newsletter" @if(session('newsletter_status') || $errors->has('email') && old('source') === 'footer') open @endif>
-                        <summary>Studio notes</summary>
+                        <summary>Newsletter</summary>
                         @include('storefront.partials.newsletter-form',['source'=>'footer','compact'=>true,'hideHeading'=>true])
                     </details>
                 @endif

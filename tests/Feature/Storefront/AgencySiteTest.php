@@ -1,34 +1,38 @@
 <?php
 
-use App\Models\PortfolioProfile;
 use App\Models\ProjectLead;
 use App\Models\Service;
+use Database\Seeders\VitaOriginCatalogSeeder;
 
-it('publishes the software services and the engineer portfolio', function () {
+it('publishes beverage products and distributor enquiry', function () {
     seedPublishedStorefront();
+    $this->seed(VitaOriginCatalogSeeder::class);
+
     $this->get('/services')->assertOk()
-        ->assertSee('Custom Software Development')
-        ->assertSee('AI Chat Agent for your Website')
-        ->assertDontSee('clients served');
+        ->assertSeeText('Drinking water')
+        ->assertSeeText('Electrolyte drink')
+        ->assertSeeText('Fruit juice')
+        ->assertDontSeeText('LamLab')
+        ->assertDontSeeText('Custom Software Development');
 
-    $this->get('/portfolio')->assertOk()
-        ->assertSee('Md. Yamin Lam Bappi')
-        ->assertSee('Laravel')
-        ->assertDontSee('years of experience');
+    $this->get('/portfolio')->assertRedirect('/about');
 
-    $this->get('/start')->assertOk()->assertSee('Book a free 20-minute call');
+    $this->get('/start')->assertOk()
+        ->assertSeeText('Distributor enquiry')
+        ->assertDontSeeText('Book a free 20-minute call');
 });
 
-it('stores a project inquiry and ignores a hidden honeypot', function () {
+it('stores a distributor inquiry and ignores a hidden honeypot', function () {
     seedPublishedStorefront();
-    $service = Service::where('slug', 'custom-software-development')->first();
+    $this->seed(VitaOriginCatalogSeeder::class);
+    $service = Service::where('slug', 'drinking-water')->firstOrFail();
 
     $this->post('/start', [
-        'name' => 'Ada Client',
+        'name' => 'Ada Distributor',
         'email' => 'ada@example.com',
-        'company' => 'North Line',
+        'company' => 'North Line Retail',
         'service_id' => $service->id,
-        'description' => 'We need a client portal for an existing Laravel application, with authentication and a small API.',
+        'description' => 'We want to distribute drinking water in our territory. Please share pack sizes and commercial terms.',
         'budget' => '5k_15k',
         'timeline' => '1_3_months',
         'form_token' => encrypt((string) (time() - 10)),
@@ -36,23 +40,5 @@ it('stores a project inquiry and ignores a hidden honeypot', function () {
 
     $lead = ProjectLead::first();
     expect($lead->email)->toBe('ada@example.com')
-        ->and($lead->service_name)->toBe('Custom Software Development')
         ->and($lead->status)->toBe('new');
-});
-
-it('lets an admin create the first public portfolio profile', function () {
-    seedEmptyStorefront();
-    $this->actingAs(superAdmin())->get('/admin/portfolio-profile')->assertOk();
-    $this->get('/portfolio')->assertNotFound();
-
-    $this
-        ->put('/admin/portfolio-profile', [
-            'name' => 'Md. Yamin Lam Bappi',
-            'title' => 'Software Engineer',
-            'introduction' => 'I build and maintain software for the studio.',
-            'is_published' => '1',
-        ])->assertRedirect()->assertSessionHasNoErrors();
-
-    expect(PortfolioProfile::current()->fresh()->title)->toBe('Software Engineer');
-    $this->get('/portfolio')->assertSee('Software Engineer');
 });

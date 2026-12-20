@@ -28,19 +28,14 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
         Route::post('users-bulk-upload', [UserController::class, 'bulkUpload'])->name('users.bulk-upload');
 
         Route::resource('pages', Content\PageController::class)->except('show');
+        // Homepage / catalog admin (interim: services & offers tables present beverage products)
         Route::get('studio-settings', [Agency\StudioSettingController::class, 'edit'])->name('studio-settings.edit');
         Route::put('studio-settings', [Agency\StudioSettingController::class, 'update'])->name('studio-settings.update');
-        Route::resource('studio-studies', Agency\StudioStudyController::class)->except('show');
         Route::resource('offers', Agency\StudioOfferController::class)->except('show');
         Route::resource('service-categories', Agency\ServiceCategoryController::class)->except('show');
         Route::resource('services', Agency\ServiceController::class)->except('show');
         Route::resource('project-leads', Agency\ProjectLeadController::class)->only(['index', 'show', 'update']);
-        Route::get('portfolio-profile', [Agency\PortfolioProfileController::class, 'edit'])->name('portfolio-profile.edit');
-        Route::put('portfolio-profile', [Agency\PortfolioProfileController::class, 'update'])->name('portfolio-profile.update');
-        Route::resource('portfolio-skills', Agency\PortfolioSkillController::class)->except('show');
-        Route::resource('work-experiences', Agency\WorkExperienceController::class)->except('show');
-        Route::resource('educations', Agency\EducationController::class)->except('show');
-        Route::resource('portfolio-projects', Agency\PortfolioProjectController::class)->except('show');
+        // LamLab portfolio / studio-studies admin removed in Phase 0 (see KEEP_REMOVE_REFACTOR.md)
 
         Route::resource('faqs', Content\FaqController::class)->except('show');
         Route::resource('posts', Content\PostController::class)->except('show');

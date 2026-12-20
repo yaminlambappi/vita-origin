@@ -9,12 +9,14 @@ use App\Models\Service;
 use App\Models\Testimonial;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\VitaOriginCatalogSeeder;
 
-it('renders the agency admin screens', function () {
+it('renders the Vita-Origin admin screens', function () {
     $this->seed(DatabaseSeeder::class);
+    $this->seed(VitaOriginCatalogSeeder::class);
     $admin = User::where('userid', 'superadmin')->first();
 
-    $service = Service::firstOrFail();
+    $service = Service::where('slug', 'drinking-water')->firstOrFail();
     $faq = Faq::factory()->create();
     $post = Post::factory()->create();
     $testimonial = Testimonial::factory()->create();
@@ -27,12 +29,13 @@ it('renders the agency admin screens', function () {
         route('services.index'), route('services.edit', $service),
         route('service-categories.index'),
         route('project-leads.index'),
-        route('portfolio-profile.edit'),
-        route('portfolio-skills.index'),
-        route('work-experiences.index'),
-        route('educations.index'),
-        route('portfolio-projects.index'),
         route('studio-settings.edit'),
+        route('items.index'),
+        route('partners.index'),
+        route('purchase-orders.index'),
+        route('stock-balances.index'),
+        route('lots.index'),
+        route('recalls.index'),
         route('pages.index'), route('pages.edit', $page),
         route('faqs.index'), route('faqs.edit', $faq),
         route('posts.index'), route('posts.edit', $post),
@@ -47,19 +50,19 @@ it('renders the agency admin screens', function () {
         $this->actingAs($admin)->get($url)->assertOk();
     }
 
-    foreach ([route('services.index'), route('project-leads.index'), route('portfolio-skills.index'), route('enquiries.index')] as $url) {
+    foreach ([route('services.index'), route('project-leads.index'), route('enquiries.index')] as $url) {
         $this->actingAs($admin)->getJson($url)->assertOk()->assertJsonStructure(['data', 'recordsTotal']);
     }
 });
 
-it('shows the studio menu and not the product catalogue', function () {
+it('shows operations menus and not Gumroad catalogue', function () {
     $this->seed(DatabaseSeeder::class);
     $admin = User::where('userid', 'superadmin')->first();
 
     $this->actingAs($admin)->get(route('dashboard'))->assertOk()
-        ->assertSee('Studio')
-        ->assertSee('Services')
-        ->assertDontSee('>Catalog<', false)
+        ->assertSee('Master data')
+        ->assertSee('Procurement')
+        ->assertSee('Inventory')
         ->assertDontSee('Gumroad');
 });
 

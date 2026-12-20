@@ -60,8 +60,9 @@ class DatabaseSeeder extends Seeder
                 'Homepage' => ['route_name' => 'studio-settings.edit', 'menu_order' => 1],
                 'Products' => ['route_name' => 'services.index', 'menu_order' => 2],
                 'Product categories' => ['route_name' => 'service-categories.index', 'menu_order' => 3],
-                'Enquiries' => ['route_name' => 'enquiries.index', 'menu_order' => 4],
-                'Project leads' => ['route_name' => 'project-leads.index', 'menu_order' => 5],
+                'Partnerships' => ['route_name' => 'offers.index', 'menu_order' => 4],
+                'Enquiries' => ['route_name' => 'enquiries.index', 'menu_order' => 5],
+                'Distributor leads' => ['route_name' => 'project-leads.index', 'menu_order' => 6],
             ],
         ],
         'Content' => [

@@ -136,8 +136,8 @@ it('updates store settings per group with validation', function () {
     ]))->assertRedirect();
     expect(app(HomepageSettings::class)->refresh())->hero_title->toBe('A new headline')->value_props->toEqual([['title' => 'Fast', 'body' => 'Quick']]);
 
-    $this->actingAs($this->admin)->put(route('settings.update', 'seo'), ['default_title' => 'Vita-Origin', 'title_separator' => '|', 'default_description' => 'Desc', 'twitter_handle' => '@vita-origin'])->assertRedirect();
-    expect(app(SeoSettings::class)->refresh()->twitter_handle)->toBe('vita-origin');
+    $this->actingAs($this->admin)->put(route('settings.update', 'seo'), ['default_title' => 'Vita-Origin', 'title_separator' => '|', 'default_description' => 'Desc', 'twitter_handle' => '@vitaorigin'])->assertRedirect()->assertSessionHasNoErrors();
+    expect(app(SeoSettings::class)->refresh()->twitter_handle)->toBe('vitaorigin');
 
     $this->actingAs($this->admin)->put(route('settings.update', 'integrations'), ['ga4_measurement_id' => 'not-an-id', 'newsletter_title' => 'x', 'newsletter_body' => 'y'])->assertSessionHasErrors('ga4_measurement_id');
     $this->actingAs($this->admin)->put(route('settings.update', 'integrations'), ['gtm_container_id' => 'bad', 'newsletter_title' => 'x', 'newsletter_body' => 'y'])->assertSessionHasErrors('gtm_container_id');

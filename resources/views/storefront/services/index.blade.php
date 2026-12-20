@@ -18,7 +18,7 @@
                     <p>{{ str_replace(':service_count', ucfirst(\Illuminate\Support\Number::spell($serviceCount)), $studioCopy['services_lead']) }}</p>
                 @endif
                 <div class="catalog-actions">
-                    <a href="#capabilities" class="catalog-button">Explore services <span aria-hidden="true">↓</span></a>
+                    <a href="#capabilities" class="catalog-button">Explore products <span aria-hidden="true">↓</span></a>
                     <a href="{{ route('storefront.inquiry') }}" class="catalog-link">{{ $studioCopy['services_cta'] }} ↗</a>
                 </div>
                 <div class="track-intro-cards" aria-label="Choose what to explore">
@@ -92,7 +92,7 @@
                                             {{ ($service->is_price_public ? ($service->price_note ?: $service->pricing_note) : null) ?: $studioCopy['services_quote_label'] }}
                                         </p>
                                         <a class="capability-inquiry" href="{{ route('storefront.inquiry', ['service' => $service->slug]) }}">
-                                            Start a project<span class="sr-only"> for {{ $service->name }}</span> <span aria-hidden="true">↗</span>
+                                            Enquire<span class="sr-only"> about {{ $service->name }}</span> <span aria-hidden="true">↗</span>
                                         </a>
                                     </div>
                                 </li>

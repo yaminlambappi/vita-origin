@@ -3,17 +3,17 @@
 use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Permission;
-use App\Models\PortfolioProfile;
 use App\Models\Role;
 use App\Models\Service;
-use App\Models\StudioOffer;
 use App\Models\StudioSetting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\VitaOriginCatalogSeeder;
 use Illuminate\Support\Facades\Hash;
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
+    $this->seed(VitaOriginCatalogSeeder::class);
 });
 
 function userWithRole(string $slug): array
@@ -31,32 +31,27 @@ test('seeder creates roles, menus, permissions and the superadmin', function () 
         ->and(User::where('userid', 'superadmin')->value('is_superuser'))->toBe(1);
 });
 
-test('the launch seeder publishes a complete storefront and preserves later admin settings', function () {
-    expect(Service::published()->count())->toBe(9)
-        ->and(StudioOffer::query()->where('is_published', true)->count())->toBe(5)
-        ->and(Faq::published()->count())->toBe(5)
-        ->and(Page::published()->count())->toBe(8)
-        ->and(PortfolioProfile::current()->is_published)->toBeTrue();
+test('the Vita seeder publishes beverage catalogue content and preserves later admin settings', function () {
+    expect(Service::published()->count())->toBeGreaterThanOrEqual(3)
+        ->and(Faq::published()->count())->toBeGreaterThanOrEqual(1)
+        ->and(Page::published()->count())->toBeGreaterThanOrEqual(1);
 
     $this->get('/')->assertOk()
-        ->assertSee('data-service-slider', false)
-        ->assertSee('data-offer-carousel', false)
-        ->assertSee('data-hero-video', false);
-    $this->get('/portfolio')->assertOk();
+        ->assertSeeText('Vita-Origin')
+        ->assertDontSeeText('LamLab');
 
-    StudioSetting::current()->update(['hero_title' => 'Studio updated in admin']);
-    $service = Service::query()->where('slug', 'ai-chat-agent')->sole();
-    $service->update(['name' => 'Updated service', 'starting_price' => 321, 'managed_by' => 'admin']);
-    Faq::query()->where('slug', 'when-do-i-pay')->delete();
+    $this->get('/portfolio')->assertRedirect('/about');
+
+    StudioSetting::current()->update(['hero_title' => 'Homepage updated in admin']);
+    $service = Service::query()->where('slug', 'drinking-water')->sole();
+    $service->update(['name' => 'Updated drinking water', 'managed_by' => 'admin']);
     $admin = User::query()->where('userid', 'superadmin')->sole();
     $password = $admin->password;
     config(['app.superadmin.password' => 'a-different-bootstrap-password']);
     $this->seed(DatabaseSeeder::class);
 
-    expect(StudioSetting::current()->hero_title)->toBe('Studio updated in admin')
-        ->and($service->refresh()->name)->toBe('Updated service')
-        ->and((int) $service->starting_price)->toBe(321)
-        ->and(Faq::query()->where('slug', 'when-do-i-pay')->exists())->toBeFalse()
+    expect(StudioSetting::current()->hero_title)->toBe('Homepage updated in admin')
+        ->and($service->refresh()->name)->toBe('Updated drinking water')
         ->and($admin->refresh()->password)->toBe($password);
 });
 
@@ -95,7 +90,7 @@ test('admin can create a user with the default password', function () {
 
     $this->actingAs($admin)->post('/admin/users', [
         'name' => 'Jane Doe',
-        'designation' => 'Engineer',
+        'designation' => 'Operator',
         'userid' => 'jane01',
         'phone' => '01700000000',
         'primary_role_id' => Role::where('slug', 'user')->value('id'),

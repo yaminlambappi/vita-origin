@@ -36,3 +36,7 @@ yarn-error.log
 
 /.shared-storage
 /docs/audit/baseline-screenshots/.tmp/
+public/_lab/
+public/demos/*
+!public/demos/README.md
+public/video/intelligence-engineered.mp4

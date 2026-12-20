@@ -67,7 +67,7 @@
             <h3 class="h5 mt-6">Storefront lists</h3>
             <p>Use site paths or full URLs for links. Image and poster fields accept uploads. Existing <code>@studio-film</code> images continue to use the studio film poster.</p>
             @if (auth()->user()->hasPermission('Agency\StudioStudyController@index'))
-                <p><a href="{{ route('studio-studies.index') }}">Manage Studio Studies</a></p>
+                <p class="text-muted">Studio studies admin was removed in Phase 0. Product imagery is managed on each product.</p>
             @endif
             <input type="hidden" name="page_sections_present" value="1">
             @foreach (\App\Models\StudioSetting::SECTION_FIELDS as $section => $fields)
