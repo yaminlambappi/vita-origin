@@ -1,0 +1,7 @@
+
+   PASS  Tests\Feature\Operations\OperationsRolesSeederTest
+  ✓ it seeds beverage operations roles from the assumed matrix          18.03s  
+
+  Tests:    1 passed (9 assertions)
+  Duration: 18.08s
+

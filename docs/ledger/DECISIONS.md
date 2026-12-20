@@ -55,6 +55,22 @@ ADR-style. Status values: `assumed` \| `proposed` \| `confirmed` \| `superseded`
 - **Decision:** All synthetic recipes, QC examples, prices in seeds are labeled DEMO / not real; client-data-required in register.  
 - **Rationale:** Food-safety and honesty rules (AGENTS §0.5, §9).
 
+## D-009 — Inventory valuation default
+
+- **Status:** assumed  
+- **Date:** 2026-12-20  
+- **Decision:** Default inventory valuation method is weighted average for costing displays; physical picking remains FEFO.  
+- **Rationale:** Common beverage default; accountant may switch to FIFO without changing stock ledger semantics.  
+- **Consequences:** Costing reports must label method; client-data-required for confirmation.
+
+## D-010 — Phase 1 ops roles
+
+- **Status:** assumed  
+- **Date:** 2026-12-20  
+- **Decision:** Seed roles `procurement`, `warehouse`, `qa_analyst`, `qa_approver`, `sales`, `finance`, `auditor` via `OperationsRolesSeeder`.  
+- **Rationale:** AGENTS §18 proposed roles; needed before SoD enforcement.  
+- **Consequences:** Permission matrix in `docs/security/PERMISSION_MATRIX.md` must stay in sync with seeder.
+
 ## D-008 — Git baseline on re-init
 
 - **Status:** assumed  

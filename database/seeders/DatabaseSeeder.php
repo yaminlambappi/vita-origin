@@ -118,6 +118,7 @@ class DatabaseSeeder extends Seeder
                 'write_report' => false,
             ]);
             $this->call(OperationsDemoSeeder::class);
+            $this->call(OperationsRolesSeeder::class);
         });
     }
 
