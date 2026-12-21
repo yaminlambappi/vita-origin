@@ -1,10 +1,110 @@
-# AGENTS.md — Vita-Origin Enterprise Platform (v2)
+# AGENTS.md — Vita-Origin Enterprise Platform (v3)
 
 **Owner:** LamLab | **Client:** Vita-Origin (first paid client on the LamLab reusable core)
 **Products:** packaged water, electrolyte drinks, juice
 **Status:** Master engineering directive. **Ownership mode:** the client gave only a one-line brief ("a complete system from front-end to production, raw materials, sales, stock and everything in between") and no approved requirements. LamLab therefore owns scope, design and delivery decisions. Agents make decisions using the defaults in this file and record them; they do not wait for client answers. Any requirement the client later approves supersedes these defaults (see §3).
 
 **Ownership principle:** LamLab builds a complete, configurable, industry-standard system. The client enters their own regulated and business-specific data (recipes, QC limits, shelf life, tax rates, prices, certifications) during onboarding. LamLab never fabricates that data; the product ships with the screens, validation and workflows to capture it, plus clearly labeled demo data.
+
+---
+
+## Session contract — read before editing
+
+This is the repository instruction file. Install it as AGENTS.md at the Vita-Origin project root. If the automatically supplied instructions are truncated, open the complete file from disk through the end marker. The phase plan (§23) appears first for quick access. The detailed system specification follows it.
+
+**Default scope is one phase per request.** Follow §28 for start, resume, individual steps and verification. Work autonomously inside the selected scope. Stop after its evidence report. Never start the following phase just because tests passed. A request to revise this document alone does not authorize application changes.
+
+1. Inspect the actual working tree, applicable instructions and §0 records. Preserve local changes. Identify existing implementations before adding new ones. Map older ledger entries to the step IDs below by evidence. Keep completed work intact.
+2. Write a short plan for the active step covering requirements, affected tables, services, screens, policies, tests, risks and rollback. Build a working path from storage to UI. Run checks and correct failures before marking a step complete.
+3. Track each requirement by stable ID, owning step, implementation path, test and evidence. Separate client approval from engineering status. Use planned, active, blocked, verified or deferred for delivery. A deferral needs a reason and owner. Never quietly defer baseline functionality.
+4. Record phase, step, commit or working-tree reference, environment, exact checks, outcomes, artifact paths, unresolved issues and next action in the ledger. Mark a gate PASS, FAIL or BLOCKED. Missing required evidence means BLOCKED. Re-run affected checks on resume.
+5. For every gate run §25 checks applicable to the phase, review visual differences and verify rollback. Keep downstream scenarios pending until their dependencies exist. All A–M scenarios must be accounted for at release.
+6. Before running any application command verify isolation under §2. Never point migrations, tests, crawlers, workers or seeds at the original business. Never invent production facts or authorize external effects. Use configured synthetic data for demonstrations.
+
+**Scope decisions.** Build the public catalogue and distributor portal in Phase 5. Enable the portal for isolated evaluation and require authorized activation for live accounts. Deliver journal export by default. Native GL, B2C checkout, payroll, AI, live integrations and hardware control are outside the baseline. Machine control is prohibited. Follow §§3, 10, 13 and 17 for the exact boundaries.
+
+## 23. Development sequence and acceptance gates
+
+Keep the original phase numbers for compatibility with existing work. Each row is a separately deliverable step. Read rows in order. A step depends on the preceding one unless a narrower dependency is documented and verified. Each step inherits §§4–5 and §§18–22, including permissions, persistence, failure states, accessibility and audit. Deliver every requirement in the referenced sections by the end of its owning phase. Record any cross-phase dependency explicitly. Never simulate a future service in production.
+
+### Phase 0 — Isolate the copy and preserve the design (§§2–3)
+
+| Step | Implement | Demonstrate before closing |
+|---|---|---|
+| 0.1 | Inspect Git roots, remotes, local changes and configuration without executing the app. Establish the recoverable baseline and isolated environment. | Show the target identity, recovery reference, disabled outbound drivers and a check that refuses unsafe database targets. Redact secret values. |
+| 0.2 | Inventory routes, permissions, jobs, data, assets, original motion and breakpoints. Capture baseline screenshots and run the original tests in isolation. | Every route has a capture or a documented access failure. Record existing failures separately. |
+| 0.3 | Initialize the ledger, registers, discovery pack and reuse plan. Extract shared tokens and client configuration. Remove traced agency content and integrations. | Fresh isolated install, residue scan, crawl, upgrade check and annotated visual diffs. Preserve valid legal attribution and framework identifiers. |
+| 0.4 | Deliver the responsive public and admin shells, illustration registry, all §2.6.2 assets and a private component preview with synthetic examples. | Compare all three families, missing media, keyboard controls, mobile navigation and reduced motion. Demonstrate a clean second-client scaffold in a disposable folder. |
+
+**Gate 0.** Show the running isolated copy, cleanup report and reviewed design baseline. Public catalogue data and publishing arrive in Phase 5. No dummy public links.
+
+### Phase 1 — Receive materials and establish stock (§§5–8, 11, 18–19)
+
+| Step | Implement | Demonstrate before closing |
+|---|---|---|
+| 1.1 | Identity, sites, role policies, MFA, audit viewer, configuration, approval inbox, numbering, outbox, jobs and private documents. | Deny cross-site access and self-approval. Retry a notification without duplication. Recover a failed job. |
+| 1.2 | Master lists, item and partner detail, UOM conversions, supplier qualification, import preview, saved views, search, label and print utilities. | Reject duplicate barcodes, invalid conversions and unapproved suppliers. Re-import a valid file safely. |
+| 1.3 | Movement journal, location balances, lot and pallet cards, reservations, expiry rules, opening stock and reconciliation. | Rebuild balances from movements. Race two claims for the last unit on the real database. Only one succeeds. |
+| 1.4 | Requisition, comparison, PO approval, partial receiving, quarantine, incoming inspection plan, samples and QA disposition. | Receive part of an order twice with the same key. One receipt exists. Only QA can release the accepted portion. Rejected units stay unavailable. |
+| 1.5 | Transfers, count sheets, approved corrections, supplier returns, invoice matching, landed charges, reorder suggestions and supplier reports. | Reconcile a short transfer, reverse a count adjustment, block an over-tolerance invoice and show open PO quantities. |
+
+**Gate 1.** Run A and G plus applicable H, I and K. Hand off inspected lots, outstanding purchase balances and matched invoice references. Payment settlement belongs to Phase 4. Build the incoming QA service once and extend it in Phase 2.
+
+### Phase 2 — Make, inspect and trace beverages (§§9–11)
+
+| Step | Implement | Demonstrate before closing |
+|---|---|---|
+| 2.1 | Restricted formula editor, version comparison, packaging BOM, routing, yield, conversions, approval and effective dates. | A planner can schedule without reading restricted fields. A new revision cannot change a released work order. |
+| 2.2 | Demand entry, line/shift calendar, capacity conflicts, net material demand, shortage review, requisition proposals and reservation. | Competing jobs cannot overbook a line or stock. Show a shortage and its approved procurement path. |
+| 2.3 | Tablet execution, material issues, intermediate lots, checks, downtime, waste, partial output, packaging, pallet labels and batch sheet. | Resume an interrupted run without duplicate consumption. Reconcile the batch by unit and link each output to inputs. |
+| 2.4 | Extend QA to in-process and finished lots, deviations, CAPA, retained samples, controlled SOPs, instrument and training checks, rework and release. | Failed checks prevent closure or release. Preserve original results on retest. Demonstrate separately authorized disposition. |
+| 2.5 | Trace explorer, containment, recall register, mock drill, reconciliation and draft notices. | Trace a split and merged lot both ways, hold descendants, exclude unrelated stock and record elapsed time. No live notices. |
+
+**Gate 2.** Run B for all three product families through physical reconciliation, C at allocation, F through warehouse stock and H for formula access. Record actual cost inputs for Phase 4. Repeat C and F with real shipment records in Phase 3.
+
+### Phase 3 — Sell, deliver and handle returns (§12 and operational parts of §13)
+
+| Step | Implement | Demonstrate before closing |
+|---|---|---|
+| 3.1 | CRM, visits, territories, agreements, price versions, quotations, credit checks, orders and backorders. | Validate price at confirmation, restrict overrides and block excess credit. Link confirmed demand to planning. |
+| 3.2 | Allocation, pick waves, packing, route manifest, scan validation, dispatch, delivery proof, failed deliveries and returnable packaging. | Place a hold after picking. Dispatch must fail until safe reallocation. Trace partial delivery and undelivered stock. |
+| 3.3 | Invoice issue, receipt allocation, outstanding balance, collection handover and printable delivery/invoice documents. | Retry a receipt, allocate across invoices and reconcile cash with the driver manifest. Preserve unpaid balances. |
+| 3.4 | Return authorization, quarantine, inspection, credit notes, refunds, complaint escalation and customer recall tracing. | Prevent excess returns and duplicate credits. Trace a supplier lot to exact customers, quantities and outstanding recovery. |
+
+**Gate 3.** Run C–F, H and I across procurement through customer delivery using persisted records. Reconcile quantities, collection and receivables. This is the first full commercial demonstration.
+
+### Phase 4 — Reconcile costs and run the business (§§13–14, 16)
+
+| Step | Implement | Demonstrate before closing |
+|---|---|---|
+| 4.1 | WIP, landed cost, labor, overhead, scrap, stock valuation, COGS, cost variance and margins. | Reconcile B to cost layers and source expenses. Prove a transfer creates no profit and a return references original cost. |
+| 4.2 | Extend existing invoices and allocations to AP, AR, expenses, bank import, reconciliation, budgets, period locks and journal export. Implement native GL only under the approved option. | Match a supplier payment, reject duplicate bank rows, balance export control totals and demonstrate reversal in an open period. |
+| 4.3 | Employee files, attendance, shifts, leave, qualifications, assets, calibration, preventive service, breakdowns, spares, utilities and incidents. | Expired qualifications stop restricted tasks. Maintenance removes line capacity. Parts reconcile to stock. Deny HR details to operators. |
+| 4.4 | All §16 dashboards, report definitions, exception queues, filters, source drilldown, authorized exports and scheduled reconciliation. | Compare each metric to a fixed fixture, including a return, missing measurement and zero denominator. Deny revoked export access. |
+
+**Gate 4.** Complete B and L. Review period totals, accounting mapping and assumptions with the designated reviewer. Separate synthetic test success from outstanding accountant approval.
+
+### Phase 5 — Publish and serve distributors (§§15, 17, 20)
+
+| Step | Implement | Demonstrate before closing |
+|---|---|---|
+| 5.1 | CMS editor, media, preview, revisions, timed publication, SEO and legal/claim review. Connect the Phase 0 shell to approved product projections. | Unpublished variants, rejected claims and private fields never appear in HTML, metadata, caches or feeds. Roll back a page revision. |
+| 5.2 | Home, range, details, quality, company pages, contact and distributor application, with the full §20.1–20.3 interaction specification. | Complete a keyboard and mobile enquiry. One submission produces one CRM record. Verify deep links, back navigation and missing media. |
+| 5.3 | Account review, invitations, portal, account pricing, quotes, cart, order history, reorder, tracking, statements, invoices and support. | Run M. Try a second account's record, file and export. Revalidate changed prices and unavailable products before reorder. |
+| 5.4 | Reminders, approvals, alert preferences, delivery logs and approved adapters behind flags. | Simulate timeout, replay, disabled integration and recovery. Verify one effect per event and a visible failure queue. |
+
+**Gate 5.** Run K and M across all supported layouts. Inspect actual rendered routes, PDFs, metadata and namespaced caches. Record live integration tests separately from sandbox results.
+
+### Phase 6 — Migrate, rehearse and hand over (§§21–22, 25–27)
+
+| Step | Implement | Demonstrate before closing |
+|---|---|---|
+| 6.1 | Map legacy IDs and import masters, opening lots, open orders, balances and documents in dependency order. | Rehearse twice in isolation. Compare counts, quantities by lot, amounts by currency and file hashes. Resolve exceptions before cutover. |
+| 6.2 | Complete threat review, permissions, performance, accessibility, responsive, print, disaster recovery and release tests. | Run A–M on a release candidate. Restore DB, private media and configuration into isolation. Measure recovery time and data loss. |
+| 6.3 | Role training, client UAT, issue resolution, sign-off pack, deployment and rollback rehearsal. | Named owners accept results and remaining risks. Document migration freeze, final delta, abort criteria, contacts and recovery decision. |
+| 6.4 | Only with explicit deployment authorization, execute cutover, reconcile, smoke-test, enable approved integrations and monitor. | Verify logins, balances, QA restrictions, queue, scheduler, backup and portal isolation. Hand over runbooks and support ownership. |
+
+**Gate 6.** Report separately whether staging passed, the client accepted, production was authorized, deployment occurred and live verification passed. Stop at the last evidenced milestone. If reconciliation fails, suspend writes, retain evidence and follow the rehearsed recovery plan. Never discard intervening transactions.
 
 ---
 
@@ -30,7 +130,7 @@ Safety / food safety > data integrity & security > legal/client-approved require
 
 ## 1. Mission
 
-Build a secure, maintainable, integrated beverage-manufacturing ERP, public storefront and customer/distributor portal for Vita-Origin, covering the full chain: **demand → procurement → receiving & QC → warehousing → formulation → production → quality release → sales → distribution → returns → finance/costing → reporting**, plus HR/maintenance and an optional public web presence.
+Build a secure, maintainable, integrated beverage-manufacturing ERP, public storefront and customer/distributor portal for Vita-Origin, covering the full chain: **demand → procurement → receiving & QC → warehousing → formulation → production → quality release → sales → distribution → returns → finance/costing → reporting**, plus HR/maintenance and a public web presence.
 
 Deliver measurable business value, not decorative dashboards: fewer stockouts and expiries, faster order-to-cash, complete lot traceability, controlled quality release, accurate batch costing, and audit-ready records.
 
@@ -44,7 +144,7 @@ This repository is a copy of the LamLab website codebase. LamLab's original repo
 
 ### 2.1 Safety and isolation (mandatory, before any edit)
 - Inspect: framework and versions, dependencies, routes, migrations, models, controllers, services, views, assets, jobs, tests, integrations, env keys, deployment config. Write findings to `docs/audit/REPO_AUDIT.md`.
-- Create branch `vita-origin/main-work` and a recoverable baseline commit/tag `baseline-lamlab-copy`. Never force-push; never push to production without approval.
+- On first setup create local branch `vita-origin/main-work` and a recoverable baseline commit/tag `baseline-lamlab-copy`. On resume verify and reuse these references. Never move a pre-existing tag or include unrelated local work. Never force-push; never push to production without approval.
 - Use a **new** environment: new database name, storage namespace/bucket, app key, app name/identity, mail/payment/analytics accounts, queue and cache prefixes. Never connect to LamLab live database, storage, mail, payment, analytics or AI accounts. Never delete production data or secrets.
 - Provide a sanitized `.env.example`; no secrets in source, logs, fixtures or screenshots. All real outbound integrations (mail, SMS, payment, webhooks, AI) are **disabled by default** and use log/fake drivers in dev.
 - Record baseline: test results, build results, and screenshots of every public and admin route at mobile (375), tablet (768) and desktop (1440) widths into `docs/audit/baseline-screenshots/`.
@@ -59,7 +159,7 @@ Preserve the existing design system: typography, spacing scale, color-token stru
 Remove or replace: service catalogs, offers, portfolios, case studies, testimonials, team bios, pricing, sales copy, AI chat/assistant integrations, SEO metadata, sitemap entries, seed data, demo users, routes, controllers, jobs, mail templates, notification templates, translations, assets (logos, images, fonts if brand-specific, favicons, OG images), analytics IDs, social links, schema.org data, robots/sitemap hostnames, package names, composer/npm metadata, README text, license headers where inappropriate.
 - Also remove: unused code, duplicate utilities, dead feature flags, abandoned dependencies, commented-out blocks, stale migrations only if safe (otherwise add a squash plan).
 - Keep and harden reusable infrastructure where sound: authentication, roles/permissions, CMS, media handling, localization, validation, notifications, queue/scheduler setup, deployment scripts.
-- **Verification (required):** repo-wide case-insensitive search for `lamlab`, LamLab domains, emails, phone numbers, addresses, social handles, analytics/tracking IDs, API keys, and names of LamLab customers. Fresh-database run (`migrate:fresh` + seed) and a crawl of every route must show zero LamLab branding or customer data. Save the search commands and output to the ledger.
+- **Verification (required):** repo-wide case-insensitive search for `lamlab`, LamLab domains, emails, phone numbers, addresses, social handles, analytics/tracking IDs, API keys, and names of LamLab customers. Disposable isolated test database only. Fresh-database run (`migrate:fresh` + seed) and a crawl of every route must show zero LamLab branding or customer data. Save the search commands and output to the ledger.
 - Produce `docs/audit/KEEP_REMOVE_REFACTOR.md` listing each module/file group with decision, reason, risk and rollback step. Make cleanup in small reversible commits.
 
 ### 2.4 Reuse for future clients (template strategy)
@@ -109,7 +209,7 @@ Keep the signature look: dark ink background, bone/off-white text, lime accent, 
 The client has provided only a one-line brief and no approved requirements, so LamLab defines the baseline scope. Discovery shifts from "waiting for answers" to **assume, build configurable, then validate with the client during demos and onboarding**.
 
 - Maintain `docs/ledger/REQUIREMENTS_REGISTER.md` (or DB table + admin screen) with columns: ID, requirement, module, state (`assumed | proposed | confirmed | client-data-required | blocked`), owner, acceptance criterion, evidence, date. Default state for everything in this file is `assumed`; it becomes `confirmed` only when the client signs off.
-- **Default scope (assumed):** single legal entity, one factory, one or more warehouses, multiple production lines, direct + retail + distributor channels, single base currency with multi-currency support, native inventory/production/quality/sales, accounting delivered as a journal export plus a native ledger switchable on, B2B portal on, B2C checkout off, payroll off, AI off. Everything is configurable so these assumptions can change without rewrites.
+- **Default scope (assumed):** single legal entity, one factory, one or more warehouses, multiple production lines, direct + retail + distributor channels, single base currency with multi-currency support, native inventory/production/quality/sales, journal export with optional approved native ledger, B2B portal in scope, B2C checkout off, payroll off, AI off. Everything is configurable so these assumptions can change without rewrites.
 - Regulatory, tax and financial rules (tax rates, statutory accounting, food-safety limits, labeling/claims) are never hardcoded as facts: ship them as configuration the client or their accountant/QA lead completes. Unfilled configuration blocks the dependent action with a clear message (e.g. "No QC specification configured for this item").
 - Plan a **client sign-off pack** for delivery: scope document, assumptions list (from the register), configuration checklist, demo script and UAT checklist. Present it so the client confirms or amends assumptions; update the register accordingly.
 - Produce `docs/discovery/CLIENT_QUESTIONNAIRE.md` (see Appendix A) and `docs/discovery/SAMPLE_DOCUMENT_REQUEST.md` (invoices, stock cards, batch sheets, QC forms, supplier orders, price lists, reports they use today).
@@ -241,7 +341,7 @@ Flow: demand (forecast/orders) → production plan → capacity check → approv
 ## 13. Finance and costing
 
 - Controlled AR/AP, cash and bank, expenses, invoices, credit/debit notes, payment allocation, aging, bank reconciliation (import statements), budgets, cost centers, period close.
-- If native accounting is approved: balanced double-entry journals, chart of accounts, fiscal periods, GL, trial balance, balance sheet, P&L, cash flow. Otherwise provide clean journal export to the client's accounting system. **Ask which path first.**
+- If native accounting is approved: balanced double-entry journals, chart of accounts, fiscal periods, GL, trial balance, balance sheet, P&L, cash flow. Otherwise provide clean journal export to the client's accounting system. Use export as the default pending accountant confirmation.
 - Every posting is atomic, balanced, idempotent and traceable to its source document. Posted documents are immutable; corrections via reversal/credit note. Closed periods locked; reopening requires privileged approval and is audited.
 - Tax, invoice numbering, rounding, revenue recognition, inventory valuation are configured with accountant approval; never imply statutory compliance without accountant validation. Payroll and tax filings are jurisdiction-specific and stay disabled until legal rules are approved.
 - Costing: standard and actual manufacturing cost, landed cost, yield-loss, overhead allocation, COGS, margin by SKU/channel/customer; separate deposits, receivables, revenue and cash.
@@ -266,7 +366,7 @@ Flow: demand (forecast/orders) → production plan → capacity check → approv
 - Product data: variants and pack sizes, accessible media with alt text, approved ingredients/nutrition info, availability rules. **No invented health claims, certifications or awards.**
 - SEO: metadata, sitemap, robots, structured data (Organization, Product), social cards, performance/accessibility budgets.
 - CMS: draft → review → publish with permissions and versioning; scheduled publishing.
-- Optional B2C checkout and B2B portal (each disabled until confirmed): registration/approval, address book, quotation requests, customer-specific approved pricing, cart, orders, payment status, shipment tracking, invoice downloads, reorder from history, support tickets.
+- Required B2B portal with controlled activation and optional B2C checkout: registration/approval, address book, quotation requests, customer-specific approved pricing, cart, orders, payment status, shipment tracking, invoice downloads, reorder from history, support tickets.
 - Payment gateway, delivery fees, taxes, consumer terms and guest checkout require client confirmation; use sandbox only until approved.
 - Public catalog availability is separate from internal physical stock (show "in stock/limited/out" derived rules, never raw quantities, costs, formulas or warehouse data).
 - Security: rate limiting, bot protection on forms, CSRF, spam/honeypot, file-upload restrictions.
@@ -314,7 +414,7 @@ Core aggregates (adapt names to repo conventions): organizations/sites; users/ro
 
 Invariants to enforce in DB and domain code (and test):
 1. Stock balance = sum of ledger movements, per item/lot/location/status.
-2. Available = on-hand − reserved − blocked; never negative without approved exception.
+2. Available = eligible released on-hand − active eligible reservations; never negative without approved exception.
 3. Only released, unexpired lots can be allocated to sales.
 4. Quantity conservation across production within approved tolerance (inputs = outputs + waste + rework + variance).
 5. Lot genealogy is complete and acyclic for every output lot.
@@ -325,6 +425,33 @@ Invariants to enforce in DB and domain code (and test):
 10. Retried jobs/webhooks/imports never duplicate postings (idempotency).
 
 Migrations: reversible where feasible, tested against realistic data, with documented recovery plan. Imports use staging → validate → dedupe → reconcile; never silently overwrite history.
+
+### 19.1 Transaction and integration contracts
+
+- Maintain a schema dictionary per module with field type, nullability, ownership, keys, indexes, retention, sensitivity and migration path. Scope parent and child records consistently. Enforce unique document numbers by site/type/year and unique barcode identities. Index open work by site/status/date, stock by site/item/lot/bin, and genealogy in both directions.
+- Define each command by actor, site, target, expected version, request key, validated payload, preconditions, state change, ledger effects and response. For example, receiving requires PO line, warehouse/bin, supplier lot, applicable dates, quantity and unit. Return the receipt number, internal lot, quarantine balance and audit reference.
+- Within one transaction authenticate scope, lock affected rows in stable order, recheck mutable rules, write document and lines, movements, projections, audit and outbox, then commit. Authorize before returning any cached result. Scope request keys by organization, actor and operation. Replay identical requests with the original result. Reject changed payloads under the same key. Rollback leaves no partial posting.
+- For HTTP use 422 with field errors for invalid inputs, 403 or concealed 404 for unauthorized access, 409 for stale versions and conflicts, and a correlation ID for unexpected failures. Preserve drafts. For asynchronous work return a scoped status link. Check access again at execution and download.
+- Define adapter owner, version, settings, timeout, retry policy, dedupe key, reconciliation and disable switch. Verify webhook signature and freshness, persist provider event ID uniquely and process out of order safely. Keep failed messages available for controlled replay. Never retry an uncertain payment blindly.
+
+### 19.2 State and balance rules
+
+| Record | Normal progression | Exception or correction |
+|---|---|---|
+| PO | Draft → submitted → approved → issued → partly received → received → closed | Reject to revise. Amend by new version. Cancel only outstanding quantity. |
+| Receipt and lot | Posted receipt → quarantine → reviewed disposition | Split accepted and rejected quantities. A later hold overrides reservations and triggers reallocation review. |
+| Work order | Draft → planned → approved → reserved → running → completed → reconciled → closed | Pause on deviation. Return unused issues. Correct posted quantities by linked movements. Finished lot release is independent. |
+| Inspection | Requested → sampled → recorded → reviewed → disposition | Retests link to original results. Preserve failed history. A passed measurement alone never releases a lot. |
+| Sale | Draft → confirmed → allocated → picked → dispatched → delivered → closed | Derive partial progress per line. Release unused reservations on cancellation. Returns create separate documents. |
+| Invoice | Draft → posted → partially settled → settled | Dispute or hold prevents prohibited settlement. Credit notes and reversals link to original lines. |
+| Recall | Open → contained → traced → actioned → reconciled → closed | Reopen with authority and reason. Record affected, recovered, disposed and outstanding quantities without double counting. |
+
+- Use one physical status per quantity partition. Reservations are commitments against eligible stock, never a second physical balance. On-hand includes physical stock at the site. Exclude transit from both endpoints while dispatched. Available equals eligible released on-hand less active reservations against that eligible stock. Count each exclusion once. Revalidate eligibility at pick and dispatch. Never permit an exception to bypass QA or expiry.
+- Compare like units only. Snapshot conversions, precision, rounding, currency rates and effective policies. Reconcile bulk, packaging and countable units separately. Record residuals once. Track rework through new output identities. Do not sum liters and bottles or parent and child lots.
+- For planning, calculate net need from dated demand plus safety stock less eligible supply and confirmed inbound by due date. Count each reservation or order once. Show lead-time risk. No automatic purchasing.
+- Define net sales as posted sales excluding tax after discounts and credits, gross margin as net sales less matched COGS, and outstanding balance as posted charges less applied credits and payments under approved rules. A refund settles credit, without reducing sales twice. Show unavailable for missing costs or undefined ratios. Store formula versions, filters, currency and source links in report definitions.
+
+**Synthetic regression fixture.** Order 100 units, receive 60 and leave 40 open. Release 50 and hold 10. Reserve 30 and verify 20 available. Dispatch 18 against the reservation. Expect 42 on hand, 12 reserved and 20 available. Receive a damaged return of 3 into quarantine. Expect 45 on hand and still 20 available. For a separate tax-free demo invoice at 10 currency units per dispatched unit, post 180, apply 100 and credit 30. Expect 50 outstanding. Replay each command and verify unchanged balances.
 
 ---
 
@@ -340,6 +467,57 @@ Migrations: reversible where feasible, tested against realistic data, with docum
 - Accessibility (WCAG 2.1 AA target): contrast, focus states, labels, ARIA where needed, reduced-motion, keyboard-only operation. Test on mobile and desktop.
 - No fake buttons, disconnected forms, static operational dashboards or placeholder workflows presented as finished. Unfinished features are hidden or labeled "Planned".
 - Localization-ready; no hardcoded jurisdiction.
+
+### 20.1 Layout specification
+
+First measure the inherited shell. Save a token inventory with source file, selector, computed value, breakpoint and screenshot. Reuse the actual grid, typefaces, radii, outlines, shadows and easing. The dimensions below are defaults for missing patterns and new surfaces. Record departures with evidence. Never introduce a second CSS framework for one page.
+
+| Width | Public site | Portal and ERP |
+|---|---|---|
+| ≥1200 px | Centered 12-column grid, 1440 px maximum content, 24 px gutters. Preserve logo, header and primary action placement. | 240 px collapsible navigation, 64 px top bar, fluid workspace. Use an 8/4 split for editor and summary when space allows. |
+| 768–1199 px | Eight columns, 20 px gutters, 4/4 hero if labels fit, two catalogue cards per row. Collapse overflowing nav before wrapping. | 72 px rail or drawer, contextual inspector as overlay. Tablet receiving and production favor the active task. |
+| 320–767 px | Four columns, 16 px outer padding, single reading order, compact menu, stacked cards. Keep primary action visible before long copy. | Drawer, page title, primary action and one task per view. Convert secondary detail to disclosures. Keep totals and confirmation accessible above the safe area. |
+
+- Use a consistent spacing scale, fluid display headings and readable body type. Defaults for new components are 16 px body, 14 px minimum operational labels, 44 × 44 px touch targets and 48 px scan controls. Use tabular numerals and explicit units. Test long translated labels, large monetary values and 200% zoom.
+- Confine horizontal scroll to labeled data grids with pinned identifier and visible scroll cue. Keep a usable list alternative for complex grids. Dialogs trap focus, close with Escape when safe and restore focus. Announce saves, validation and scan outcomes. Never rely on color, motion, sound or hover alone.
+- Store design references, states, screenshots and intentional differences in docs/design/. Include widths 320, 375, 768, 1024 and 1440, tablet landscape, touch and reduced motion. Test short viewports with the virtual keyboard visible.
+
+### 20.2 Page composition and navigation
+
+Routes below express intent. Adapt paths to repository conventions and maintain a route register with screen, policy, data source, actions, empty/error states and browser test. Only expose working destinations.
+
+| Surface | Composition in reading order | Required behavior |
+|---|---|---|
+| Home / | Header, 5-column headline and two actions beside 7-column beverage stage, numbered category selector with ticks, range cards, approved quality story, distributor invitation, footer | “Explore products” opens the selected range. “Become a distributor” opens the enquiry. Mobile order is title, actions, stage, controls. Keep the stage and selector together. |
+| /products | Title, category tabs, pack filters, result count, bordered 3/2/1-column grid, pagination | Card shows category, own illustration, product name, available pack choices and detail link. Keep filter state in URL. Restore scroll on return. Clear filters on no matches. |
+| /products/{slug} | 7-column media stage and 5-column name, variant selector, approved attributes and enquiry action. Follow with approved label details, FAQ and related products. | Changing pack updates media, visible SKU information, URL and enquiry context together. Hide missing optional facts. Unpublished variants return a safe unavailable state. |
+| Company, quality, sustainability and FAQ | Editorial heading, process illustration, short sections, accessible disclosure list and contact link | Show only reviewed information. Suppress empty sections and links. Include legal, privacy and consent links appropriate to configuration. |
+| /distributors and /contact | 5-column crate/truck illustration and 7-column labeled form. Move illustration below form on small screens. | Capture business or personal contact as appropriate, region, preferred contact, product interest, message and required consent. Preserve input on failure. Return a reference without exposing CRM data. |
+| /portal | Account switcher for authorized memberships, open orders, outstanding balance by currency, recent deliveries, reorder and help | Sections for catalogue, cart, quotations, orders, shipments, invoices, statements, addresses and tickets. Clear account-specific state on switch. Confirm changes before resubmission. |
+| /admin/content | Page tree, editing canvas, publication panel, preview size controls and revision history | Require claim review and accessible media. Preview uses temporary authorized URLs. Publishing invalidates affected pages and feeds. |
+| /admin | Site and date context, role-specific exceptions, recent work and drillable metrics | Group navigation by purchasing, stock, production, quality, sales, finance, people, maintenance, reports and settings. Hide inaccessible groups. Deep links enforce identical policy. |
+
+**Operational layouts**
+
+1. List pages place breadcrumb and title above filters, saved view, primary action, results and pagination. Detail pages place number, site, version, status and allowed actions above lines, attachments, approvals and history. Show last editor on stale saves and offer compare/reload.
+2. PO and order editors show supplier/customer, dates and terms above line entry. Keep quantity, UOM, price, discount and totals aligned. Show approval reasons, credit or matching exceptions in the summary. A draft save never posts.
+3. Receiving and picking show the current document, progress, active scan field, expected item, lot, expiry, bin and quantity, then a confirmation strip and recent scans. Provide manual entry for scanner denial. Pending scans have local IDs, visible retry/discard and server acknowledgement. Never display offline actions as posted.
+4. Production presents a line/shift calendar with a keyboard list alternative. The operator sees batch and step, expected inputs, actuals, checks and next authorized action. A blocking deviation links to its record. Keep the selected batch on reconnect.
+5. QA presents sample queue, specification version, result and unit grid, evidence and separate review panel. Trace view places the selected lot between upstream and downstream records. Offer a sortable accessible table with the same quantities, units and links.
+6. Finance pairs source lines and reconciliation candidates with residual amounts. HR and maintenance use schedule plus detail and history. Reports display site, period, source timestamp, metric definitions, totals and drilldown before charts. Keep forms and ledgers clear of decorative overlays.
+
+### 20.3 Dimensional illustration and motion contract
+
+Reproduce the inherited isometric look with layered vector art. A rotating generic mesh is insufficient. Real-time WebGL is optional only if justified by an approved interaction. Keep navigation and content usable when animation, scripts or GPU acceleration are unavailable.
+
+- Create a reusable stage with family, variant, media, accessible label, decorative flag, size and motion preference. Resolve approved SKU media → approved family artwork → bundled family illustration. Validate family mapping at publication. Log missing media privately. Prevent arbitrary SVG scripts and external resource loads.
+- Use one shared viewBox convention, anchored lower-center baseline and consistent camera. If the source lacks geometry, start with parallel verticals, ±30° ground axes, 2 px strokes at 400 px artwork width, 8 px lime offset and 10% safe inset. Match silhouette scale by eye. Preserve cap, base, fruit and cast shadow at every width.
+- Back to front, compose clipped dotted contours, offset lime silhouette, ground shadow, rear faces, shaded side, bone front planes, ink edges, highlights and foreground details. Use unique SVG IDs per instance. Keep all headings, controls and business data in semantic HTML.
+- Water uses a ridged clear bottle and droplet. Electrolyte uses a sports cap and grip. Juice uses a carton or bottle with fruit slice. Distribution uses crate, pallet and truck. Production and quality use tank/filling line and flask respectively. Never invent a printed claim or certification mark.
+- Reserve space before loading with a stable aspect ratio, default 5:4 hero and 1:1 card. Fit the entire object. Keep artwork separate from copy and hit targets. Use responsive images, lazy-load below the fold and prioritize only the first visible hero.
+- Preserve captured timing. Where absent, use 160 ms focus/hover feedback, 320 ms category transitions and up to 6 px pointer depth on fine pointers. Animate opacity and transforms. Avoid autoplay by default. Provide pause for continuous animation. Pause offscreen and in hidden tabs.
+- Selector buttons, arrows, swipe and keyboard must select the same item. Keep title, art, active tick, count, accessible state and destination synchronized during rapid changes. Cancel stale transitions. Preserve native vertical scrolling. Reduced motion switches immediately with no drift, scroll effects or parallax.
+- Compare first paint, settled frame, focus, switching, missing image and slow connection. Check no clipping or layout jumps. Target mobile LCP ≤2.5 s, CLS ≤0.1 and INP ≤200 ms at the 75th percentile when field data exists. Record lab conditions and results separately. Keep 3D code out of transaction screens that do not use it.
 
 ---
 
@@ -360,37 +538,16 @@ Plan for: tens of concurrent users per site, hundreds of thousands of stock move
 
 ---
 
-## 23. Implementation sequence and gates
+## 24. Baseline and optional enhancements
 
-Parallelize independent work safely; never skip dependencies. Optional features stay labeled until approved. Prioritize a working **procurement → production → sale vertical slice** before breadth.
+Earlier lists mixed required features with optional upgrades. The phase table and detailed module requirements govern baseline delivery. Build trace reports, mock drills, expiry alerts, batch sheets, approval history, supplier scores, planning suggestions, distributor self-service, mobile workflows, margin reporting, measured utility records and migration tools in their assigned phases.
 
-- **Phase 0 — Audit, isolation, cleanup, reusable core, discovery register.** Gate: no LamLab data/branding at runtime (search + crawl evidence), existing reusable features pass tests, visual regression reviewed, ledger/register/decision log exist.
-- **Phase 1 — Identity, permissions, sites, master data, audit, approvals, procurement, stock ledger.** Gate: partial receipt, quarantine, approval, transfer and concurrent-reservation tests pass.
-- **Phase 2 — Recipes/BOM versions, production planning and execution, QA, genealogy.** Gate: full beverage batch with input/output reconciliation, failed-QC block, approved release, mock recall.
-- **Phase 3 — Sales, CRM, distribution, invoicing, returns.** Gate: end-to-end order fulfillment with lot trace, partial dispatch, payment and return reconciliation.
-- **Phase 4 — Costing, approved accounting scope, maintenance, HR, reports.** Gate: financial reconciliation; accountant/client review of configuration.
-- **Phase 5 — Public website, customer/distributor portal, approved integrations, automation.** Gate: secure end-to-end portal workflows; visual acceptance.
-- **Phase 6 — Data migration rehearsal, security/performance testing, backup restore, training, UAT, deployment, handover.** Gate: signed acceptance and operational readiness.
+Record separately as proposed enhancements after Gate 3, subject to client approval and measured need.
 
-For each phase, the agent writes a short phase plan in the ledger (scope, tables, services, screens, permissions, tests, risks) before coding, and a phase report after.
-
----
-
-## 24. "Beyond expectations" features (value-adds; label as optional until client approves)
-
-Build only after the core vertical slice works; each is flagged in the register as `proposed`.
-1. **Traceability in 60 seconds**: one-click trace from any lot to suppliers/batches/customers with printable report and mock-recall timer.
-2. **Expiry & slow-mover radar**: expiry ladder, FEFO compliance rate, suggested discount/clearance lists.
-3. **Electronic batch records** with print/PDF and digital sign-off.
-4. **Control tower dashboard** per role with live KPIs and exception inbox (holds, overdue approvals, low stock, expiring certificates).
-5. **Supplier scorecards** and automated certificate expiry reminders.
-6. **Smart reorder & production suggestions** (deterministic first, forecast later) with human approval.
-7. **Distributor self-service portal** (orders, statements, reorders, complaint logging).
-8. **Mobile-first warehouse/shop-floor/sales-rep views** (installable PWA if stack allows).
-9. **Margin analytics** by SKU/channel/customer with actual batch cost.
-10. **Sustainability dashboard** (water/energy per liter produced, reject-water ratio) where data exists.
-11. **Onboarding & demo mode**: guided tours, sample data toggle (synthetic, clearly marked), in-app help.
-12. **Data migration kit**: templates, validators and reconciliation reports for opening balances.
+- Timed one-click trace target under 60 seconds, clearance recommendations and advanced forecasting.
+- Legally recognized digital signatures, live streaming dashboards, installable offline PWA and guided tours.
+- Extended sustainability analytics, route optimization, GPS and approved read-only sensor feeds.
+- New sales channels, payment providers or AI tools follow the controls in §§12–18. Document cost, access, test environment, rollback and acceptance criteria before enabling.
 
 ---
 
@@ -439,6 +596,7 @@ docs/
   ledger/IMPLEMENTATION_LEDGER.md   # phase, evidence, risks, next actions
   ledger/REQUIREMENTS_REGISTER.md   # confirmed/assumed/proposed/blocked
   ledger/DECISIONS.md               # ADR-style decision log
+  design/TOKENS.md, ROUTES.md, component-states/, visual-diffs/
   audit/REPO_AUDIT.md, KEEP_REMOVE_REFACTOR.md, UPGRADE_PLAN.md, baseline-screenshots/
   discovery/CLIENT_QUESTIONNAIRE.md, SAMPLE_DOCUMENT_REQUEST.md
   security/PERMISSION_MATRIX.md, THREAT_MODEL.md
@@ -450,15 +608,14 @@ docs/
 
 ---
 
-## 28. Immediate execution instruction
+## 28. Start and resume commands
 
-1. Inspect the actual repository; write `REPO_AUDIT.md`; create branch and baseline tag; capture baseline screenshots and test/build results.
-2. Set up isolated environment and sanitized `.env.example`.
-3. Produce `KEEP_REMOVE_REFACTOR.md`; execute reversible cleanup in small commits; run the residue search and crawl (§2.3).
-4. Create the ledger, requirements register, decision log and client questionnaire.
-5. Establish core vs client boundary and the new-client template scaffolding.
-6. Begin Phase 1 and continue autonomously through safe implementation, following the gates in §23.
-7. Report exact changes, commands run, test results, blockers and remaining scope after each phase.
+- **Start** or **Continue** — verify the ledger against the working tree and run only the earliest unfinished phase. With no evidence begin at 0.1. Never reset a working environment because a ledger is missing.
+- **Implement Phase 2** — verify Gate 1, then complete 2.1–2.5 and report Gate 2. Apply the same rule for any named phase. If prerequisites are missing, identify the precise gap and complete independent in-scope work. Do not claim the requested gate passed.
+- **Implement step 1.3 only** — complete that row and its relevant tests, then stop. **Verify Phase 3** — inspect and test without feature changes.
+- **Continue through Phase 4** — advance only through passing gates up to the named phase. This does not authorize external actions, paid services or production changes.
+
+At every stop report the requested scope, completed IDs, files changed, commands and exit codes, evidence paths, failed or unverified cases, outstanding decisions and the next exact step. Record a reproducible demo with account role, prerequisites, actions, expected results and reset instructions for disposable environments only.
 
 ---
 
@@ -475,3 +632,5 @@ docs/
 **Technology:** existing systems, data to migrate (and quality), hardware (scanners, label/receipt printers, scales, tablets), integrations (payment, SMS/WhatsApp, courier, accounting), connectivity at sites, hosting preferences, data residency.
 **Service levels:** uptime expectations, RPO/RTO, support hours, training needs, go-live date and phasing priorities.
 **Documents to request:** sample invoices, delivery notes, stock cards, batch/production sheets, QC forms, supplier orders, price lists, current reports and Excel files.
+
+**End of Vita-Origin v3 instructions.**

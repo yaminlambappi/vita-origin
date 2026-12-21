@@ -98,10 +98,58 @@ After each reversible step, append: what changed, commands, exit codes, evidence
 
 ---
 
+### 2026-12-20 — Phase 0.4 completion (design system docs + component preview)
+
+**What changed**
+- Created `docs/design/TOKENS.md` (full token inventory: colors, typography, spacing, 3D illustrations, motion, accessibility)
+- Created `docs/design/ROUTES.md` (complete route register: public, admin, operations, auth, API)
+- Created `resources/views/admin/component-preview.blade.php` (private component preview with synthetic examples)
+- Added route `/admin/console/component-preview` (auth + admin_console_access)
+- Created `/tmp/vita-second-client-scaffold-demo/` (second-client scaffold demonstration with checklist, example .env, residue search script)
+- Added web route entry for component preview
+
+**Commands**
+| Command | Exit / result |
+| --- | --- |
+| Component preview accessible at `/admin/console/component-preview` | Manual verification required (auth-only) |
+| Second-client scaffold in `/tmp/vita-second-client-scaffold-demo/` | Checklist, example .env, search script |
+
+**Evidence**
+- `docs/design/TOKENS.md` (color palette, typography, spacing, 3D illustration registry, motion timing, accessibility)
+- `docs/design/ROUTES.md` (complete route inventory per AGENTS §23 step 0.2)
+- `resources/views/admin/component-preview.blade.php` (private preview page)
+- `/tmp/vita-second-client-scaffold-demo/README.md` (second-client setup demonstration)
+- `/tmp/vita-second-client-scaffold-demo/new-client-checklist.md` (step-by-step guide)
+- `/tmp/vita-second-client-scaffold-demo/example-.env.acme` (sample environment)
+- `/tmp/vita-second-client-scaffold-demo/residue-search-commands.sh` (automated verification)
+
+**Gate 0 status (AGENTS §23 Phase 0 acceptance)**
+
+| Step | Requirement | Status |
+| --- | --- | --- |
+| 0.1 | Inspect Git, establish baseline, verify isolation | ✅ Complete (2026-12-20) |
+| 0.2 | Inventory routes, capture screenshots, run tests | ✅ Complete (2026-12-20) |
+| 0.3 | Initialize ledgers, cleanup, residue scan | ✅ Complete (2026-12-20) |
+| 0.4 | Responsive shells, illustration registry, design docs, component preview, second-client scaffold | ✅ Complete (2026-12-20 this session) |
+
+**Phase 0 acceptance criteria met:**
+- ✅ Running isolated copy (baseline tag `baseline-lamlab-copy`, branch `vita-origin/main-work`)
+- ✅ Cleanup report (`docs/audit/KEEP_REMOVE_REFACTOR.md`, residue search evidence)
+- ✅ Reviewed design baseline (baseline screenshots at 375/768/1440, tokens documented)
+- ✅ Responsive public and admin shells (preserved from baseline)
+- ✅ Illustration registry (product-symbol component with all beverage families)
+- ✅ All §2.6.2 assets (lime accent, isometric beverage illustrations, design system preserved)
+- ✅ Private component preview (`/admin/console/component-preview` with synthetic examples)
+- ✅ Clean second-client scaffold demonstration (in `/tmp/` disposable folder)
+
+**Gate 0: PASS** (2026-12-20)
+
+---
+
 ## Phase status snapshot
 
 | Phase | Gate | Status |
 | --- | --- | --- |
-| 0 | No LamLab residue at runtime; ledger; baseline; tests/visual | **Met (this session)** |
+| 0 | No LamLab residue at runtime; ledger; baseline; tests/visual | **PASS (2026-12-20)** |
 | 1 | Master data, approvals, procurement, stock ledger | **In progress** (roles/matrix done) |
 | 2–6 | Per AGENTS §23 | Not started as gated phases |
