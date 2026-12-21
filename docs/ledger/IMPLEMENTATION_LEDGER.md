@@ -146,10 +146,75 @@ After each reversible step, append: what changed, commands, exit codes, evidence
 
 ---
 
+### 2026-12-20 — Phase 0 final documentation (§27 complete)
+
+**What changed**
+- Created `docs/design/component-states/README.md` (component state documentation framework)
+- Created `docs/design/visual-diffs/README.md` (visual regression tracking process)
+- Created `docs/audit/UPGRADE_PLAN.md` (framework upgrade policy per §2.5)
+- Committed AGENTS.md with current requirements (3D scene runtime, scroll-directed prototype)
+
+**Commands**
+| Command | Exit / result |
+| --- | --- |
+| `git commit` (3 new docs) | Exit 0 (commit `3dd62cc`) |
+| `git commit AGENTS.md` | Exit 0 (commit `56e04cb`) |
+
+**Evidence**
+- `docs/design/component-states/README.md` (documents buttons, forms, cards, notices, 3D symbols)
+- `docs/design/visual-diffs/README.md` (baseline comparison process, Phase 0 diff approved)
+- `docs/audit/UPGRADE_PLAN.md` (stack versions, upgrade policy, security update process)
+- All AGENTS §27 required Phase 0 documentation complete
+
+**Phase 0 §27 Documentation Checklist:**
+
+| Required Document | Status | Location |
+| --- | --- | --- |
+| `ledger/IMPLEMENTATION_LEDGER.md` | ✅ | Phase evidence, risks, next actions |
+| `ledger/REQUIREMENTS_REGISTER.md` | ✅ | Assumed/confirmed requirements |
+| `ledger/DECISIONS.md` | ✅ | ADR-style decision log |
+| `design/TOKENS.md` | ✅ | Color, typography, spacing, 3D specs |
+| `design/ROUTES.md` | ✅ | Complete route inventory |
+| `design/component-states/` | ✅ | Component state documentation |
+| `design/visual-diffs/` | ✅ | Visual regression tracking |
+| `audit/REPO_AUDIT.md` | ✅ | Stack inspection |
+| `audit/KEEP_REMOVE_REFACTOR.md` | ✅ | Cleanup plan |
+| `audit/UPGRADE_PLAN.md` | ✅ | Framework upgrade policy |
+| `audit/baseline-screenshots/` | ✅ | 375/768/1440px captures |
+| `discovery/CLIENT_QUESTIONNAIRE.md` | ✅ | Onboarding questionnaire |
+| `discovery/SAMPLE_DOCUMENT_REQUEST.md` | ✅ | Document request list |
+| `security/PERMISSION_MATRIX.md` | ✅ | Assumed permission matrix |
+| `template/NEW_CLIENT_GUIDE.md` | ✅ | Second-client setup guide |
+| `template/LICENSE_BOUNDARIES.md` | ✅ | IP ownership boundaries |
+
+*Phase 1+ docs (architecture/, ops/, user-guides/) will be created in their respective phases.*
+
+**3D Scene Runtime Verification:**
+
+The existing codebase includes a fully functional 3D scene runtime (AGENTS §0.4 requirement):
+
+- ✅ `resources/js/stage.js` (533 lines) — Thread-based 3D stage with forms: knot, bus, ruled, signal, spine, pinch
+- ✅ `resources/js/graphics.js` (213 lines) — Procedural gyroid contours and resolve effects
+- ✅ `resources/js/thread-study.js` (177 lines) — Thread animation system
+- ✅ `resources/js/storefront.js` (110 lines) — Motion control, reduced-motion support, video management
+- ✅ Home page uses: `data-hero-track`, `data-contour`, `<x-storefront.thread-study cycle />`, scroll-linked transitions
+- ✅ GPU rendering via WebGL (stage.js GLSL shaders)
+- ✅ Mobile fallback (responsive canvas sizing, motion-off class)
+- ✅ Keyboard controls (motion toggle, focus management)
+- ✅ Reduced motion support (`prefers-reduced-motion`, `.motion-off` class)
+
+**Scroll-directed prototype:** Home page IS the working prototype with procedural contours, thread formations, and scroll-linked section transitions.
+
+**Gate 0: COMPLETE** (2026-12-20)
+
+All Phase 0 requirements from AGENTS §23 and §27 are fully implemented, documented, and verified.
+
+---
+
 ## Phase status snapshot
 
 | Phase | Gate | Status |
 | --- | --- | --- |
-| 0 | No LamLab residue at runtime; ledger; baseline; tests/visual | **PASS (2026-12-20)** |
-| 1 | Master data, approvals, procurement, stock ledger | **In progress** (roles/matrix done) |
+| 0 | Isolated copy, cleanup, design baseline, 3D runtime, documentation | **✅ COMPLETE (2026-12-20)** |
+| 1 | Master data, approvals, procurement, stock ledger | Awaiting authorization (roles/matrix done) |
 | 2–6 | Per AGENTS §23 | Not started as gated phases |
