@@ -1,4 +1,4 @@
-# AGENTS.md — Vita-Origin Enterprise Platform (v3)
+# AGENTS.md — Vita-Origin Enterprise Platform (v4 — Immersive Liquid Design)
 
 **Owner:** LamLab | **Client:** Vita-Origin (first paid client on the LamLab reusable core)
 **Products:** packaged water, electrolyte drinks, juice
@@ -27,16 +27,16 @@ This is the repository instruction file. Install it as AGENTS.md at the Vita-Ori
 
 Keep the original phase numbers for compatibility with existing work. Each row is a separately deliverable step. Read rows in order. A step depends on the preceding one unless a narrower dependency is documented and verified. Each step inherits §§4–5 and §§18–22, including permissions, persistence, failure states, accessibility and audit. Deliver every requirement in the referenced sections by the end of its owning phase. Record any cross-phase dependency explicitly. Never simulate a future service in production.
 
-### Phase 0 — Isolate the copy and preserve the design (§§2–3)
+### Phase 0 — Isolate the copy and build the new liquid design system (§§2–3)
 
 | Step | Implement | Demonstrate before closing |
 |---|---|---|
 | 0.1 | Inspect Git roots, remotes, local changes and configuration without executing the app. Establish the recoverable baseline and isolated environment. | Show the target identity, recovery reference, disabled outbound drivers and a check that refuses unsafe database targets. Redact secret values. |
 | 0.2 | Inventory routes, permissions, jobs, data, assets, original motion and breakpoints. Capture baseline screenshots and run the original tests in isolation. | Every route has a capture or a documented access failure. Record existing failures separately. |
-| 0.3 | Initialize the ledger, registers, discovery pack and reuse plan. Extract shared tokens and client configuration. Remove traced agency content and integrations. | Fresh isolated install, residue scan, crawl, upgrade check and annotated visual diffs. Preserve valid legal attribution and framework identifiers. |
-| 0.4 | Deliver the responsive public and admin shells, illustration registry, all §2.6.2 assets and a private component preview with synthetic examples. | Compare all three families, missing media, keyboard controls, mobile navigation and reduced motion. Demonstrate a clean second-client scaffold in a disposable folder. |
+| 0.3 | Initialize the ledger, registers, discovery pack and reuse plan. Separate reusable infrastructure and create new Vita-Origin tokens and client configuration. Remove traced agency content and integrations. | Fresh isolated install, residue scan, crawl, upgrade check and annotated visual diffs. Preserve valid legal attribution and framework identifiers. |
+| 0.4 | Deliver redesigned public and admin shells, asset registry, §2.6.2 assets, reusable 3D scene runtime and a private scroll-directed prototype with synthetic examples. | Demonstrate all three families, scroll-linked 3D transitions, mobile and GPU fallbacks, missing media, keyboard controls and reduced motion. Demonstrate a clean second-client scaffold in a disposable folder. |
 
-**Gate 0.** Show the running isolated copy, cleanup report and reviewed design baseline. Public catalogue data and publishing arrive in Phase 5. No dummy public links.
+**Gate 0.** Show the running isolated copy, cleanup report and reviewed new Vita-Origin design baseline and working 3D prototype. Public catalogue data and publishing arrive in Phase 5. No dummy public links.
 
 ### Phase 1 — Receive materials and establish stock (§§5–8, 11, 18–19)
 
@@ -89,7 +89,7 @@ Keep the original phase numbers for compatibility with existing work. Each row i
 | Step | Implement | Demonstrate before closing |
 |---|---|---|
 | 5.1 | CMS editor, media, preview, revisions, timed publication, SEO and legal/claim review. Connect the Phase 0 shell to approved product projections. | Unpublished variants, rejected claims and private fields never appear in HTML, metadata, caches or feeds. Roll back a page revision. |
-| 5.2 | Home, range, details, quality, company pages, contact and distributor application, with the full §20.1–20.3 interaction specification. | Complete a keyboard and mobile enquiry. One submission produces one CRM record. Verify deep links, back navigation and missing media. |
+| 5.2 | Home, range, details, quality, company pages, contact and distributor application, with the full §20.1–20.3 liquid storytelling and interaction specification. | Demonstrate the full scroll-directed 3D journey and complete a keyboard and mobile enquiry. One submission produces one CRM record. Verify deep links, back navigation and missing media. |
 | 5.3 | Account review, invitations, portal, account pricing, quotes, cart, order history, reorder, tracking, statements, invoices and support. | Run M. Try a second account's record, file and export. Revalidate changed prices and unavailable products before reorder. |
 | 5.4 | Reminders, approvals, alert preferences, delivery logs and approved adapters behind flags. | Simulate timeout, replay, disabled integration and recovery. Verify one effect per event and a visible failure queue. |
 
@@ -119,7 +119,7 @@ Keep the original phase numbers for compatibility with existing work. Each row i
 7. Do not substitute documentation for implementation. A screen without domain logic, persistence, permissions, audit and tests is not a feature.
 
 ### 0.1 Priority order when rules conflict
-Safety / food safety > data integrity & security > legal/client-approved requirements > correctness > UI/UX preservation > speed > elegance.
+Safety / food safety > data integrity & security > legal/client-approved requirements > correctness > Vita-Origin UX quality > speed > elegance.
 
 ### 0.2 Glossary
 - **Core**: reusable LamLab foundation (auth, roles, CMS, media, localization, notifications, admin shell, deployment tooling). No client data.
@@ -149,11 +149,17 @@ This repository is a copy of the LamLab website codebase. LamLab's original repo
 - Provide a sanitized `.env.example`; no secrets in source, logs, fixtures or screenshots. All real outbound integrations (mail, SMS, payment, webhooks, AI) are **disabled by default** and use log/fake drivers in dev.
 - Record baseline: test results, build results, and screenshots of every public and admin route at mobile (375), tablet (768) and desktop (1440) widths into `docs/audit/baseline-screenshots/`.
 
-### 2.2 UI/UX preservation (non-negotiable)
-Preserve the existing design system: typography, spacing scale, color-token structure, layouts, navigation behavior, animations/transitions, accessibility, responsive behavior, component library and reusable admin foundations.
-- Change only: brand tokens (after client approval), content, information architecture, and domain-specific screens.
-- New ERP screens must reuse existing components and patterns. Dense workflows (grids, scanners, ledgers) must not be forced into marketing layouts; extend the component library consistently instead.
-- Run visual-regression comparison against baseline after cleanup and after each phase; review diffs, do not blindly update snapshots.
+### 2.2 Complete UI/UX transformation — immersive 3D liquid experience (non-negotiable)
+
+Preserve the reusable engineering foundation, NOT the inherited visual design. Reimagine the entire public frontend as a premium, original beverage-brand experience built around water, juice, hydration and fluid dynamics. This directive supersedes every earlier instruction to preserve LamLab's appearance.
+
+- Redesign the complete visual system: typography, palette, spacing, navigation, page structure, boxes, cards, grids, buttons, forms, icons, backgrounds, section boundaries, transitions and responsive compositions. No inherited agency-style layout is mandatory.
+- Make the public website a continuous, scroll-directed 3D liquid environment: sculptural beverage packaging, transparent water, flowing ribbons, droplets, ripples, refraction, realistic lighting and depth. Each section must have a purposeful visual composition and a meaningful transition into the next; avoid a collection of disconnected rectangular cards.
+- Build actual interactive 3D scenes and scroll-linked camera/object animation on capable devices, not merely flat illustrations, generic rotating cubes, CSS gradients or entrance fades. Use the scene contract in §20.3.
+- Preserve sound backend services, authentication, CMS, validation, accessibility semantics, permissions and business logic. Reuse or refactor components by capability rather than by appearance. Keep the existing framework unless a separately justified upgrade is necessary.
+- Redesign the ERP and distributor portal as a coherent, clean, beverage-branded operational interface. Use restrained depth and motion; never place decorative liquid simulations behind dense grids, scanners, ledgers, approval controls or forms.
+- Establish an original Vita-Origin design system with reusable tokens, components and scene primitives. Provisional creative choices may be implemented and recorded without waiting for client approval; final logos, packaging, claims and brand assets require approval before publication.
+- Capture inherited screenshots for recovery and functional comparison, then establish a new reviewed Vita-Origin visual baseline. Intentional redesign differences are expected. After each phase review regressions against the new baseline, not visual similarity to LamLab. Never blindly update snapshots.
 
 ### 2.3 Cleanup (remove LamLab-specific material after tracing references)
 Remove or replace: service catalogs, offers, portfolios, case studies, testimonials, team bios, pricing, sales copy, AI chat/assistant integrations, SEO metadata, sitemap entries, seed data, demo users, routes, controllers, jobs, mail templates, notification templates, translations, assets (logos, images, fonts if brand-specific, favicons, OG images), analytics IDs, social links, schema.org data, robots/sitemap hostnames, package names, composer/npm metadata, README text, license headers where inappropriate.
@@ -177,7 +183,7 @@ If dependencies are outdated or vulnerable: create `docs/audit/UPGRADE_PLAN.md` 
 
 ## 2.6 Language, content and 3D visual-language transformation (mandatory)
 
-The codebase came from a tech/agency website. Keeping its *design* is required; keeping its *language* is a defect. Every public and admin string must read as a beverage manufacturer and supplier, never as a software/agency firm.
+The codebase came from a tech/agency website. Neither its agency visual identity nor its agency language may survive the transformation. Every public and admin string must read as a beverage manufacturer and supplier, never as a software/agency firm.
 
 ### 2.6.1 Vocabulary mapping (apply to UI copy, routes, nav, CMS fields, models, DB tables, seeds, SEO, emails, alt text, 404/empty/error states)
 | Remove (agency/tech) | Use (Vita-Origin) |
@@ -194,13 +200,14 @@ The codebase came from a tech/agency website. Keeping its *design* is required; 
 - Tone: clear, fresh, confident, plain language. Short sentences. No jargon, no buzzwords. Product names, pack sizes and specs come from configurable product data.
 - Run a language audit (search for the removed terms in the table above across `resources/`, `routes/`, `app/`, `database/`, `lang/`, `public/`, seeders and fixtures) and save the output in the ledger. A rendered-page crawl must also show none of them.
 
-### 2.6.2 Preserve the 3D / dimensional UI language (non-negotiable)
-Keep the signature look: dark ink background, bone/off-white text, lime accent, oversized display type, boxed grids with thin borders, tab filters, numbered sliders with tick progress, dotted-contour/topographic backgrounds, isometric line-and-fill 3D illustrations with a lime offset shadow, pill buttons, and the existing motion/transition behavior.
-- **Replace the generic 3D illustrations with beverage-themed ones in the same visual style** (same stroke weight, isometric angle, lime offset-shadow, dotted/contour background, same animation). Required set: water bottle, electrolyte sports bottle, juice carton/bottle with fruit slice, water droplet, crate/case and pallet (for distribution), filling-line/production-tank icon, quality/lab flask icon, delivery truck. Provide them as reusable SVG components (or the format the repo already uses) keyed by product category, so every product and section has an on-brand 3D visual. The current generic cube must not remain as a product image.
-- Product cards and product detail pages must show the product's own 3D illustration (or an approved photo) via configurable media fields; fall back to the category illustration, never a generic box.
-- Any new screen (catalogue, product detail, distributor enquiry, portal) must reuse these tokens and components. ERP screens use the same colour tokens and typography in dense layouts but do not need decorative 3D except in empty states, dashboards headers and onboarding.
-- Keep contrast and accessibility: illustrations are decorative (`aria-hidden`) unless they convey information; respect `prefers-reduced-motion`.
-- Logo/wordmark: keep the existing header layout and placement; use a neutral Vita-Origin wordmark placeholder until the client approves brand assets. Remove any leftover mark from the previous brand (e.g. replace the centered "VO"-style badge only if it is a LamLab mark; otherwise keep).
+### 2.6.2 Original liquid art direction and asset system (mandatory)
+
+- Default provisional palette: clear aqua, deep ocean blue, luminous white and restrained citrus accents. Water uses cool transparent materials; electrolyte drinks use energetic fluid ribbons; juice uses rich fruit-inspired colors and translucent liquid. These are creative defaults, not approved brand facts.
+- Replace the inherited dark/lime isometric identity, boxed agency grids and generic artwork with original fluid silhouettes, layered depth, curved section edges, sculptural product showcases and editorial typography. Avoid excessive glassmorphism, illegible translucent text, repetitive cards and decorative effects without purpose.
+- Required reusable assets: water bottle, electrolyte sports bottle, juice bottle/carton, droplets, liquid surfaces and ribbons, fruit elements, crate, pallet, filling line, tank, lab equipment and truck. Use optimized 3D models/materials for key public scenes and responsive rendered artwork for fallbacks. Keep packaging neutral until approved; do not imply real product specifications or facilities.
+- Maintain an asset manifest with source, license, approval state, family/SKU mapping, file size, fallback, alt text and scene usage. Never use unlicensed models or claim that conceptual renderings depict actual facilities.
+- Product cards and detail pages resolve approved SKU media first, then approved family artwork, then neutral bundled conceptual assets for isolated previews. Public publication requires appropriate reviewed media. Keep product labels and actions in accessible HTML.
+- Create a new responsive header, wordmark treatment, mobile navigation, footer, liquid section transitions, product showcase and editorial modules. Use a provisional wordmark until approved. Keep operational components visually related but optimized for clarity.
 
 ---
 
@@ -361,7 +368,7 @@ Flow: demand (forecast/orders) → production plan → capacity check → approv
 
 ## 15. Public website, CMS and customer portal
 
-- Preserve the existing visual experience (including the 3D visual language) and replace all copy and illustrations per §2.6; replace all content with Vita-Origin branding (placeholder tokens until approved).
+- Rebuild the entire public visual experience as the original immersive 3D liquid design in §§2.2, 2.6 and 20; use provisional brand tokens until approved.
 - Pages: home, product catalog, product detail, about, quality & sourcing (only approved claims), sustainability (only approved), distributor inquiry, careers (optional), contact, FAQ, blog/news (optional), legal pages (terms, privacy, cookies — drafts flagged for legal review).
 - Product data: variants and pack sizes, accessible media with alt text, approved ingredients/nutrition info, availability rules. **No invented health claims, certifications or awards.**
 - SEO: metadata, sitemap, robots, structured data (Organization, Product), social cards, performance/accessibility budgets.
@@ -457,7 +464,7 @@ Migrations: reversible where feasible, tested against realistic data, with docum
 
 ## 20. UX requirements
 
-- Preserve visual identity at component level; introduce Vita-Origin brand assets only after approval (use a clearly marked placeholder token set until then).
+- Apply the new Vita-Origin design system at component level; use provisional assets in isolated previews until approved for publication.
 - Role-based navigation and home dashboards; searchable, sortable, paginated tables; saved filters/views; column chooser; bulk actions where safe; keyboard shortcuts for power users.
 - Clear status chips, approval history timeline, reasons shown for blocked actions ("Cannot dispatch: lot L-… is on QA hold").
 - Forms: inline validation, autosave drafts for long documents, keyboard-accessible, sensible defaults, unit-aware inputs.
@@ -470,11 +477,11 @@ Migrations: reversible where feasible, tested against realistic data, with docum
 
 ### 20.1 Layout specification
 
-First measure the inherited shell. Save a token inventory with source file, selector, computed value, breakpoint and screenshot. Reuse the actual grid, typefaces, radii, outlines, shadows and easing. The dimensions below are defaults for missing patterns and new surfaces. Record departures with evidence. Never introduce a second CSS framework for one page.
+Inventory the inherited shell for recovery, then define original Vita-Origin tokens, fluid typography, responsive grids, depth, curves and motion. The dimensions below govern accessible content alignment, not mandatory visible boxes. Public scenes may span the viewport and overlap visually without obscuring content. Record design decisions and evidence. Never introduce a second CSS framework for one page.
 
 | Width | Public site | Portal and ERP |
 |---|---|---|
-| ≥1200 px | Centered 12-column grid, 1440 px maximum content, 24 px gutters. Preserve logo, header and primary action placement. | 240 px collapsible navigation, 64 px top bar, fluid workspace. Use an 8/4 split for editor and summary when space allows. |
+| ≥1200 px | Centered 12-column grid, 1440 px maximum content, 24 px gutters. Design a new floating or integrated header with clearly visible primary actions. | 240 px collapsible navigation, 64 px top bar, fluid workspace. Use an 8/4 split for editor and summary when space allows. |
 | 768–1199 px | Eight columns, 20 px gutters, 4/4 hero if labels fit, two catalogue cards per row. Collapse overflowing nav before wrapping. | 72 px rail or drawer, contextual inspector as overlay. Tablet receiving and production favor the active task. |
 | 320–767 px | Four columns, 16 px outer padding, single reading order, compact menu, stacked cards. Keep primary action visible before long copy. | Drawer, page title, primary action and one task per view. Convert secondary detail to disclosures. Keep totals and confirmation accessible above the safe area. |
 
@@ -488,11 +495,11 @@ Routes below express intent. Adapt paths to repository conventions and maintain 
 
 | Surface | Composition in reading order | Required behavior |
 |---|---|---|
-| Home / | Header, 5-column headline and two actions beside 7-column beverage stage, numbered category selector with ticks, range cards, approved quality story, distributor invitation, footer | “Explore products” opens the selected range. “Become a distributor” opens the enquiry. Mobile order is title, actions, stage, controls. Keep the stage and selector together. |
-| /products | Title, category tabs, pack filters, result count, bordered 3/2/1-column grid, pagination | Card shows category, own illustration, product name, available pack choices and detail link. Keep filter state in URL. Restore scroll on return. Clear filters on no matches. |
+| Home / | Header, 5-column headline and two actions beside 7-column beverage stage, accessible category selector, sculptural range showcases, approved quality story, distributor invitation, footer | “Explore products” opens the selected range. “Become a distributor” opens the enquiry. Mobile order is title, actions, stage, controls. Keep the stage and selector together. |
+| /products | Title, category tabs, pack filters, result count, responsive 3/2/1-column sculptural product gallery, pagination | Card shows category, own product render, product name, available pack choices and detail link. Keep filter state in URL. Restore scroll on return. Clear filters on no matches. |
 | /products/{slug} | 7-column media stage and 5-column name, variant selector, approved attributes and enquiry action. Follow with approved label details, FAQ and related products. | Changing pack updates media, visible SKU information, URL and enquiry context together. Hide missing optional facts. Unpublished variants return a safe unavailable state. |
 | Company, quality, sustainability and FAQ | Editorial heading, process illustration, short sections, accessible disclosure list and contact link | Show only reviewed information. Suppress empty sections and links. Include legal, privacy and consent links appropriate to configuration. |
-| /distributors and /contact | 5-column crate/truck illustration and 7-column labeled form. Move illustration below form on small screens. | Capture business or personal contact as appropriate, region, preferred contact, product interest, message and required consent. Preserve input on failure. Return a reference without exposing CRM data. |
+| /distributors and /contact | 5-column dimensional distribution scene and 7-column labeled form. Move illustration below form on small screens. | Capture business or personal contact as appropriate, region, preferred contact, product interest, message and required consent. Preserve input on failure. Return a reference without exposing CRM data. |
 | /portal | Account switcher for authorized memberships, open orders, outstanding balance by currency, recent deliveries, reorder and help | Sections for catalogue, cart, quotations, orders, shipments, invoices, statements, addresses and tickets. Clear account-specific state on switch. Confirm changes before resubmission. |
 | /admin/content | Page tree, editing canvas, publication panel, preview size controls and revision history | Require claim review and accessible media. Preview uses temporary authorized URLs. Publishing invalidates affected pages and feeds. |
 | /admin | Site and date context, role-specific exceptions, recent work and drillable metrics | Group navigation by purchasing, stock, production, quality, sales, finance, people, maintenance, reports and settings. Hide inaccessible groups. Deep links enforce identical policy. |
@@ -506,18 +513,41 @@ Routes below express intent. Adapt paths to repository conventions and maintain 
 5. QA presents sample queue, specification version, result and unit grid, evidence and separate review panel. Trace view places the selected lot between upstream and downstream records. Offer a sortable accessible table with the same quantities, units and links.
 6. Finance pairs source lines and reconciliation candidates with residual amounts. HR and maintenance use schedule plus detail and history. Reports display site, period, source timestamp, metric definitions, totals and drilldown before charts. Keep forms and ledgers clear of decorative overlays.
 
-### 20.3 Dimensional illustration and motion contract
+### 20.3 Immersive 3D liquid storytelling and scroll choreography (mandatory)
 
-Reproduce the inherited isometric look with layered vector art. A rotating generic mesh is insufficient. Real-time WebGL is optional only if justified by an approved interaction. Keep navigation and content usable when animation, scripts or GPU acceleration are unavailable.
+**Creative goal:** a premium beverage campaign experienced through scrolling. The website is not a video player or a static illustration gallery. On capable devices the scroll position drives real 3D scene state while semantic HTML remains the source of content and navigation.
 
-- Create a reusable stage with family, variant, media, accessible label, decorative flag, size and motion preference. Resolve approved SKU media → approved family artwork → bundled family illustration. Validate family mapping at publication. Log missing media privately. Prevent arbitrary SVG scripts and external resource loads.
-- Use one shared viewBox convention, anchored lower-center baseline and consistent camera. If the source lacks geometry, start with parallel verticals, ±30° ground axes, 2 px strokes at 400 px artwork width, 8 px lime offset and 10% safe inset. Match silhouette scale by eye. Preserve cap, base, fruit and cast shadow at every width.
-- Back to front, compose clipped dotted contours, offset lime silhouette, ground shadow, rear faces, shaded side, bone front planes, ink edges, highlights and foreground details. Use unique SVG IDs per instance. Keep all headings, controls and business data in semantic HTML.
-- Water uses a ridged clear bottle and droplet. Electrolyte uses a sports cap and grip. Juice uses a carton or bottle with fruit slice. Distribution uses crate, pallet and truck. Production and quality use tank/filling line and flask respectively. Never invent a printed claim or certification mark.
-- Reserve space before loading with a stable aspect ratio, default 5:4 hero and 1:1 card. Fit the entire object. Keep artwork separate from copy and hit targets. Use responsive images, lazy-load below the fold and prioritize only the first visible hero.
-- Preserve captured timing. Where absent, use 160 ms focus/hover feedback, 320 ms category transitions and up to 6 px pointer depth on fine pointers. Animate opacity and transforms. Avoid autoplay by default. Provide pause for continuous animation. Pause offscreen and in hidden tabs.
-- Selector buttons, arrows, swipe and keyboard must select the same item. Keep title, art, active tick, count, accessible state and destination synchronized during rapid changes. Cancel stale transitions. Preserve native vertical scrolling. Reduced motion switches immediately with no drift, scroll effects or parallax.
-- Compare first paint, settled frame, focus, switching, missing image and slow connection. Check no clipping or layout jumps. Target mobile LCP ≤2.5 s, CLS ≤0.1 and INP ≤200 ms at the 75th percentile when field data exists. Record lab conditions and results separately. Keep 3D code out of transaction screens that do not use it.
+#### 20.3.1 Homepage scene sequence
+
+| Chapter | Visual choreography | Functional content |
+|---|---|---|
+| Arrival | A suspended droplet expands into a clear liquid surface; a beverage silhouette emerges with controlled refraction and cinematic light. | Brand introduction, explore products and distributor CTA visible immediately. |
+| Water | Camera moves around a bottle; ripples and a flowing water ribbon connect the hero to the range. | Water family and approved pack options. |
+| Electrolyte | Liquid ribbon changes direction and accent; sports packaging rotates into focus with energetic but controlled motion. | Electrolyte range and approved attributes. |
+| Juice | Warm liquid, fruit-inspired forms and product packaging enter through a continuous fluid transition. | Juice range and approved variants. |
+| Quality and production | Transition into a conceptual filling/quality scene with restrained depth and droplets. | Reviewed process and quality information only; no fabricated facility or certification claims. |
+| Distribution | Bottles group into cases and a pallet; camera pulls back into the partner invitation. | Distributor enquiry, contact and clear next steps. |
+| Closing | Liquid motion settles into a calm footer composition. | Navigation, legal links and contact details. |
+
+Catalogue pages use interactive product showcases and family-specific fluid backgrounds. Product detail pages use an inspectable 3D stage, accessible variant controls and approved product data. Company and quality pages use editorial scenes with purposeful scroll transitions. Contact pages use restrained motion that never interferes with form completion. No forced animation on transactional screens.
+
+#### 20.3.2 Implementation architecture
+
+- Retain the existing application stack. Default implementation: a lazy-loaded Three.js/WebGL scene module integrated with the existing asset build, using a scroll timeline (native scroll progress or a justified GSAP ScrollTrigger integration). Pin dependencies, verify licenses and record the choice. Do not migrate the application to a new framework merely for 3D.
+- Use a shared scene host, asset loader, quality manager, scroll timeline, chapter registry, camera controller, material library and lifecycle/disposal service. Keep scene configuration separate from business data and CMS publication logic. Prefer one active canvas per viewport, not a renderer per card.
+- Use optimized GLB/glTF models, compressed textures where supported, reusable geometry and controlled physically based materials. Use shader-driven waves, droplets, meshes and ribbons for convincing liquid motion; expensive real-time fluid simulation is not required. Use realistic reflections and refraction approximations without sacrificing readability or frame rate.
+- Define chapter start/end progress, camera position and target, object transforms, material parameters, lighting, content visibility and fallback for each scene. Interpolate deterministically from scroll position; support reverse scrolling, resize, refresh, deep links and rapid navigation. Keep native scrolling; no scroll hijacking, mandatory long pinning or blocked touch gestures.
+- Reserve stable canvas dimensions. Render HTML headings, links, forms and product details independently of WebGL. Never encode essential information only in the canvas. No blocking loader or compulsory intro. Provide pause/skip controls where motion persists.
+- On mobile, preserve the narrative and interactive 3D where device capability permits; simplify geometry, effects, particles and camera travel. Use adaptive pixel ratio and quality tiers. On reduced motion, WebGL failure, context loss, disabled JavaScript or low capability, show responsive static renders with the same content and actions. Pause offscreen and in hidden tabs; release resources on navigation.
+- Product selection synchronizes model/media, variant, accessible state, URL and enquiry context. Keyboard and touch controls work independently of hover. Prevent stale asynchronous asset loads from replacing the active variant.
+
+#### 20.3.3 Performance, accessibility and verification
+
+- Initial planning budgets: ≤200 KB compressed route-specific 3D JavaScript (excluding shared dependencies), ≤2 MB initial scene assets, ≤8 MB total lazy-loaded homepage scene assets; document and justify any measured exception. Prefer progressive loading, compressed models and responsive posters. Do not preload every scene.
+- Target smooth 60 fps on capable desktops and at least 30 fps on representative mid-range mobile devices; lower quality automatically when sustained frame time exceeds the tier budget. Record device, browser, resolution, frame-time distribution and actual transferred bytes. These are engineering targets, not guaranteed device performance.
+- Target mobile LCP ≤2.5 s, CLS ≤0.1 and INP ≤200 ms at the 75th percentile when field data exists; record lab results separately. No animation-induced layout shift or inaccessible contrast. Meet §20 accessibility requirements.
+- Test 320–1440 px and wider desktop, touch, keyboard, reduced motion, no WebGL, context loss, slow network, reverse scroll, deep links, repeated route navigation, missing assets and form submission during animation. Capture screenshots at fixed chapter progress and screen recordings of full journeys. Check resource disposal and absence of console errors.
+- Gate 0 requires a working original liquid prototype with all three product families and reviewed fallback states. Gate 5 requires the complete production-ready public journey connected to approved CMS projections, with performance and accessibility evidence. A static grid with fade-in effects, generic rotating object or video background alone fails acceptance.
 
 ---
 
@@ -553,7 +583,7 @@ Record separately as proposed enhancements after Gate 3, subject to client appro
 
 ## 25. Testing and delivery discipline
 
-- Unit tests: calculations, unit conversions, rounding, state machines. Integration tests against the real DB for constraints, transactions, locking. Feature tests for permissions/policies. Browser tests for key workflows. Visual regression vs baseline.
+- Unit tests: calculations, unit conversions, rounding, state machines. Integration tests against the real DB for constraints, transactions, locking. Feature tests for permissions/policies. Browser tests for key workflows. Visual regression against the reviewed Vita-Origin baseline; retain inherited captures for recovery and intentional redesign comparison. Include deterministic 3D chapter captures and motion recordings.
 - Must test: concurrency (double allocation), duplicate submissions, partial failures/rollbacks, expired lots, unit conversion, rounding, timezone boundaries, reversals, import errors, idempotent retries.
 - Add a language/content test that fails the build if forbidden agency terms or developer placeholder copy (§2.6.1) appear in rendered public pages, translation files or seeders.
 - Run lint, static analysis, security/dependency audit, migrations (fresh + upgrade), build and full suite. Never weaken or delete tests to get green; fix causes.
