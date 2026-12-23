@@ -41,6 +41,7 @@ class ServiceController extends Controller
 
     public function store(ServiceRequest $request): RedirectResponse
     {
+
         return $this->save($request, new Service);
     }
 
@@ -54,6 +55,7 @@ class ServiceController extends Controller
 
     public function update(ServiceRequest $request, Service $service): RedirectResponse
     {
+
         return $this->save($request, $service);
     }
 

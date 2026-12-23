@@ -24,7 +24,10 @@ class ContactController extends Controller
     {
         $copy = StudioSetting::publicCopy();
         $services = Service::published()->orderBy('sort_order')->get();
-        $requested = request('service');
+        $requested = request('product', request('service'));
+        if (! is_string($requested)) {
+            $requested = null;
+        }
         $prefilledService = old('service_name');
         if (! filled($prefilledService) && filled($requested)) {
             $prefilledService = ctype_digit((string) $requested)

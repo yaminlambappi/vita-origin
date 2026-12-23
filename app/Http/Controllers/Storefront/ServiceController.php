@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Storefront;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
 use App\Models\ServiceCategory;
-use App\Models\StudioOffer;
 use App\Models\StudioSetting;
 use App\Settings\GeneralSettings;
 use App\Support\Seo;
@@ -21,6 +20,8 @@ class ServiceController extends Controller
             ->get()
             ->filter(fn ($category) => $category->services->isNotEmpty());
 
+        $selection = $categories->firstWhere('slug', request()->query('family'));
+        $visible = $selection ? $categories->where('id', $selection->id) : $categories;
         $copy = StudioSetting::publicCopy();
         $seo = Seo::make($copy['services_seo_title'], $copy['services_seo_description'])
             ->canonical(route('storefront.products.index'))
@@ -33,7 +34,7 @@ class ServiceController extends Controller
                 'url' => route('storefront.products.index'),
                 'mainEntity' => [
                     '@type' => 'ItemList',
-                    'itemListElement' => $categories->flatMap->services->values()->map(fn ($service, $index) => [
+                    'itemListElement' => $visible->flatMap->services->values()->map(fn ($service, $index) => [
                         '@type' => 'ListItem',
                         'position' => $index + 1,
                         'name' => $service->name,
@@ -42,7 +43,7 @@ class ServiceController extends Controller
                 ],
             ]);
 
-        return view('storefront.services.index', compact('categories', 'seo'));
+        return view('storefront.services.index', compact('categories', 'selection', 'visible', 'seo'));
     }
 
     public function show(string $slug, GeneralSettings $store): RedirectResponse|View
@@ -56,7 +57,6 @@ class ServiceController extends Controller
         }
         abort_unless($service?->is_published, 404);
 
-        $copy = StudioSetting::publicCopy();
         $schema = [
             '@type' => 'Product',
             'name' => $service->name,
@@ -95,9 +95,6 @@ class ServiceController extends Controller
             ]);
         }
 
-        $hasFoundingOffer = StudioOffer::query()->where('slug', 'founding-client')->where('is_published', true)->has('tiers')->exists();
-        $foundingSpots = $hasFoundingOffer ? (int) StudioSetting::query()->value('founding_spots_remaining') : 0;
-
-        return view('storefront.services.show', compact('service', 'seo', 'foundingSpots'));
+        return view('storefront.services.show', compact('service', 'seo'));
     }
 }

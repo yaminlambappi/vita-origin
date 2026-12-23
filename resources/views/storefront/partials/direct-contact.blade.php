@@ -3,7 +3,7 @@
 @endphp
 @if ($store->contact_email || $store->phone || $whatsappDigits)
     <ul class="desk-list">
-        @if ($store->contact_email)
+        @if ($store->contact_email && !str_ends_with($store->contact_email, '.local'))
             <li><a href="mailto:{{ $store->contact_email }}">{{ $store->contact_email }}</a></li>
         @endif
         @if ($store->phone)

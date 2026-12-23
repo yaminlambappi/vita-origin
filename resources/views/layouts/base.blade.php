@@ -69,8 +69,7 @@
                         @php
                             $last_item = end($breadcrumb);
                         @endphp
-                        <div id="kt_app_toolbar" class="app-toolbar py-3 py-lg-6 {{ request()->routeIs('dashboard') ? 'studio-overview' : '' }}"
-                             @if (request()->routeIs('dashboard')) style="--overview-art: url('{{ asset('img/threads/ruled-ink.svg') }}')" @endif>
+                        <div id="kt_app_toolbar" class="app-toolbar py-3 py-lg-6 {{ request()->routeIs('dashboard') ? 'studio-overview' : '' }}">
                             <!--begin::Toolbar container-->
                             <div id="kt_app_toolbar_container"
                                  class="app-container container-fluid d-flex flex-stack">

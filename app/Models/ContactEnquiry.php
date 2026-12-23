@@ -28,9 +28,9 @@ class ContactEnquiry extends Model
 
     public const TYPES = [
         'general' => 'General question',
-        'support' => 'Help with work already delivered',
-        'sales' => 'A new project',
-        'licensing' => 'A written agreement',
+        'support' => 'Order support',
+        'sales' => 'Wholesale pricing',
+        'licensing' => 'Distribution agreement',
     ];
 
     public const STATUSES = [

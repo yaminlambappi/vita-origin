@@ -1,6 +1,6 @@
 <div id="kt_app_sidebar" class="app-sidebar flex-column" data-kt-drawer="true" data-kt-drawer-name="app-sidebar"
     data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true" data-kt-drawer-width="min(280px, 86vw)"
-    style="--sidebar-art: url('{{ asset('img/threads/knot-ink.svg') }}')" data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_app_sidebar_mobile_toggle">
+    data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_app_sidebar_mobile_toggle">
     <!--begin::Logo-->
     <div class="app-sidebar-logo px-6" id="kt_app_sidebar_logo">
         <!--begin::Logo image-->
@@ -117,18 +117,12 @@
     </div>
     <!--end::sidebar menu-->
 
-    @if (app()->environment('local'))
-        <!--begin::Footer-->
+    @if (app()->environment('local') && auth()->user()->is_superuser)
         <div class="app-sidebar-footer flex-column-auto pt-2 pb-6 px-6" id="kt_app_sidebar_footer">
-            <a href="https://preview.keenthemes.com/html/metronic/docs"
-               class="btn btn-flex flex-center btn-custom btn-primary overflow-hidden text-nowrap px-0 h-40px w-100"
-               data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-dismiss-="click"
-               title="Visit Website">
-                <span class="btn-label">Documentations</span>
-                <i class="fa-solid fa-file-lines btn-icon fs-2 m-0" aria-hidden="true"></i>
+            <a href="{{ route('component-preview') }}" class="btn btn-primary overflow-hidden text-nowrap w-100">
+                <span class="btn-label">Beverage preview</span>
             </a>
         </div>
-        <!--end::Footer-->
     @endif
 </div>
 

@@ -40,3 +40,5 @@ public/_lab/
 public/demos/*
 !public/demos/README.md
 public/video/intelligence-engineered.mp4
+
+/storage/vita-ui/

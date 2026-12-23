@@ -21,7 +21,6 @@
                     <p class="room-lead">{{ $post->excerpt }}</p>
                 @endif
             </div>
-            <div class="room-measure" aria-hidden="true"><x-storefront.signature :text="$post->title" /></div>
         </section>
 
         @if ($cover = $post->getFirstMedia('cover'))
@@ -29,15 +28,8 @@
                 <div class="container-page mt-10 max-w-5xl">
                     <figure class="specimen-frame" data-resolve>
                         <img src="{{ $cover->hasGeneratedConversion('large') ? $cover->getUrl('large') : $cover->getUrl() }}" alt="{{ $cover->getCustomProperty('alt') ?: $post->title }}" width="1600" height="900">
-                        <x-storefront.quadtree :seed="$post->slug" />
                         <figcaption><span>Cover</span><span>{{ $post->readingMinutes() }} min read</span></figcaption>
                     </figure>
-                </div>
-            </section>
-        @else
-            <section class="scene" data-palette="paper">
-                <div class="container-page mt-8 max-w-5xl">
-                    <canvas class="article-field" data-contour="{{ $post->slug }}" data-contour-levels="-0.9 -0.3 0.3 0.9" data-contour-period="140" aria-hidden="true"></canvas>
                 </div>
             </section>
         @endif

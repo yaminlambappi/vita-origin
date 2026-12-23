@@ -7,7 +7,7 @@
 return [
     'name' => env('VITA_BRAND_NAME', 'Vita-Origin'),
     'tagline' => 'Packaged water, electrolyte drinks, and juice',
-    'primary' => '#0B3D2E',
-    'accent' => '#C6F56F',
+    'primary' => '#071F46',
+    'accent' => '#075DDB',
     'logo_path' => 'img/logo.svg',
 ];

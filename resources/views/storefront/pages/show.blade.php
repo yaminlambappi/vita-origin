@@ -9,12 +9,12 @@
     @endif
 
     @php
-        $isLegal = $page->footer_group === 'legal';
+        $isLegal = $page->footer_group === 'legal' && $page->slug !== 'about';
     @endphp
 
     <x-storefront.page-header
         :title="$page->title"
-        :eyebrow="$isLegal ? 'Legal' : 'Studio'"
+        :eyebrow="$isLegal ? 'Legal' : $store->brand_name"
         palette="paper"
         narrow>
         {{ $page->summary }}

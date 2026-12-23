@@ -218,3 +218,7 @@ All Phase 0 requirements from AGENTS §23 and §27 are fully implemented, docume
 | 0 | Isolated copy, cleanup, design baseline, 3D runtime, documentation | **✅ COMPLETE (2026-12-20)** |
 | 1 | Master data, approvals, procurement, stock ledger | Awaiting authorization (roles/matrix done) |
 | 2–6 | Per AGENTS §23 | Not started as gated phases |
+
+### 2026-12-22 · Step 0.4 reopened under v4 · active
+
+Plan from 618e631. Replace inherited thread visuals on public, login and admin shells. Use the existing published category, product, page, enquiry and lead records and existing policies. No schema changes. Add client artwork and a lazy WebGL timeline with accessible HTML, alternate renders and an admin-only preview. Verify motion, scroll, catalogue links, forms, viewport sizes, GPU failure and Pest on disposable MySQL. Risks include unapproved art, mobile GPU cost and inherited routes. Restrict concepts to isolated environments and authorized preview. Recover by reverting UI commits and rebuilding. Never restore the cross-project storage link.

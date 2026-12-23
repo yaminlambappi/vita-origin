@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property-read ServiceCategory|null $category
+ * @property array<int, array{q: string, a: string}>|null $faqs
+ */
 class Service extends Model
 {
     protected $fillable = [

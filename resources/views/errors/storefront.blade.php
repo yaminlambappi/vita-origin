@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex">
     <title>@yield('title') | {{ config('app.name') }}</title>
     <link rel="icon" href="{{ \App\Settings\GeneralSettings::faviconUrl() }}">
-    @vite(['resources/css/storefront.css', 'resources/css/culture.css', 'resources/js/storefront.js'])
+    @vite(['resources/css/liquid.css'])
 </head>
 <body>
     <header class="container-page access-header">
@@ -18,7 +18,6 @@
             <div>
                 <p class="caption">Status</p>
                 <p class="error-code">@yield('code')</p>
-                <x-storefront.line-print mode="signal" :seed="trim($__env->yieldContent('code'))" />
             </div>
             <div>
                 <h1 class="inner-title">@yield('heading', trim($__env->yieldContent('title')))</h1>

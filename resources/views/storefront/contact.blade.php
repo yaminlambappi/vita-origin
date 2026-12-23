@@ -8,7 +8,7 @@
 @section('room', 'contact')
 
 @section('content')
-    <x-storefront.correspondence :title="$studioCopy['contact_title']" :eyebrow="$studioCopy['contact_eyebrow']" :lead="$studioCopy['contact_lead']">
+    <x-storefront.correspondence :title="$studioCopy['contact_title']" eyebrow="Get in touch" :lead="$studioCopy['contact_lead']">
         @if (session('status'))
             <div class="notice-success mb-6" role="status"><x-storefront.icon name="check-circle" class="mt-0.5 h-5 w-5 shrink-0" />{{ session('status') }}</div>
         @endif
@@ -61,7 +61,7 @@
                     @error('subject')<p id="subject-error" class="field-error"><x-storefront.icon name="alert" class="h-4 w-4" />{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label for="service_name" class="eyebrow">Which service do you need?</label>
+                    <label for="service_name" class="eyebrow">Product of interest</label>
                     <select id="service_name" name="service_name" class="input">
                         <option value="">Not sure yet</option>
                         @foreach ($services as $service)
@@ -70,14 +70,9 @@
                     </select>
                 </div>
                 <div>
-                    <label for="budget" class="eyebrow">Budget range <span class="normal-case tracking-normal">(optional)</span></label>
-                    <select id="budget" name="budget" class="input">
-                        <option value="">Prefer not to say</option>
-                        @foreach (\App\Models\ProjectLead::BUDGETS as $value => $label)
-                            @continue($value === 'under_5k')
-                            <option value="{{ $value }}" @selected(old('budget') === $value)>{{ $label }}</option>
-                        @endforeach
-                    </select>
+                    <label for="order_reference">Order reference (optional)</label>
+                    <input id="order_reference" name="order_reference" maxlength="60" value="{{ old('order_reference') }}" class="input" {!! $field('order_reference') !!}>
+                    @error('order_reference')<p class="field-error" id="order_reference-error">{{ $message }}</p>@enderror
                 </div>
             </div>
             <div>
@@ -97,28 +92,9 @@
         </form>
 
         <x-slot:aside>
-            <aside class="desk-aside">
-                <div class="desk-plate">
-                    <h2>{{ $studioCopy['contact_write_title'] }}</h2>
-                    <ul class="desk-list">
-                        <li><a href="{{ route('storefront.faq') }}">Read the FAQ</a> {{ $studioCopy['contact_faq_note'] }}</li>
-                        <li>{{ $studioCopy['contact_inquiry_note'] }} <a href="{{ route('storefront.inquiry') }}">{{ $studioCopy['inquiry_title'] }}</a>.</li>
-                        <li>{{ $studioCopy['contact_write_note'] }}</li>
-                    </ul>
-                    @include('storefront.partials.direct-contact')
-                </div>
-                @if ($store->support_email || $store->contact_email || $store->support_hours || $store->support_response_time)
-                    <div class="desk-plate">
-                        <h2>Contact details</h2>
-                        <dl class="fact-register">
-                            @if ($store->contact_email)<div><dt class="mono">General</dt><dd><a href="mailto:{{ $store->contact_email }}">{{ $store->contact_email }}</a></dd></div>@endif
-                            @if ($store->support_email)<div><dt class="mono">Support</dt><dd><a href="mailto:{{ $store->support_email }}">{{ $store->support_email }}</a></dd></div>@endif
-                            @if ($store->support_hours)<div><dt class="mono">Hours</dt><dd>{{ $store->support_hours }}</dd></div>@endif
-                            @if ($store->support_response_time)<div><dt class="mono">Typical reply</dt><dd>{{ $store->support_response_time }}</dd></div>@endif
-                        </dl>
-                    </div>
-                @endif
-            </aside>
+            @if($hasPublishedFaqs)<a class="text-link" href="{{ route('storefront.faq') }}">Frequently asked questions</a>@endif
+            @include('storefront.partials.direct-contact')
+            @if($store->support_hours)<p>{{ $store->support_hours }}</p>@endif
         </x-slot:aside>
     </x-storefront.correspondence>
 @endsection

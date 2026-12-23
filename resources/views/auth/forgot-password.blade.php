@@ -6,7 +6,7 @@
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
         <h1>Reset link</h1>
-        <p class="lead">Enter your email and the studio will send a password reset link.</p>
+        <p class="lead">Enter your email to request a password reset link.</p>
 
         @if (session('status'))
             <div class="alert" role="status">{{ session('status') }}</div>

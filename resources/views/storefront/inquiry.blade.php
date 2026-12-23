@@ -8,17 +8,16 @@
         @if (session('status'))
             <div class="receipt-plate" role="status">
                 <p class="eyebrow">Received</p>
-                <h2 class="chapter-title">Inquiry received</h2>
+                <h2 class="chapter-title">Enquiry received</h2>
                 <p>{{ session('status') }}</p>
             </div>
         @else
             <form method="POST" action="{{ route('storefront.inquiry.store') }}" id="studio-message" class="brief-form" data-loading-form data-track-form="generate_lead">
                 @csrf
-                <div class="absolute -left-[9999px]" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+                <div hidden aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
                 <input type="hidden" name="form_token" value="{{ $formToken }}">
                 <input type="hidden" name="source_page" value="{{ old('source_page', $sourcePage) }}">
-                <h2 class="sheet-title">Your project brief</h2>
-                @include('storefront.partials.direct-contact')
+                <h2 class="sheet-title">Distribution details</h2>
                 <div class="brief-grid">
                     <div>
                         <label class="eyebrow" for="name">Name <span aria-hidden="true">*</span></label>
@@ -36,17 +35,10 @@
                         @error('phone')<p class="field-error" id="phone-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
-                <div class="brief-block">
-                    <label class="eyebrow" for="description">Project description <span aria-hidden="true">*</span></label>
-                    <p class="brief-help" id="description-help">Describe the work in at least 20 characters.</p>
-                    <textarea id="description" name="description" @error('description') aria-invalid="true" @enderror rows="4" placeholder="{{ $studioCopy['inquiry_placeholder'] }}" required minlength="20" maxlength="5000" aria-describedby="description-help{{ $errors->has('description') ? ' description-error' : '' }}" class="input">{{ old('description', request()->boolean('sample') && filled($studioCopy['inquiry_sample_prefill']) ? $studioCopy['inquiry_sample_prefill'].' ' : $assistantBrief) }}</textarea>
-                    @error('description')<p class="field-error" id="description-error">{{ $message }}</p>@enderror
-                </div>
-                <details class="brief-options" @if (request()->filled('offer') || request()->filled('service') || collect(['offer','service_id','company','budget','timeline','deadline','reference_url','phone'])->contains(fn ($field) => filled(old($field)) || $errors->has($field))) open @endif>
-                    <summary>Offers, budget &amp; timing <span>Optional</span></summary>
-                    <div class="brief-grid">
+                <div class="brief-grid">
+                    @if(count($packages))
                         <div>
-                            <label class="eyebrow" for="offer">Offer</label>
+                            <label class="eyebrow" for="offer">Partnership</label>
                             <select id="offer" name="offer" @error('offer') aria-invalid="true" aria-describedby="offer-error" @enderror class="input">
                                 <option value="">Not sure yet</option>
                                 @foreach ($packages as $slug => $package)
@@ -55,8 +47,9 @@
                             </select>
                             @error('offer')<p class="field-error" id="offer-error">{{ $message }}</p>@enderror
                         </div>
+                    @endif
                         <div>
-                            <label class="eyebrow" for="service_id">Service</label>
+                            <label class="eyebrow" for="service_id">Product of interest</label>
                             <select id="service_id" name="service_id" @error('service_id') aria-invalid="true" aria-describedby="service_id-error" @enderror class="input">
                                 <option value="">Not sure yet</option>
                                 @foreach ($services as $service)
@@ -70,6 +63,16 @@
                             <input id="company" name="company" @error('company') aria-invalid="true" aria-describedby="company-error" @enderror value="{{ old('company') }}" class="input" autocomplete="organization">
                             @error('company')<p class="field-error" id="company-error">{{ $message }}</p>@enderror
                         </div>
+                </div>
+                <div class="brief-block">
+                    <label class="eyebrow" for="description">Your message <span aria-hidden="true">*</span></label>
+                    <p class="brief-help" id="description-help">Include your region and the products you want to stock. Use at least 20 characters.</p>
+                    <textarea id="description" name="description" @error('description') aria-invalid="true" @enderror rows="4" placeholder="Tell us about your business…" required minlength="20" maxlength="5000" aria-describedby="description-help{{ $errors->has('description') ? ' description-error' : '' }}" class="input">{{ old('description', $assistantBrief) }}</textarea>
+                    @error('description')<p class="field-error" id="description-error">{{ $message }}</p>@enderror
+                </div>
+                <details class="brief-options" @if (collect(['budget','timeline','deadline','reference_url'])->contains(fn ($field) => filled(old($field)) || $errors->has($field))) open @endif>
+                    <summary>Budget and timing (optional)</summary>
+                    <div class="brief-grid">
                         <div>
                             <label class="eyebrow" for="budget">Budget range <span class="normal-case tracking-normal">(optional)</span></label>
                             <select id="budget" name="budget" @error('budget') aria-invalid="true" aria-describedby="budget-error" @enderror class="input">
@@ -106,7 +109,7 @@
                 @if ($errors->any())
                     <p class="field-error" role="alert">{{ $errors->first() }}</p>
                 @endif
-                <button class="transmit" data-loading-text="Sending…"><span data-button-label>Send inquiry</span><i aria-hidden="true"></i></button>
+                <button class="transmit" data-loading-text="Sending…"><span data-button-label>Send enquiry</span><i aria-hidden="true"></i></button>
             </form>
         @endif
     </x-storefront.correspondence>

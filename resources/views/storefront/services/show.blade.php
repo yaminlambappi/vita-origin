@@ -7,28 +7,33 @@
     @php
         $booking = $service->cta_url
             ? url($service->cta_url)
-            : route('storefront.inquiry', ['service' => $service->slug, 'from' => url()->current()]);
+            : route('storefront.inquiry', ['product' => $service->slug, 'from' => url()->current()]);
+        $family = $service->category?->slug;
+        $concept = app()->environment('local','testing') && in_array($family, ['water','electrolyte','juice'], true) && !$service->mediaItems();
         $cta = $service->cta_label ?: $studioCopy['services_cta'];
     @endphp
     <article data-track-view="view_item" data-track-type="service" data-track-id="{{ $service->slug }}" data-track-label="{{ $service->name }}">
-        <x-storefront.catalog-hero :eyebrow="$service->category?->name ?? $studioCopy['studio_eyebrow']" :title="$service->name" study="signal">
-            {{ $service->tagline ?: $service->summary }}
-            <x-slot:actions>
-                <a class="catalog-button" href="{{ $booking }}">{{ $cta }} ↗</a>
-                <a class="catalog-link" href="{{ route('storefront.products.index') }}">All products</a>
-            </x-slot:actions>
-            <x-slot:media>
+        <section class="detail" data-family="{{ $family }}" data-product="{{ $service->slug }}" @if($concept) data-journey @endif>
+            @if($concept)
+                <div class="swell"></div>
+                <div class="camera" aria-hidden="true"><canvas hidden></canvas></div>
+            @endif
+            <div class="container-page detail-grid">
+                <div class="detail-copy">
+                    <a class="eyebrow" href="{{ route('storefront.products.index') }}"><x-storefront.liquid-icon name="prev"/> All products</a>
+                    <h1>{{ $service->name }}</h1>
+                    <p class="lead">
+                        {{ $service->tagline ?: $service->summary }}
+                    </p>
+                    <a class="pill" href="{{ $booking }}">{{ $cta }} <x-storefront.liquid-icon name="out"/></a>
+                </div>
                 @if ($cover = $service->mediaItems()[0] ?? null)
-                    <figure class="offer-frame">
-                        <x-storefront.catalog-media :item="$cover" :label="$service->name" class="offer-media" width="960" height="640" />
-                    </figure>
-                @else
-                    <figure class="offer-frame service-panel-art" aria-hidden="true">
-                        <x-storefront.product-symbol :category="$service->icon ?: $service->category?->slug" style="width:min(70%,280px);height:auto;margin:auto;display:block" />
-                    </figure>
+                    <x-storefront.catalog-media :item="$cover" :label="$service->name" class="offer-media" width="960" height="640" />
+                @elseif ($concept)
+                    <div class="bottle" aria-hidden="true"><img src="{{ asset('liquid/'.$family.'.webp') }}" alt=""></div>
                 @endif
-            </x-slot:media>
-        </x-storefront.catalog-hero>
+            </div>
+        </section>
 
         <x-storefront.catalog-gallery :items="array_slice($service->mediaItems(), 1)" />
 
@@ -85,20 +90,6 @@
             </section>
         @endif
 
-        @if ($service->slug === 'ai-chat-agent')
-            @include('storefront.offers.chatbot')
-        @endif
-
-        @if ($foundingSpots > 0)
-            <section class="scene service-body" aria-labelledby="founding-heading">
-                <div class="container-page">
-                    <h2 id="founding-heading" class="chapter-title">{{ $studioCopy['founding_title'] }}</h2>
-                    <p>{{ $foundingSpots }} founding {{ \Illuminate\Support\Str::plural('spot', $foundingSpots) }} left. {{ $studioCopy['founding_case_study'] }} {{ $studioCopy['founding_proof_note'] }}</p>
-                    <a class="text-link" href="{{ route('storefront.offers.show', 'founding-client') }}">See the founding client offer</a>
-                </div>
-            </section>
-        @endif
-
         @if ($service->faqs)
             <section class="scene service-faq" data-palette="paper" aria-labelledby="faq-heading">
                 <div class="container-page">
@@ -114,9 +105,5 @@
             </section>
         @endif
 
-        <div class="offer-booking">
-            <span>{{ $service->price_note ?: $cta }}</span>
-            <a href="{{ $booking }}" class="transmit"><span>{{ $cta }}</span><i aria-hidden="true"></i></a>
-        </div>
     </article>
 @endsection

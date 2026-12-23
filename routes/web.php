@@ -76,7 +76,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
                 Route::put('user-roles/{user_role}/update-permissions', [UserRoleController::class, 'updatePermissions'])->name('user-roles.update-permissions');
                 Route::get('system-info', [UserRoleController::class, 'system_info'])->name('system-info');
                 // Phase 0.4 component preview (private, auth-only)
-                Route::get('component-preview', fn () => view('admin.component-preview'))->name('component-preview');
+                Route::get('component-preview', [Storefront\HomeController::class, 'preview'])->name('component-preview');
             });
     });
 });

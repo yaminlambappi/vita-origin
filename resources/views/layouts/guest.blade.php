@@ -16,11 +16,13 @@
         <a class="access-back" href="{{ url('/') }}">View storefront</a>
     </header>
     <main class="access-layout">
-        <div class="access-art" aria-hidden="true">
-            <img src="{{ asset('img/threads/knot-ink.svg') }}" alt="" width="1200" height="1200">
+        <div class="access-art" style="--splash:url('{{ asset('liquid/splash.webp') }}')" aria-hidden="true">
+            @if(app()->environment('local','testing'))
+                <img src="{{ asset('liquid/water.webp') }}" alt="">
+            @endif
         </div>
         <div class="access-form">
-            <p class="access-kicker">Studio administration</p>
+            <p class="access-kicker">Operations</p>
             @yield('content')
         </div>
     </main>

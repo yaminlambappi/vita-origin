@@ -13,8 +13,5 @@
             @if ($slot->isNotEmpty())<div class="room-lead">{{ $slot }}</div>@endif
             @isset($actions)<div class="room-actions">{{ $actions }}</div>@endisset
         </div>
-        @if ($study)
-            <div class="catalog-specimen"><x-storefront.thread-study :form="$study" /></div>
-        @endif
     </div>
 </section>

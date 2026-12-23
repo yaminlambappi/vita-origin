@@ -70,7 +70,7 @@
             "inquiry_title": "Distributor enquiry",
             "inquiry_lead": "Tell us about your territory and the products you are interested in. Pricing and terms are confirmed in writing.",
             "inquiry_seo_title": "Contact us",
-            "inquiry_seo_description": "Send a project inquiry to :brand.",
+            "inquiry_seo_description": "Send a distributor enquiry to :brand.",
             "portfolio_lead": "",
             "demos_lead": "",
             "footer_invitation": "Contact us",
@@ -129,13 +129,13 @@
             "faq_followup_body": "Send a note and a person will reply. Include a reference if you have already written to us.",
             "contact_eyebrow": "Correspondence",
             "contact_write_title": "Before you write",
-            "contact_write_note": "For a service question, name the service and give a short description of the work.",
+            "contact_write_note": "For a product question, include the name on the label.",
             "contact_faq_note": "for quick answers.",
             "contact_inquiry_note": "Need something built?",
             "contact_privacy_note": "We only use your details to reply to you.",
             "contact_placeholder": "What would you like to ask?",
             "contact_received": "Thanks — your message has been sent. We'll reply by email.",
-            "inquiry_placeholder": "What would you like to build or change?",
+            "inquiry_placeholder": "Which products would you like to stock?",
             "inquiry_sample_prefill": "",
             "inquiry_received": "Thank you. Your inquiry has been received, and you will get a reply by email.",
             "assistant_title": "",
@@ -383,7 +383,7 @@
         {
             "slug": "faq-1",
             "question": "What does Vita-Origin produce?",
-            "answer": "Drinking water, electrolyte drinks and fruit juice. Specific SKUs and pack sizes are listed when published in the catalogue.",
+            "answer": "Drinking water, electrolyte drinks and fruit juice. Contact us for available pack sizes.",
             "group": "general",
             "sort_order": 1,
             "is_active": true
@@ -399,7 +399,7 @@
         {
             "slug": "faq-3",
             "question": "Where can I find nutrition information?",
-            "answer": "Approved nutrition and ingredient statements are published on product pages by the content team. Unpublished claims are not shown.",
+            "answer": "Check the product label or contact us with the product name.",
             "group": "general",
             "sort_order": 3,
             "is_active": true
@@ -409,7 +409,7 @@
         {
             "slug": "about",
             "title": "About Vita-Origin",
-            "body": "Vita-Origin manufactures beverages including drinking water, electrolyte drinks and fruit juice. Company history, certifications and capacity figures will be published here once approved by the client.",
+            "body": "Vita-Origin manufactures beverages including drinking water, electrolyte drinks and fruit juice. For pack sizes, wholesale pricing or distribution enquiries, [contact our team](/contact).",
             "is_active": true,
             "summary": null,
             "footer_group": "legal",
@@ -419,7 +419,7 @@
             "slug": "privacy",
             "title": "Privacy",
             "body": "We use contact details only to respond to enquiries. A full privacy policy will replace this placeholder after legal review.",
-            "is_active": true,
+            "is_active": false,
             "summary": null,
             "footer_group": "legal",
             "sort_order": 0
@@ -428,7 +428,7 @@
             "slug": "terms",
             "title": "Terms",
             "body": "Commercial terms for orders and distribution are confirmed in writing. This page is a placeholder pending legal review.",
-            "is_active": true,
+            "is_active": false,
             "summary": null,
             "footer_group": "legal",
             "sort_order": 0

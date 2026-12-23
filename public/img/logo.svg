@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vita-Origin">
-  <rect width="64" height="64" rx="9" fill="#1c2016"/>
-  <path d="M14 16h8v28h28v8H14z" fill="#e4e8da"/>
-  <path d="M29 13h8v17h14v8H29z" fill="#c9ee19"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 48">
+<defs><linearGradient id="sea" x1=".15" x2=".85" y2=".9">
+<stop stop-color="#12dcff"/><stop offset=".52" stop-color="#0085f5"/><stop offset="1" stop-color="#0034ce"/></linearGradient></defs>
+<path fill="url(#sea)" d="M20 1C16 10 1 22 3 32c10-13 23 6 34-2C36 19 25 10 20 1Zm17 32C23 42 14 22 3.5 35a17.4 17.4 0 0 0 33.5-2Z"/>
 </svg>

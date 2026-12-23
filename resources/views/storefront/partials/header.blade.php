@@ -1,52 +1,18 @@
-<header @class(['studio-header', 'header-ink' => ($tone ?? 'paper') === 'ink'])>
-    <div class="studio-navbar">
-        <a class="corner-wordmark" href="{{ route('storefront.home') }}" aria-label="{{ $store->brand_name }} home">
-            @if (preg_match('/\A(.+?)(?<=\p{Ll})(\p{Lu}\S*)\z/u', $store->brand_name, $brandParts))
-                <span aria-hidden="true">{{ $brandParts[1] }}</span><strong aria-hidden="true">{{ $brandParts[2] }}</strong>
-            @else
-                {{ $store->brand_name }}
-            @endif
-        </a>
-        <span class="corner-initials" aria-hidden="true">{{ $studioInitials }}</span>
-        <div class="header-tools">
-            <a class="corner-book" href="{{ route('storefront.inquiry') }}"><span>{{ $studioCopy['nav_cta'] }}</span></a>
-            <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-menu" hidden>
-                <span data-nav-label class="sr-only">Menu</span>
-                <span class="nav-toggle-icon" aria-hidden="true"></span>
-            </button>
+<header class="mast">
+    <div class="container-page mast-inner">
+        <a class="wordmark" href="{{ route('storefront.home') }}"><img src="{{ asset('img/logo.svg') }}" alt="" width="38" height="46">{{ $store->brand_name }}</a>
+        <nav id="navigation" aria-label="Main">
+            <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Home</a>
+            @if($hasPublishedServices)<a href="{{ route('storefront.products.index') }}" @if(request()->is('products','products/*')) aria-current="page" @endif>Products</a>@endif
+            @if(in_array('about', $publishedPages,true))<a href="{{ url('/about') }}" @if(request()->is('about')) aria-current="page" @endif>About us</a>@endif
+            @if($hasPublishedFaqs)<a href="{{ route('storefront.faq') }}" @if(request()->is('faq')) aria-current="page" @endif>FAQ</a>@endif
+            <a href="{{ route('storefront.contact') }}" @if(request()->is('contact')) aria-current="page" @endif>Contact</a>
+            <a class="mobile-only" href="{{ route('storefront.inquiry') }}">Become a distributor</a>
+        </nav>
+        <div class="tools">
+            <button class="circle motion" data-motion aria-label="Pause motion" hidden><x-storefront.liquid-icon name="pause"/><x-storefront.liquid-icon name="play"/></button>
+            <a class="pill partner" data-partner href="{{ route('storefront.inquiry') }}">Become a distributor <x-storefront.liquid-icon name="out"/></a>
+            <button class="circle menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation" hidden><x-storefront.liquid-icon name="menu"/></button>
         </div>
     </div>
-    <nav id="site-menu" class="mobile-index" aria-label="Main" data-nav-menu hidden>
-        <canvas class="mobile-index-field" data-contour="mobile-index" data-contour-levels="-0.6 0 0.6" data-contour-period="220" aria-hidden="true"></canvas>
-        <div class="index-gallery" aria-hidden="true">
-            @foreach ($studioSections['menu_images'] ?? [] as $image)
-                <figure><img src="{{ $studioImage($image['image']) }}" alt="" width="640" height="640" loading="lazy" decoding="async"></figure>
-            @endforeach
-        </div>
-        <div class="index-links">
-            <ol>
-                @foreach ($primaryLinks as $link)
-                    <li><a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a></li>
-                @endforeach
-            </ol>
-            <div class="mobile-index-foot">
-                <ul class="index-secondary">
-                    @foreach ($secondaryLinks as $link)
-                        <li><a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a></li>
-                    @endforeach
-                </ul>
-                <button type="button" class="motion-toggle" data-motion-toggle aria-pressed="false" aria-label="Pause motion" hidden>
-                    <span class="motion-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    <span class="motion-label" data-motion-label>Motion on</span>
-                </button>
-            </div>
-        </div>
-    </nav>
-    <noscript>
-        <nav class="studio-mobile-fallback" aria-label="Main">
-            @foreach ([...$primaryLinks, ...$secondaryLinks] as $link)
-                <a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
-            @endforeach
-        </nav>
-    </noscript>
 </header>

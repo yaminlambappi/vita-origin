@@ -11,8 +11,6 @@
     <div class="journal-plate" aria-hidden="true">
         @if ($cover = $post->coverUrl())
             <img src="{{ $cover }}" loading="lazy" alt="{{ $post->title }}" width="320" height="200">
-        @else
-            <canvas data-contour="{{ $post->slug }}" data-contour-levels="-0.8 -0.2 0.4 1" data-contour-period="90"></canvas>
         @endif
     </div>
 </article>

@@ -22,9 +22,9 @@ class ProjectInquiryController extends Controller
     public function show()
     {
         $copy = StudioSetting::publicCopy();
-        $seo = Seo::make($copy['inquiry_seo_title'], $copy['inquiry_seo_description'])
+        $seo = Seo::make($copy['inquiry_title'], $copy['inquiry_lead'])
             ->canonical(route('storefront.inquiry'))
-            ->breadcrumbs([['Home', route('storefront.home')], ['Book a call', route('storefront.inquiry')]])
+            ->breadcrumbs([['Home', route('storefront.home')], ['Distributor enquiry', route('storefront.inquiry')]])
             ->webpage();
 
         $services = Service::published()->orderBy('sort_order')->get();
@@ -103,7 +103,10 @@ class ProjectInquiryController extends Controller
         if (filled($old)) {
             return (int) $old;
         }
-        $requested = request('service');
+        $requested = request('product', request('service'));
+        if (! is_string($requested)) {
+            $requested = null;
+        }
         if (! filled($requested)) {
             return null;
         }
