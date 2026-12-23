@@ -17,9 +17,7 @@
     </header>
     <main class="access-layout">
         <div class="access-art" style="--splash:url('{{ asset('liquid/splash.webp') }}')" aria-hidden="true">
-            @if(app()->environment('local','testing'))
-                <img src="{{ asset('liquid/water.webp') }}" alt="">
-            @endif
+            <img src="{{ asset('liquid/water.webp') }}" alt="">
         </div>
         <div class="access-form">
             <p class="access-kicker">Operations</p>

@@ -10,7 +10,7 @@
             : route('storefront.inquiry', ['product' => $service->slug, 'from' => url()->current()]);
         $contactUrl = route('storefront.contact', ['product' => $service->slug, 'from' => url()->current()]);
         $family = $service->category?->slug ?: $service->familySlug();
-        $localPreview = app()->environment('local', 'testing') && in_array($family, ['water', 'electrolyte', 'juice'], true);
+        $localPreview = in_array($family, ['water', 'electrolyte', 'juice'], true);
         $concept = $localPreview && ! $service->mediaItems();
         $cta = $service->cta_label ?: $studioCopy['services_cta'];
         $variants = match ($family) {

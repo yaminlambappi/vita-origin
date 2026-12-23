@@ -32,15 +32,13 @@
                 </nav>
             </div>
 
-            @if(app()->environment('local', 'testing'))
-                <div class="about-hero-stage" aria-hidden="true" data-reveal>
-                    <div class="about-trio-composition">
-                        <img src="{{ asset('liquid/water.webp') }}" alt="" class="about-bottle about-bottle-water" loading="eager">
-                        <img src="{{ asset('liquid/electrolyte.webp') }}" alt="" class="about-bottle about-bottle-electrolyte" loading="lazy">
-                        <img src="{{ asset('liquid/juice.webp') }}" alt="" class="about-bottle about-bottle-juice" loading="lazy">
-                    </div>
+            <div class="about-hero-stage" aria-hidden="true" data-reveal>
+                <div class="about-trio-composition">
+                    <img src="{{ asset('liquid/water.webp') }}" alt="" class="about-bottle about-bottle-water" loading="eager">
+                    <img src="{{ asset('liquid/electrolyte.webp') }}" alt="" class="about-bottle about-bottle-electrolyte" loading="lazy">
+                    <img src="{{ asset('liquid/juice.webp') }}" alt="" class="about-bottle about-bottle-juice" loading="lazy">
                 </div>
-            @endif
+            </div>
         </div>
     </header>
 
@@ -95,7 +93,7 @@
                                 <span class="moment-time-chip"><x-storefront.liquid-icon :name="$slug"/> {{ $category->name }}</span>
                                 <span class="moment-number">0{{ $index + 1 }}</span>
                             </div>
-                            @if(app()->environment('local', 'testing') && in_array($slug, ['water','electrolyte','juice'], true))
+                            @if(in_array($slug, ['water','electrolyte','juice'], true))
                                 <div class="moment-panel-bottle-wrap" aria-hidden="true">
                                     <img src="{{ asset('liquid/'.$slug.'.webp') }}" alt="" loading="lazy" class="moment-panel-bottle">
                                 </div>
@@ -123,14 +121,12 @@
     <section id="about-quality" class="origin-story" aria-labelledby="about-quality-heading">
         <div class="container-page">
             <div class="origin-grid">
-                @if(app()->environment('local', 'testing'))
-                    <div class="origin-visual" data-reveal>
-                        <div class="origin-vessel">
-                            <div class="origin-liquid-aura" aria-hidden="true"></div>
-                            <img src="{{ asset('liquid/filling.webp') }}" width="960" height="640" loading="lazy" alt="Illustration of beverage treatment tank, laboratory glassware, and filling line">
-                        </div>
+                <div class="origin-visual" data-reveal>
+                    <div class="origin-vessel">
+                        <div class="origin-liquid-aura" aria-hidden="true"></div>
+                        <img src="{{ asset('liquid/filling.webp') }}" width="960" height="640" loading="lazy" alt="Illustration of beverage treatment tank, laboratory glassware, and filling line">
                     </div>
-                @endif
+                </div>
                 <div class="origin-narrative" data-reveal>
                     <p class="eyebrow"><x-storefront.liquid-icon name="flask"/> Manufacturing &amp; Quality Philosophy</p>
                     <h2 id="about-quality-heading">Controlled from input to <em>release.</em></h2>

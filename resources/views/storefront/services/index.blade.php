@@ -54,15 +54,13 @@
                 </div>
             </div>
 
-            @if(app()->environment('local', 'testing'))
-                <div class="catalog-hero-bottles" aria-hidden="true" data-catalog-bottles>
-                    @foreach($categories as $cat)
-                        @if(in_array($cat->slug, ['water', 'electrolyte', 'juice'], true))
-                            <img src="{{ asset('liquid/'.$cat->slug.'.webp') }}" alt="" loading="eager" data-hero-bottle="{{ $cat->slug }}" class="catalog-trio-bottle {{ (!$selection || $selection->slug === $cat->slug) ? 'is-active' : 'is-muted' }}">
-                        @endif
-                    @endforeach
-                </div>
-            @endif
+            <div class="catalog-hero-bottles" aria-hidden="true" data-catalog-bottles>
+                @foreach($categories as $cat)
+                    @if(in_array($cat->slug, ['water', 'electrolyte', 'juice'], true))
+                        <img src="{{ asset('liquid/'.$cat->slug.'.webp') }}" alt="" loading="eager" data-hero-bottle="{{ $cat->slug }}" class="catalog-trio-bottle {{ (!$selection || $selection->slug === $cat->slug) ? 'is-active' : 'is-muted' }}">
+                    @endif
+                @endforeach
+            </div>
         </div>
     </section>
 

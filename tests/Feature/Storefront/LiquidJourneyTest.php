@@ -23,7 +23,7 @@ it('keeps unpublished drinks out of the animated journey', function () {
     $this->get('/products/fruit-juice')->assertNotFound();
 });
 
-it('keeps the design preview private and conceptual packs off production pages', function () {
+it('keeps the design preview private in production while rendering beverage visuals', function () {
     $url = route('component-preview');
     $this->get($url)->assertRedirect(route('login'));
     [$staff, $role] = staffWithRole();
@@ -31,7 +31,7 @@ it('keeps the design preview private and conceptual packs off production pages',
     $this->actingAs(superAdmin())->get($url)->assertOk()->assertSee('DEMO')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     app()->detectEnvironment(fn () => 'production');
     foreach (['/', '/products', '/products/drinking-water', '/login'] as $path) {
-        $this->get($path)->assertDontSee('data-journey', false)->assertDontSee('/liquid/water.webp');
+        $this->get($path)->assertOk()->assertSee('/liquid/water.webp');
     }
     $this->get($url)->assertNotFound();
 });

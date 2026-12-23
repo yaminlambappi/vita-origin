@@ -222,6 +222,9 @@ class VitaOriginCatalogSeeder extends Seeder
             'cta_label' => $record['cta_label'] ?? 'Book a free 20-minute call',
             'cta_url' => $record['cta_url'] ?? '/start?service=' . $record['slug'],
             'icon' => $record['icon'] ?? $record['category'],
+            'image_path' => ($existing && $existing->image_path && ! str_starts_with($existing->image_path, 'liquid/'))
+                ? $existing->image_path
+                : ($record['image_path'] ?? null),
             'is_featured' => (bool) ($record['is_featured'] ?? false),
             'is_published' => true,
             'sort_order' => (int) ($record['sort_order'] ?? 0),

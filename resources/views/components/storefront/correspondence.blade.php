@@ -24,11 +24,9 @@
                 </a>
             </div>
 
-            @if(app()->environment('local','testing'))
-                <div class="correspondence-art-card">
-                    <img class="desk-art" src="{{ asset('liquid/'.($project ? 'delivery' : 'filling').'.webp') }}" width="960" height="640" alt="">
-                </div>
-            @endif
+            <div class="correspondence-art-card">
+                <img class="desk-art" src="{{ asset('liquid/'.($project ? 'delivery' : 'filling').'.webp') }}" width="960" height="640" alt="">
+            </div>
         </header>
         <div class="correspondence-sheet">{{ $slot }}</div>
         @isset($aside)<div class="correspondence-resources">{{ $aside }}</div>@endisset
