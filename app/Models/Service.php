@@ -102,7 +102,7 @@ class Service extends Model
         }
 
         $family = $this->category?->slug ?: $this->icon;
-        if (app()->environment('local', 'testing') && in_array($family, ['water', 'electrolyte', 'juice'], true)) {
+        if (in_array($family, ['water', 'electrolyte', 'juice'], true)) {
             return asset('liquid/' . $family . '.webp');
         }
 

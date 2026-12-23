@@ -11,7 +11,7 @@
         <div class="waterline-orb" aria-hidden="true"></div>
         @if($cover)
             <x-storefront.catalog-media :item="$cover" :label="$product->name" :controls="false" class="pack"/>
-        @elseif(app()->environment('local', 'testing') && in_array($family, ['water','electrolyte','juice'], true))
+        @elseif(in_array($family, ['water','electrolyte','juice'], true))
             <img loading="lazy" class="pack" src="{{ asset('liquid/'.$family.'.webp') }}" alt="">
         @else
             <div class="waterline-monogram" aria-hidden="true">

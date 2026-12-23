@@ -34,16 +34,9 @@
             </div>
         </div>
         <div class="invitation-visual" data-reveal>
-            @if(app()->environment('local', 'testing'))
-                <div class="invitation-art-frame">
-                    <img src="{{ asset('liquid/delivery.webp') }}" loading="lazy" width="960" height="640" alt="Illustration of beverage cases on a pallet beside a delivery truck">
-                </div>
-            @else
-                <div class="invitation-art-frame invitation-art-symbolic" aria-hidden="true">
-                    <div class="symbolic-orb"></div>
-                    <x-storefront.liquid-icon name="truck" />
-                </div>
-            @endif
+            <div class="invitation-art-frame">
+                <img src="{{ asset('liquid/delivery.webp') }}" loading="lazy" width="960" height="640" alt="Illustration of beverage cases on a pallet beside a delivery truck">
+            </div>
         </div>
     </div>
 </section>

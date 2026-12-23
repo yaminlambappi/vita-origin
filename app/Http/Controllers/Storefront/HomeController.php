@@ -19,7 +19,7 @@ class HomeController extends Controller
             ->with(['services' => fn ($query) => $query->published()->orderBy('sort_order')])
             ->get()
             ->filter(fn ($category) => $category->services->isNotEmpty());
-        $art = app()->environment('local', 'testing') ? require base_path('client/vita-origin/design/chapters.php') : [];
+        $art = require base_path('client/vita-origin/design/chapters.php');
         $chapters = $serviceCategories->whereIn('slug', array_keys($art))->values();
 
         $logo = Seo::organizationLogoUrl($store->logoUrl());

@@ -24,7 +24,7 @@ class ServiceController extends Controller
         $familyParam = request()->query('family', request()->query('category'));
         $selection = is_string($familyParam) ? $categories->firstWhere('slug', $familyParam) : null;
         $visible = $selection ? $categories->where('id', $selection->id)->values() : $categories;
-        $art = app()->environment('local', 'testing') ? require base_path('client/vita-origin/design/chapters.php') : [];
+        $art = require base_path('client/vita-origin/design/chapters.php');
         $copy = StudioSetting::publicCopy();
         $seo = Seo::make($copy['services_seo_title'], $copy['services_seo_description'])
             ->canonical(route('storefront.products.index'))

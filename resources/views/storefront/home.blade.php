@@ -71,7 +71,7 @@
                                 'juice' => ['kicker' => 'Warm · Vibrant · Orchard Press', 'em' => 'character.'],
                             ][$slug] ?? ['kicker' => $category->name, 'em' => 'range.'];
                             $leadProduct = $category->services->first();
-                            $leadImage = $leadProduct?->imageUrl() ?: ((app()->environment('local', 'testing') && in_array($slug, ['water','electrolyte','juice'], true)) ? asset('liquid/'.$slug.'.webp') : null);
+                            $leadImage = $leadProduct?->imageUrl() ?: (in_array($slug, ['water','electrolyte','juice'], true) ? asset('liquid/'.$slug.'.webp') : null);
                         @endphp
                         <article class="family-portal" data-family="{{ $slug }}" data-reveal data-tilt-card style="--portal-index:{{ $index }}">
                             <div class="family-portal-swell" aria-hidden="true"></div>
