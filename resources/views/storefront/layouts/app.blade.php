@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#e4f6ff">
     @include('storefront.partials.seo', ['seo' => $seo ?? \App\Support\Seo::make()])
-    <link rel="icon" href="{{ asset('img/logo.svg') }}">
+    <link rel="icon" href="{{ $logoUrl ?? asset('img/logo.svg') }}">
     @vite(['resources/css/liquid.css', 'resources/js/liquid/index.js'])
     @unless ($private ?? false)
         @include('storefront.partials.analytics')

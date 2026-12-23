@@ -12,7 +12,7 @@
 </head>
 <body class="studio-access">
     <header class="access-header">
-        <a class="access-brand" href="{{ url('/') }}"><img src="{{ asset('img/logo.svg') }}" alt="" width="36" height="36">{{ config('app.name') }}</a>
+        <a class="access-brand" href="{{ url('/') }}"><img src="{{ \App\Settings\GeneralSettings::faviconUrl() }}" alt="" width="36" height="36">{{ config('app.name') }}</a>
         <a class="access-back" href="{{ url('/') }}">View storefront</a>
     </header>
     <main class="access-layout">

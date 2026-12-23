@@ -2,35 +2,26 @@ import { mountAnalyticsEvents } from '../analytics-events.js';
 
 if (window.gtag || window.plausible || window.__vitaOriginGtm) mountAnalyticsEvents();
 
-const menu = document.querySelector('.menu');
-const nav = document.getElementById('navigation');
-if (menu) {
-    menu.hidden = false;
-    function show(open) {
-        menu.setAttribute('aria-expanded', String(open));
-        nav.classList.toggle('expanded', open);
-        if (open) nav.querySelector('a').focus({ preventScroll: true });
+const mast = document.querySelector('.mast');
+if (mast) {
+    const syncStickyMast = () => {
+        mast.classList.toggle('stuck', window.scrollY > 24);
+    };
+    window.addEventListener('scroll', syncStickyMast, { passive: true });
+    syncStickyMast();
+}
+
+const capsuleNav = document.querySelector('[data-capsule-nav]');
+if (capsuleNav) {
+    const activePill = capsuleNav.querySelector('[aria-current="page"]');
+    if (activePill && capsuleNav.scrollWidth > capsuleNav.clientWidth) {
+        const targetLeft = activePill.offsetLeft - (capsuleNav.clientWidth - activePill.offsetWidth) / 2;
+        capsuleNav.scrollLeft = Math.max(0, targetLeft);
     }
-    menu.onclick = () => show(!nav.classList.contains('expanded'));
-    document.addEventListener('click', (e) => {
-        if (!menu.contains(e.target)) show(false);
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && nav.classList.contains('expanded')) {
-            show(false);
-            menu.focus();
-        }
-    });
 }
 
 const journey = document.querySelector('[data-journey]');
 if (journey) {
-    const mast = document.querySelector('.mast');
-    function sticky() {
-        mast.classList.toggle('stuck', window.scrollY > 80);
-    }
-    window.addEventListener('scroll', sticky, { passive: true });
-    sticky();
     const motion = document.querySelector('[data-motion]');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const canvas = journey.querySelector('canvas');

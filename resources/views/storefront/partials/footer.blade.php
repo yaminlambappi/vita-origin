@@ -107,12 +107,13 @@
 
     <div class="shore-sanctuary">
         <div class="container-page">
-            <div class="shore-editorial-grid" data-shore-reveal>
-                <div class="shore-brand-column">
-                    <div class="shore-brand">
-                        <a class="wordmark shore-wordmark" href="#top"><img src="{{ asset('img/logo.svg') }}" alt="" width="38" height="46"><span>{{ $store->brand_name }}</span></a>
-                        <p class="shore-tagline">{{ $store->tagline ?: 'Packaged drinking water, electrolyte drinks, and fruit juice.' }}</p>
-                    </div>
+            <div class="shore-footer-frame" data-shore-reveal>
+                <div class="shore-editorial-grid">
+                    <div class="shore-brand-column">
+                        <div class="shore-brand">
+                            <a class="wordmark shore-wordmark" href="#top"><img src="{{ $logoUrl ?? asset('img/logo.svg') }}" alt="" width="28" height="34"><span>{{ $store->brand_name }}</span></a>
+                            <p class="shore-tagline">{{ $store->tagline ?: 'Packaged drinking water, electrolyte drinks, and fruit juice.' }}</p>
+                        </div>
 
                     <div class="shore-desk-meta" aria-label="Commercial and distribution desk">
                         <div class="shore-meta-item">
@@ -191,20 +192,24 @@
                 </div>
             </div>
 
-            <div class="shore-watermark-row" aria-hidden="true">
-                <span class="shore-watermark-text">{{ $store->brand_name }}</span>
-                <span class="shore-watermark-sub">Water · Electrolytes · Fruit Juice</span>
-            </div>
+            <div class="shore-lower-bar">
+                <div class="shore-watermark-row" aria-hidden="true">
+                    <span class="shore-watermark-text">{{ $store->brand_name }}</span>
+                    <span class="shore-watermark-sep">·</span>
+                    <span class="shore-watermark-sub">Water · Electrolytes · Fruit Juice</span>
+                </div>
 
-            <div class="legal"><span>© {{ date('Y') }} {{ $store->brand_name }}</span>
-                @foreach(collect($footerPages)->flatten(1)->unique('url') as $link)<a href="{{ $link['url'] }}">{{ $link['title'] }}</a>@endforeach
-                @foreach($store->social_links ?? [] as $network => $url)
-                    @if(is_string($url) && str_starts_with($url, 'https://'))<a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ Str::headline($network) }}</a>@endif
-                @endforeach
-                <a href="#top" class="shore-surface-return" data-surface-return aria-label="Return to top of page">
-                    <span>Back to surface</span>
-                    <span class="shore-surface-orb" aria-hidden="true">↑</span>
-                </a>
+                <div class="legal"><span>© {{ date('Y') }} {{ $store->brand_name }}</span>
+                    @foreach(collect($footerPages)->flatten(1)->unique('url') as $link)<a href="{{ $link['url'] }}">{{ $link['title'] }}</a>@endforeach
+                    @foreach($store->social_links ?? [] as $network => $url)
+                        @if(is_string($url) && str_starts_with($url, 'https://'))<a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ Str::headline($network) }}</a>@endif
+                    @endforeach
+                    <a href="#top" class="shore-surface-return" data-surface-return aria-label="Return to top of page">
+                        <span>Back to surface</span>
+                        <span class="shore-surface-orb" aria-hidden="true">↑</span>
+                    </a>
+                </div>
+            </div>
             </div>
         </div>
     </div>

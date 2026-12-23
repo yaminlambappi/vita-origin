@@ -10,7 +10,7 @@
 </head>
 <body>
     <header class="container-page access-header">
-        <a href="{{ url('/') }}" class="wordmark"><img src="{{ asset('img/logo.svg') }}" alt="" width="36" height="36">{{ config('app.name') }}</a>
+        <a href="{{ url('/') }}" class="wordmark"><img src="{{ \App\Settings\GeneralSettings::faviconUrl() }}" alt="" width="36" height="36">{{ config('app.name') }}</a>
         <span class="register-scale" aria-hidden="true"></span>
     </header>
     <main class="container-page error-page">
