@@ -2554,6 +2554,9 @@ main > :last-child {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(20px, 2.4vw, 34px);
 }
+.family-worlds {
+    grid-auto-rows: 1fr;
+}
 .family-portal,
 .moment-panel {
     position: relative;
@@ -2569,12 +2572,24 @@ main > :last-child {
     isolation: isolate;
     transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
 }
+.family-portal {
+    height: 100%;
+    padding: clamp(20px, 2vw, 28px);
+}
 .family-portal:hover,
 .moment-panel:hover {
     transform: translateY(-8px);
     box-shadow: 0 34px 80px #07285421;
 }
-.family-portal-swell,
+.family-portal-swell {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(102deg, #ffffffed 0%, #ffffffd4 46%, #ffffff4d 76%, transparent 100%),
+        linear-gradient(180deg, #ffffffc2 0%, transparent 45%, var(--mist) 100%),
+        var(--art) right center / cover no-repeat;
+    z-index: 0;
+}
 .moment-panel-backdrop {
     position: absolute;
     inset: 0;
@@ -2588,6 +2603,12 @@ main > :last-child {
 .moment-panel-top {
     position: relative;
     z-index: 2;
+}
+.family-portal-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    height: 100%;
 }
 .family-portal-index,
 .moment-time-chip {
@@ -2603,6 +2624,7 @@ main > :last-child {
     padding: 7px 14px;
     border-radius: 99px;
     margin-bottom: 16px;
+    width: fit-content;
 }
 .moment-time-chip svg {
     width: 15px;
@@ -2613,6 +2635,9 @@ main > :last-child {
     font-size: clamp(26px, 2.3vw, 38px);
     line-height: 1.06;
 }
+.family-portal h3 {
+    max-width: 11em;
+}
 .family-portal-desc,
 .moment-panel-body p {
     color: var(--muted);
@@ -2620,21 +2645,29 @@ main > :last-child {
     line-height: 1.55;
     margin: 12px 0 18px;
 }
+.family-portal-desc {
+    max-width: 62%;
+    margin: 8px 0 14px;
+}
 .family-portal-skus {
     list-style: none;
     padding: 0;
-    margin: 0 0 20px;
+    margin: 0 0 14px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
 }
 .family-portal-skus a {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 14px;
+    padding: 7px 13px;
     border-radius: 16px;
-    background: #ffffffc7;
+    background: #ffffffde;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid #ffffffcc;
+    box-shadow: 0 6px 18px #0728540c;
     font-size: 14px;
     font-weight: 700;
     width: fit-content;
@@ -2644,7 +2677,19 @@ main > :last-child {
     height: 16px;
     color: var(--accent);
 }
-.family-portal-stage,
+.family-portal-stage {
+    position: absolute;
+    top: 46%;
+    right: 0;
+    width: 52%;
+    height: 88%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    margin: 0;
+    pointer-events: none;
+    z-index: 1;
+}
 .moment-panel-bottle-wrap {
     position: relative;
     height: 210px;
@@ -2654,12 +2699,21 @@ main > :last-child {
 }
 .family-portal-halo {
     position: absolute;
-    width: 180px;
-    height: 180px;
+    width: clamp(200px, 19vw, 270px);
+    height: clamp(200px, 19vw, 270px);
     border-radius: 50%;
-    background: radial-gradient(circle, #ffffffd9 0%, transparent 72%);
+    background: radial-gradient(circle, #ffffffeb 0%, #ffffff73 45%, transparent 74%);
 }
-.family-portal-bottle,
+.family-portal-bottle {
+    position: relative;
+    height: clamp(240px, 22.5vw, 310px);
+    max-height: 90%;
+    width: auto;
+    object-fit: contain;
+    transform: rotate(var(--angle));
+    filter: drop-shadow(-10px 22px 26px #0728542e);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
 .moment-panel-bottle {
     position: relative;
     height: 200px;
@@ -2669,13 +2723,17 @@ main > :last-child {
     filter: drop-shadow(0 20px 24px #0728542b);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.family-portal:hover .family-portal-bottle,
+.family-portal:hover .family-portal-bottle {
+    transform: rotate(calc(var(--angle) * 0.35)) scale(1.08) translateY(-6px);
+    filter: drop-shadow(-14px 28px 32px #0728543d);
+}
 .moment-panel:hover .moment-panel-bottle {
     transform: rotate(calc(var(--angle) * 0.35)) scale(1.08) translateY(-6px);
 }
 .family-portal-footer {
     position: relative;
     z-index: 2;
+    margin-top: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2683,6 +2741,7 @@ main > :last-child {
     flex-wrap: wrap;
     padding-top: 14px;
     border-top: 1px solid #071f4617;
+    background: linear-gradient(180deg, transparent 0%, var(--mist) 45%);
 }
 .family-portal-count {
     font-size: 13px;
@@ -3156,6 +3215,13 @@ main > :last-child {
     .catalog-shimmer-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .family-portal-stage {
+        right: -3%;
+        width: 54%;
+    }
+    .family-portal-bottle {
+        height: clamp(235px, 28vw, 300px);
+    }
     .origin-grid,
     .invitation-stage,
     .shore-horizon,
@@ -3184,6 +3250,18 @@ main > :last-child {
     .catalog-shimmer-grid,
     .shore-pillars {
         grid-template-columns: 1fr;
+    }
+    .family-portal-stage {
+        top: 47%;
+        right: -4%;
+        width: 52%;
+        height: 84%;
+    }
+    .family-portal-bottle {
+        height: clamp(210px, 52vw, 265px);
+    }
+    .family-portal-desc {
+        max-width: 62%;
     }
     .shore nav.shore-nav-architecture {
         grid-template-columns: repeat(3, minmax(0, 1fr));
