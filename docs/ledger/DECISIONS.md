@@ -86,3 +86,80 @@ ADR-style. Status values: `assumed` \| `proposed` \| `confirmed` \| `superseded`
 - **Decision:** Because the working copy had no `.git`, initialize a new repo, tag `baseline-lamlab-copy` as the recoverable freeze of this copy, then work on `vita-origin/main-work`.  
 - **Rationale:** AGENTS §2.1 requires branch + tag; original LamLab remotes must never be used.  
 - **Consequences:** No LamLab commit history in this tree; baseline tag is the rollback point.
+
+## D-011: Procedural bottle geometry via LatheGeometry
+**Date:** 2026-12-24  
+**Context:** AGENTS v4 §20.3.2 requires optimized 3D models. Need to decide between external .glb files vs. procedural geometry for beverage bottles.
+
+**Decision:** Use procedural `LatheGeometry` generated from 2D bottle silhouettes.
+
+**Rationale:**
+- 240×384px cutout image → ~100 Vector2 profile points → LatheGeometry with 48-96 radial segments
+- Memory footprint: <10 KB geometry per model vs. 50-500 KB for typical external .glb files
+- Silhouette images serve dual purpose: 3D profile source + no-GPU fallback poster
+- Acceptable for rotationally symmetric beverage bottles (water, sports drinks)
+- Flexible: different silhouettes for water/electrolyte/juice without managing external model files
+
+**Alternatives considered:**
+- External GLB/glTF models: Higher fidelity, better for complex packaging, but larger file sizes and additional asset pipeline
+- Primitive shapes (cylinders): Too generic, lacks brand identity
+
+**Limitations:**
+- Only works for rotationally symmetric shapes
+- Juice cartons, asymmetric bottles or complex multi-material packaging would need external models
+
+**Review:** Assumed (default implementation). External models remain an option for future product designs.
+
+---
+
+## D-012: Static conceptual renders for Quality and Distribution chapters
+**Date:** 2026-12-24  
+**Context:** AGENTS v4 §20.3.1 specifies 7-chapter homepage sequence. Quality chapter should show filling/quality scene; Distribution should show bottles→cases→pallet grouping.
+
+**Decision:** Use static conceptual WebP images (`/liquid/filling.webp`, `/liquid/delivery.webp`) for these chapters instead of real-time 3D scenes.
+
+**Rationale:**
+- **Prevents fabricated claims:** AGENTS §2.2 prohibits claiming real facilities, certifications, or production parameters we haven't verified
+- **Maintains narrative:** Conceptual artwork allows isolated evaluation without real facility photography
+- **Resource prioritization:** 5/7 chapters use real-time 3D (71% coverage); remaining effort better spent on operational modules
+- **Approval dependency:** Real facility tours or accurate 3D equivalents require client coordination and approval
+
+**Alternatives considered:**
+- Generic 3D lab/factory: Risks implying real facility; violates §2.2 "never imply real facilities"
+- Skip chapters entirely: Breaks narrative flow
+- Wait for client photography: Blocks Phase 0 delivery
+
+**Trade-offs:**
+- Minor scene continuity break (3D → static → 3D)
+- Acceptable given prohibition on fabricated operational claims
+
+**Review:** Assumed (safe default). Can be upgraded to 3D with approved facility artwork or client-reviewed conceptual 3D models.
+
+---
+
+## D-013: Provisional color palette and product renders
+**Date:** 2026-12-24  
+**Context:** AGENTS §0 ownership mode permits provisional creative choices for demos. §2.2 requires client approval before public publication.
+
+**Decision:** Use provisional assets for isolated evaluation:
+- **Color palette:** Aqua (0x9de1ff), ocean blue, citrus (0xff9319) accents
+- **Product renders:** Conceptual bottle silhouettes at `/liquid/{water,electrolyte,juice,sport,citrus}.webp`
+- **Liquid materials:** Shader parameters (tint, refraction IOR, roughness) are creative defaults
+
+**Rationale:**
+- AGENTS §0: "do not wait for client answers on design choices; decide using defaults, record decision, proceed"
+- Enables functional 3D demonstration without blocking on artwork
+- Assets clearly labeled as provisional in documentation
+- Real product photography/approved artwork required before Gate 5 public publication
+
+**Alternatives considered:**
+- Wait for client artwork: Blocks all visual development and testing
+- Generic placeholders (gray boxes): Poor demo experience, doesn't showcase liquid design capability
+
+**Client approval required before:**
+- Public website publication (Gate 5)
+- Marketing materials
+- Any external-facing deployment
+
+**Review:** Assumed (provisional). Publication blocked until artwork approved per §2.2.
+
