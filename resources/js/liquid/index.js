@@ -97,7 +97,7 @@ if (journey) {
 }
 function bindImageFallbacks(root = document) {
     root.querySelectorAll(
-        '.bottle img,.waterline img,.delivery img,.production img,.invitation img,.desk-art,.family-portal-bottle,.moment-panel-bottle,.catalog-trio-bottle,.about-bottle,.detail-media-stage img',
+        '.bottle img,.waterline img,.delivery img,.production img,.invitation img,.desk-art,.family-portal-bottle,.moment-panel-bottle,.catalog-trio-bottle,.about-bottle,.detail-media-stage img,.shore-bottle-img',
     ).forEach((image) => {
         if (image.dataset.fallbackBound) return;
         image.dataset.fallbackBound = '1';
@@ -111,6 +111,100 @@ function bindImageFallbacks(root = document) {
     });
 }
 bindImageFallbacks();
+
+// Global Closing CTA & Editorial Footer — Scroll Parallax, Family Spotlight & Reveal
+const shoreFinale = document.querySelector('[data-shore-finale]');
+if (shoreFinale) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const familyTriggers = [...shoreFinale.querySelectorAll('[data-finale-trigger]')];
+    const vessels = [...shoreFinale.querySelectorAll('[data-finale-vessel]')];
+    const revealItems = [...shoreFinale.querySelectorAll('[data-shore-reveal]')];
+    let pinnedFamily = 'all';
+
+    function setFinaleFamily(family, pin = false) {
+        if (pin) pinnedFamily = family;
+        const active = family || pinnedFamily || 'all';
+        shoreFinale.dataset.activeFamily = active;
+        familyTriggers.forEach((btn) => {
+            const match = btn.dataset.finaleTrigger === active;
+            btn.classList.toggle('is-active', match);
+            btn.setAttribute('aria-pressed', String(match));
+        });
+    }
+
+    familyTriggers.forEach((btn) => {
+        btn.addEventListener('click', () => setFinaleFamily(btn.dataset.finaleTrigger, true));
+    });
+
+    vessels.forEach((vessel) => {
+        const fam = vessel.dataset.finaleVessel;
+        vessel.addEventListener('pointerenter', () => setFinaleFamily(fam, false));
+        vessel.addEventListener('focus', () => setFinaleFamily(fam, false));
+        vessel.addEventListener('pointerleave', () => setFinaleFamily(pinnedFamily, false));
+        vessel.addEventListener('blur', () => setFinaleFamily(pinnedFamily, false));
+    });
+
+    if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+        shoreFinale.classList.add('shore-js-ready');
+        const revealObserver = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-revealed');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+        );
+        revealItems.forEach((el) => revealObserver.observe(el));
+
+        let shoreVisible = false;
+        let rafId = 0;
+        const syncShoreScroll = () => {
+            rafId = 0;
+            if (!shoreVisible || reducedMotion.matches) return;
+            const rect = shoreFinale.getBoundingClientRect();
+            const vh = window.innerHeight || 1;
+            const raw = (vh - rect.top) / (vh + rect.height * 0.65);
+            const progress = Math.max(0, Math.min(1, raw));
+            shoreFinale.style.setProperty('--shore-progress', progress.toFixed(3));
+        };
+
+        const queueShoreScroll = () => {
+            if (!rafId && shoreVisible) rafId = requestAnimationFrame(syncShoreScroll);
+        };
+
+        new IntersectionObserver(
+            ([entry]) => {
+                shoreVisible = entry.isIntersecting;
+                if (shoreVisible) queueShoreScroll();
+            },
+            { rootMargin: '120px 0px' },
+        ).observe(shoreFinale);
+
+        window.addEventListener('scroll', queueShoreScroll, { passive: true });
+        window.addEventListener('resize', queueShoreScroll, { passive: true });
+
+        shoreFinale.addEventListener(
+            'pointermove',
+            (e) => {
+                if (reducedMotion.matches) return;
+                const rect = shoreFinale.getBoundingClientRect();
+                const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+                const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+                shoreFinale.style.setProperty('--shore-px', px.toFixed(3));
+                shoreFinale.style.setProperty('--shore-py', py.toFixed(3));
+            },
+            { passive: true },
+        );
+
+        shoreFinale.addEventListener('pointerleave', () => {
+            shoreFinale.style.setProperty('--shore-px', '0');
+            shoreFinale.style.setProperty('--shore-py', '0');
+        });
+    }
+}
 
 for (const form of document.querySelectorAll('[data-loading-form]')) {
     const button = form.querySelector('[data-loading-text]');
