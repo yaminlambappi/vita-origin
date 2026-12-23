@@ -222,3 +222,43 @@ All Phase 0 requirements from AGENTS §23 and §27 are fully implemented, docume
 ### 2026-12-22 · Step 0.4 reopened under v4 · active
 
 Plan from 618e631. Replace inherited thread visuals on public, login and admin shells. Use the existing published category, product, page, enquiry and lead records and existing policies. No schema changes. Add client artwork and a lazy WebGL timeline with accessible HTML, alternate renders and an admin-only preview. Verify motion, scroll, catalogue links, forms, viewport sizes, GPU failure and Pest on disposable MySQL. Risks include unapproved art, mobile GPU cost and inherited routes. Restrict concepts to isolated environments and authorized preview. Recover by reverting UI commits and rebuilding. Never restore the cross-project storage link.
+
+### 2026-12-23 · Public catalogue correction · in progress
+
+**Scope:** Part of 5.2 implementation - wire existing many-products-per-category records through to all public views
+
+**What changed (in progress):**
+- Modified `resources/views/storefront/inquiry.blade.php` (uncommitted)
+- Working on connecting product galleries and enquiry selection to public views
+- Maintaining liquid composition from earlier work
+
+**Commands run:**
+| Command | Exit | Notes |
+| --- | --- | --- |
+| (Work in progress - no commits yet) | - | Local changes detected |
+
+**Tests required:**
+- [ ] Isolated MySQL database verification
+- [ ] Admin uploads functionality
+- [ ] Missing file handling
+- [ ] Draft product filtering
+- [ ] Real browser navigation testing
+- [ ] Mobile form submission
+
+**Open risks:**
+- Lost uploads on database reseed
+- Inherited storage link dependencies
+- Unapproved sample data in views
+- No migration created (intentional - reusing existing schema)
+
+**Evidence pending:**
+- Screenshots of product catalogue with multiple products per category
+- Form submission test results
+- Navigation flow verification
+
+**Rollback plan:**
+- Revert UI commits to d1792df
+- Rebuild views without touching uploaded media originals
+
+**Next action:**
+Complete uncommitted inquiry form changes, test full catalogue flow, capture evidence, commit with proper documentation.

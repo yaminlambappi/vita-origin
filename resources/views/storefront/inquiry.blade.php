@@ -109,7 +109,7 @@
                 @if ($errors->any())
                     <p class="field-error" role="alert">{{ $errors->first() }}</p>
                 @endif
-                <button class="transmit" data-loading-text="Sending…"><span data-button-label>Send enquiry</span><i aria-hidden="true"></i></button>
+                <button type="submit" class="transmit" data-loading-text="Sending…"><span data-button-label>Send enquiry</span><i aria-hidden="true"></i></button>
             </form>
         @endif
     </x-storefront.correspondence>
