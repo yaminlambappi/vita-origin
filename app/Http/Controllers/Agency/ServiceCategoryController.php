@@ -61,6 +61,9 @@ class ServiceCategoryController extends Controller
 
     public function update(Request $request, ServiceCategory $service_category): RedirectResponse
     {
+        $request->merge([
+            'slug' => Str::slug((string) ($request->input('slug') ?: $request->input('name'))),
+        ]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'summary' => ['nullable', 'string', 'max:255'],

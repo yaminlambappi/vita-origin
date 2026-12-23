@@ -92,9 +92,25 @@
         </form>
 
         <x-slot:aside>
-            @if($hasPublishedFaqs)<a class="text-link" href="{{ route('storefront.faq') }}">Frequently asked questions</a>@endif
-            @include('storefront.partials.direct-contact')
-            @if($store->support_hours)<p>{{ $store->support_hours }}</p>@endif
+            <div class="correspondence-aside-panel">
+                <p class="eyebrow"><x-storefront.liquid-icon name="globe"/> Commercial &amp; Support Channels</p>
+                <div class="aside-cards">
+                    <div class="aside-card">
+                        <strong>Distributor &amp; Wholesale</strong>
+                        <p>Interested in stocking {{ $store->brand_name }} water, electrolyte drinks, or fruit juices in your territory?</p>
+                        <a class="text-link" href="{{ route('storefront.inquiry') }}">Open distributor application →</a>
+                    </div>
+                    <div class="aside-card">
+                        <strong>Batch &amp; Product Support</strong>
+                        <p>For questions about a specific bottle or case, include the product name and lot code printed on the label.</p>
+                        @if($hasPublishedFaqs)
+                            <a class="text-link" href="{{ route('storefront.faq') }}">Read frequently asked questions →</a>
+                        @endif
+                    </div>
+                </div>
+                @include('storefront.partials.direct-contact')
+                @if($store->support_hours)<p class="text-muted">{{ $store->support_hours }}</p>@endif
+            </div>
         </x-slot:aside>
     </x-storefront.correspondence>
 @endsection

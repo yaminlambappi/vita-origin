@@ -78,13 +78,17 @@ class ProjectInquiryController extends Controller
         }
 
         $messages = [
-            [config('storefront_launch.project_inquiries_to'), new ProjectLeadReceivedMail($lead)],
-            [$lead->email, new ProjectLeadAcknowledgementMail],
+            [config('storefront_launch.project_inquiries_to'), new ProjectLeadReceivedMail($lead), true],
+            [$lead->email, new ProjectLeadAcknowledgementMail, false],
         ];
 
-        foreach ($messages as [$recipient, $message]) {
+        foreach ($messages as [$recipient, $message, $queued]) {
             try {
-                Mail::to($recipient)->queue($message);
+                if ($queued) {
+                    Mail::to($recipient)->queue($message);
+                } else {
+                    Mail::to($recipient)->send($message);
+                }
             } catch (\Throwable $e) {
                 Log::error('Project inquiry email could not be queued', [
                     'lead' => $lead->id,

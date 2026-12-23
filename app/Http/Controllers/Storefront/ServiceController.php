@@ -18,10 +18,13 @@ class ServiceController extends Controller
         $categories = ServiceCategory::published()->orderBy('sort_order')
             ->with(['services' => fn ($q) => $q->published()->orderBy('sort_order')])
             ->get()
-            ->filter(fn ($category) => $category->services->isNotEmpty());
+            ->filter(fn ($category) => $category->services->isNotEmpty())
+            ->values();
 
-        $selection = $categories->firstWhere('slug', request()->query('family'));
-        $visible = $selection ? $categories->where('id', $selection->id) : $categories;
+        $familyParam = request()->query('family', request()->query('category'));
+        $selection = is_string($familyParam) ? $categories->firstWhere('slug', $familyParam) : null;
+        $visible = $selection ? $categories->where('id', $selection->id)->values() : $categories;
+        $art = app()->environment('local', 'testing') ? require base_path('client/vita-origin/design/chapters.php') : [];
         $copy = StudioSetting::publicCopy();
         $seo = Seo::make($copy['services_seo_title'], $copy['services_seo_description'])
             ->canonical(route('storefront.products.index'))
@@ -43,7 +46,7 @@ class ServiceController extends Controller
                 ],
             ]);
 
-        return view('storefront.services.index', compact('categories', 'selection', 'visible', 'seo'));
+        return view('storefront.services.index', compact('categories', 'selection', 'visible', 'art', 'seo'));
     }
 
     public function show(string $slug, GeneralSettings $store): RedirectResponse|View
@@ -95,6 +98,14 @@ class ServiceController extends Controller
             ]);
         }
 
-        return view('storefront.services.show', compact('service', 'seo'));
+        $relatedProducts = Service::published()
+            ->with('category')
+            ->whereKeyNot($service->id)
+            ->orderByRaw('CASE WHEN service_category_id = ? THEN 0 ELSE 1 END', [$service->service_category_id])
+            ->orderBy('sort_order')
+            ->take(3)
+            ->get();
+
+        return view('storefront.services.show', compact('service', 'seo', 'relatedProducts'));
     }
 }

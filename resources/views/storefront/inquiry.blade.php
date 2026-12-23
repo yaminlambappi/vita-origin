@@ -109,8 +109,29 @@
                 @if ($errors->any())
                     <p class="field-error" role="alert">{{ $errors->first() }}</p>
                 @endif
-                <button type="submit" class="transmit" data-loading-text="Sending…"><span data-button-label>Send enquiry</span><i aria-hidden="true"></i></button>
+                <button type="submit" class="transmit" data-loading-text="Sending…"><span data-button-label>Send enquiry</span><x-storefront.liquid-icon name="out"/></button>
             </form>
         @endif
+
+        <x-slot:aside>
+            <div class="correspondence-aside-panel">
+                <p class="eyebrow"><x-storefront.liquid-icon name="shield"/> Commercial Onboarding</p>
+                <div class="aside-cards">
+                    <div class="aside-card">
+                        <strong>01 · Territory &amp; Channel Review</strong>
+                        <p>Tell us about your distribution network, retail outlets, or hospitality operations and the beverage families you wish to stock.</p>
+                    </div>
+                    <div class="aside-card">
+                        <strong>02 · Written Commercial Terms</strong>
+                        <p>Pack sizes, case configurations, minimum order quantities, and wholesale pricing are confirmed in writing by our commercial team.</p>
+                    </div>
+                    <div class="aside-card">
+                        <strong>03 · QA-Released Dispatch</strong>
+                        <p>Every order is allocated from FEFO-managed, quality-released lots with full batch documentation.</p>
+                    </div>
+                </div>
+                @include('storefront.partials.direct-contact')
+            </div>
+        </x-slot:aside>
     </x-storefront.correspondence>
 @endsection

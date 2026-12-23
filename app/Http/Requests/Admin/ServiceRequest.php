@@ -41,7 +41,7 @@ class ServiceRequest extends FormRequest
 
     public function payload(): array
     {
-        $slug = $this->input('slug') ?: Str::slug($this->input('name'));
+        $slug = Str::slug((string) ($this->input('slug') ?: $this->input('name')));
         $base = $slug ?: 'service';
         $slug = $base;
         $i = 2;

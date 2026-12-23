@@ -95,9 +95,12 @@ if (journey) {
     if (journey.dataset.product) active.observe(journey);
     journey.querySelectorAll('[data-product]').forEach((item) => active.observe(item));
 }
-document
-    .querySelectorAll('.bottle img,.waterline img,.delivery img,.production img,.invitation img,.desk-art')
-    .forEach((image) => {
+function bindImageFallbacks(root = document) {
+    root.querySelectorAll(
+        '.bottle img,.waterline img,.delivery img,.production img,.invitation img,.desk-art,.family-portal-bottle,.moment-panel-bottle,.catalog-trio-bottle,.about-bottle,.detail-media-stage img',
+    ).forEach((image) => {
+        if (image.dataset.fallbackBound) return;
+        image.dataset.fallbackBound = '1';
         const fallback = () => {
             image.classList.remove('pack');
             image.classList.add('missing');
@@ -106,6 +109,8 @@ document
         if (image.complete && !image.naturalWidth) fallback();
         else image.addEventListener('error', fallback, { once: true });
     });
+}
+bindImageFallbacks();
 
 for (const form of document.querySelectorAll('[data-loading-form]')) {
     const button = form.querySelector('[data-loading-text]');
@@ -122,3 +127,148 @@ for (const form of document.querySelectorAll('[data-loading-form]')) {
     });
 }
 document.querySelector('[aria-invalid=true]')?.focus();
+
+// Homepage Section 03 — Dynamic Category Filtering
+const homeShowcase = document.querySelector('[data-home-showcase]');
+if (homeShowcase) {
+    const tabs = [...homeShowcase.querySelectorAll('[data-home-filter]')];
+    const cards = [...homeShowcase.querySelectorAll('[data-product-card]')];
+    const catalogLink = homeShowcase.querySelector('[data-home-catalog-link]');
+    const baseCatalogUrl = catalogLink?.getAttribute('href') || '/products';
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const family = tab.dataset.homeFilter;
+            tabs.forEach((t) => {
+                const active = t === tab;
+                t.setAttribute('aria-pressed', String(active));
+                if (active) t.setAttribute('aria-current', 'true');
+                else t.removeAttribute('aria-current');
+            });
+            let visibleIndex = 0;
+            cards.forEach((card) => {
+                const match = family === 'all' || card.dataset.family === family;
+                card.hidden = !match;
+                if (match) card.style.setProperty('--card-index', String(visibleIndex++));
+            });
+            if (catalogLink) {
+                catalogLink.href = family === 'all' ? baseCatalogUrl : `${baseCatalogUrl}?family=${encodeURIComponent(family)}`;
+            }
+        });
+    });
+}
+
+// Products Page — Asynchronous Category Switching & Browser History
+const catalogStage = document.querySelector('[data-catalog-stage]');
+const catalogHero = document.querySelector('[data-catalog-hero]');
+if (catalogStage && catalogHero) {
+    const navLinks = [...document.querySelectorAll('[data-catalog-nav] a[data-async-family]')];
+    const loadingEl = document.querySelector('[data-catalog-loading]');
+    const errorEl = document.querySelector('[data-catalog-error]');
+    const statusEl = document.querySelector('[data-catalog-status]');
+    const headlineEl = document.querySelector('[data-catalog-headline]');
+    const leadEl = document.querySelector('[data-catalog-lead]');
+    const bottles = [...document.querySelectorAll('[data-hero-bottle]')];
+    let lastRequestedUrl = window.location.href;
+    let activeController = null;
+
+    function syncHeroState(family, sourceLink) {
+        catalogHero.dataset.family = family || 'water';
+        if (sourceLink && headlineEl && sourceLink.dataset.familyTitle) {
+            headlineEl.innerHTML = sourceLink.dataset.familyTitle;
+        }
+        if (sourceLink && leadEl && sourceLink.dataset.familyLead) {
+            leadEl.textContent = sourceLink.dataset.familyLead;
+        }
+        navLinks.forEach((link) => {
+            if ((link.dataset.asyncFamily || '') === (family || '')) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+        bottles.forEach((bottle) => {
+            const active = !family || bottle.dataset.heroBottle === family;
+            bottle.classList.toggle('is-active', active);
+            bottle.classList.toggle('is-muted', !active);
+        });
+    }
+
+    async function loadCatalog(url, pushHistory = true) {
+        lastRequestedUrl = url;
+        activeController?.abort();
+        activeController = new AbortController();
+        const parsed = new URL(url, window.location.origin);
+        const family = parsed.searchParams.get('family') || '';
+        const matchingNav = navLinks.find((l) => (l.dataset.asyncFamily || '') === family);
+        syncHeroState(family, matchingNav);
+
+        if (errorEl) errorEl.hidden = true;
+        const timer = setTimeout(() => {
+            if (loadingEl) loadingEl.hidden = false;
+        }, 120);
+
+        try {
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: activeController.signal,
+            });
+            clearTimeout(timer);
+            if (!response.ok) throw new Error('Network error');
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const nextStage = doc.querySelector('[data-catalog-stage]');
+            const nextStatus = doc.querySelector('[data-catalog-status]');
+            if (nextStage) {
+                catalogStage.innerHTML = nextStage.innerHTML;
+                bindImageFallbacks(catalogStage);
+            }
+            if (nextStatus && statusEl) statusEl.innerHTML = nextStatus.innerHTML;
+            if (loadingEl) loadingEl.hidden = true;
+            if (pushHistory) window.history.pushState({ family }, '', url);
+        } catch (err) {
+            clearTimeout(timer);
+            if (err.name === 'AbortError') return;
+            if (loadingEl) loadingEl.hidden = true;
+            if (errorEl) errorEl.hidden = false;
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('a[data-async-family]');
+        if (!trigger || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        loadCatalog(trigger.href, true);
+    });
+
+    document.querySelector('[data-catalog-retry]')?.addEventListener('click', () => {
+        loadCatalog(lastRequestedUrl, false);
+    });
+
+    window.addEventListener('popstate', () => {
+        loadCatalog(window.location.href, false);
+    });
+}
+
+// Individual Product Page — Pack Format Variant Selector
+const variantPicker = document.querySelector('[data-variant-picker]');
+if (variantPicker) {
+    const pills = [...variantPicker.querySelectorAll('.variant-pill')];
+    const note = variantPicker.querySelector('[data-variant-note]');
+    const ctas = [...document.querySelectorAll('[data-variant-cta]')];
+    const baseUrl = variantPicker.dataset.baseUrl;
+
+    pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+            pills.forEach((p) => p.setAttribute('aria-checked', String(p === pill)));
+            if (note) note.textContent = pill.dataset.variantPack || '';
+            if (baseUrl) {
+                const url = new URL(baseUrl, window.location.origin);
+                url.searchParams.set('pack', pill.dataset.variantCode || '');
+                ctas.forEach((cta) => {
+                    cta.href = url.toString();
+                });
+            }
+        });
+    });
+}

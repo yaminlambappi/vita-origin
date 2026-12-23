@@ -22,7 +22,7 @@
             @foreach (array_pad($service->faqs ?? [], 3, ['q' => '', 'a' => '']) as $faq)
                 <div class="mb-2"><input class="form-control mb-2" name="faq_q[]" value="{{ $faq['q'] ?? '' }}" placeholder="Question"><textarea class="form-control" name="faq_a[]" rows="2" placeholder="Answer">{{ $faq['a'] ?? '' }}</textarea></div>
             @endforeach
-            <x-admin.catalog-media-fields :items="$service->mediaItems()" :title="$service->name ?? 'Service'" />
+            <x-admin.catalog-media-fields :items="$service->mediaItems()" :title="$service->name ?? 'Product'" :fallback-url="asset('liquid/' . $service->familySlug() . '.webp')" :fallback-label="($service->category?->name ?? 'Beverage') . ' studio bottle render'" />
             <div class="row">
                 <div class="col-md-3 mb-4"><label class="form-label">Order</label><input type="number" name="sort_order" class="form-control" value="{{ old('sort_order', $service->sort_order ?? 0) }}"></div>
                 <div class="col-md-3 mb-4 d-flex align-items-end"><label class="form-check"><input type="checkbox" class="form-check-input" name="is_published" value="1" @checked(old('is_published', $service->is_published))> Published</label></div>

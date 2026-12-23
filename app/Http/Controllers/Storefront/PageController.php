@@ -27,6 +27,13 @@ class PageController extends Controller
             ? \App\Models\PortfolioSkill::visible()->get()->groupBy('category')
             : collect();
         $profile = $slug === 'about' ? PortfolioProfile::query()->where('is_published', true)->first() : null;
+        $serviceCategories = $slug === 'about'
+            ? \App\Models\ServiceCategory::published()->orderBy('sort_order')
+                ->with(['services' => fn ($q) => $q->published()->orderBy('sort_order')])
+                ->get()
+                ->filter(fn ($category) => $category->services->isNotEmpty())
+                ->values()
+            : collect();
 
         $view = match ($slug) {
             'about' => 'storefront.pages.about',
@@ -34,6 +41,6 @@ class PageController extends Controller
             default => 'storefront.pages.show',
         };
 
-        return view($view, compact('page', 'seo', 'preview', 'studio', 'skills', 'profile'));
+        return view($view, compact('page', 'seo', 'preview', 'studio', 'skills', 'profile', 'serviceCategories'));
     }
 }

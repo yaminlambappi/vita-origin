@@ -35,7 +35,24 @@ class CatalogMedia
 
     public static function url(array $item): string
     {
-        return Storage::disk('public')->url($item['path']);
+        $path = ltrim((string) ($item['path'] ?? ''), '/');
+        if ($path === '') {
+            return '/img/logo.svg';
+        }
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+        if (str_starts_with($path, 'liquid/') || str_starts_with($path, 'img/')) {
+            return '/' . $path;
+        }
+        if (str_starts_with($path, 'storage/')) {
+            return '/' . $path;
+        }
+        if (config('filesystems.disks.public.driver') === 'local') {
+            return '/storage/' . $path;
+        }
+
+        return Storage::disk('public')->url($path);
     }
 
     public static function isVideo(array $item): bool

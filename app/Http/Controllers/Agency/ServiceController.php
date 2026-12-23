@@ -18,10 +18,18 @@ class ServiceController extends Controller
     public function index(Request $request)
     {
         if ($request->wantsJson()) {
-            return DataTables::eloquent(Service::query()->with('category:id,name'))
-                ->addColumn('service', fn (Service $service) => '<a href="' . route('services.edit', $service) . '" class="fw-bold text-gray-900 text-hover-primary">' . e($service->name) . '</a><div class="text-muted fs-7">' . e($service->category?->name) . '</div>')
+            return DataTables::eloquent(Service::query()->with('category:id,name,slug'))
+                ->addColumn('service', function (Service $service) {
+                    $thumb = $service->imageUrl() ?: asset('liquid/' . $service->familySlug() . '.webp');
+
+                    return '<div class="d-flex align-items-center gap-3">'
+                        . '<img src="' . e($thumb) . '" alt="" class="rounded" style="width:44px;height:44px;object-fit:contain;background:#0b1e32;padding:4px;border:1px solid #25435c;" onerror="this.src=\'/img/logo.svg\'">'
+                        . '<div><a href="' . route('services.edit', $service) . '" class="fw-bold text-gray-900 text-hover-primary">' . e($service->name) . '</a>'
+                        . '<div class="text-muted fs-7">' . e($service->category?->name) . ' · <code>' . e($service->slug) . '</code></div></div>'
+                        . '</div>';
+                })
                 ->addColumn('status', fn (Service $service) => $service->is_published ? '<span class="badge badge-light-success">Published</span>' : '<span class="badge badge-light-secondary">Draft</span>')
-                ->addColumn('action', fn (Service $service) => '<a href="' . route('services.edit', $service) . '" class="btn btn-light-primary btn-icon btn-sm"><i class="fa-solid fa-pen-to-square"></i></a>')
+                ->addColumn('action', fn (Service $service) => '<div class="d-flex gap-2"><a href="' . $service->url() . '" target="_blank" class="btn btn-light btn-icon btn-sm" title="View on storefront"><i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="' . route('services.edit', $service) . '" class="btn btn-light-primary btn-icon btn-sm" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a></div>')
                 ->filterColumn('service', fn ($query, $keyword) => $query->where('name', 'like', "%{$keyword}%"))
                 ->orderColumn('service', 'name $1')
                 ->rawColumns(['service', 'status', 'action'])

@@ -9,7 +9,7 @@ use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-class ProjectLeadAcknowledgementMail extends Mailable implements ShouldQueue
+class ProjectLeadAcknowledgementMail extends Mailable
 {
     use Queueable;
 
