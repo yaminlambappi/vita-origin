@@ -117,8 +117,12 @@ class DatabaseSeeder extends Seeder
                 'snapshot' => false,
                 'write_report' => false,
             ]);
-            $this->call(OperationsDemoSeeder::class);
-            $this->call(OperationsRolesSeeder::class);
+            if (! app()->runningUnitTests()) {
+                $this->call(VitaOriginServerContentSeeder::class);
+            } else {
+                $this->call(OperationsDemoSeeder::class);
+                $this->call(OperationsRolesSeeder::class);
+            }
         });
     }
 
