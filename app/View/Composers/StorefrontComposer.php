@@ -61,7 +61,11 @@ class StorefrontComposer
 
         $hasDemos = DemoGallery::clips() !== [];
         $hasInsights = config('storefront_launch.insights_enabled');
-        $hasServices = ServiceCategory::published()->whereHas('services', fn ($services) => $services->published())->exists();
+        $publishedFamilySlugs = ServiceCategory::published()
+            ->whereHas('services', fn ($services) => $services->published())
+            ->pluck('slug')
+            ->all();
+        $hasServices = $publishedFamilySlugs !== [];
         $hasOffers = StudioOffer::query()->where('is_published', true)->has('tiers')->exists();
         $hasPortfolio = PortfolioProfile::query()->where('is_published', true)->exists();
         $hasFaqs = Faq::published()->exists();
@@ -72,8 +76,18 @@ class StorefrontComposer
             }
         }
 
+        $rawCart = session('vita_cart', []);
+        $cartItemCount = collect($rawCart)->sum(fn ($row) => (int) ($row['pack_qty'] ?? $row['quantity'] ?? 0));
+        $activePartner = auth()->check() && \Illuminate\Support\Facades\Schema::hasTable('partners')
+            ? \App\Models\Partner::query()->where('user_id', auth()->id())->where('is_active', true)->first()
+            : null;
+
         return [
             'store' => $store,
+            'studio' => $studio,
+            'cartItemCount' => $cartItemCount,
+            'rawCartItems' => $rawCart,
+            'activePartner' => $activePartner,
             'seoDefaults' => app(SeoSettings::class),
             'integrations' => app(IntegrationSettings::class),
             'studioCopy' => $copy,
@@ -84,6 +98,7 @@ class StorefrontComposer
             'secondaryLinks' => $this->links($sections['secondary_links'] ?? [], $hiddenPaths),
             'footerLinks' => $this->links($sections['footer_links'] ?? [], $hiddenPaths),
             'hasPublishedServices' => $hasServices,
+            'publishedFamilySlugs' => $publishedFamilySlugs,
             'hasPublishedOffers' => $hasOffers,
             'hasPublishedFaqs' => $hasFaqs,
             'hasAssistantContent' => $hasServices || $hasOffers || $hasFaqs || filled($studio->intro) || filled($studio->assistant_knowledge),

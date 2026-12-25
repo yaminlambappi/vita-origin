@@ -20,6 +20,13 @@ class HomeController extends Controller
             ->get()
             ->filter(fn ($category) => $category->services->isNotEmpty());
         $art = require base_path('client/vita-origin/design/chapters.php');
+        if (! empty($studio->page_sections['home_chapters']) && is_array($studio->page_sections['home_chapters'])) {
+            foreach ($studio->page_sections['home_chapters'] as $family => $overrides) {
+                if (isset($art[$family]) && is_array($overrides)) {
+                    $art[$family] = array_replace($art[$family], array_filter($overrides, fn ($v) => $v !== null && $v !== ''));
+                }
+            }
+        }
         $chapters = $serviceCategories->whereIn('slug', array_keys($art))->values();
 
         $logo = Seo::organizationLogoUrl($store->logoUrl());

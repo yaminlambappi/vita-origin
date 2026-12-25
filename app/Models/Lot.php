@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lot extends Model
 {
@@ -29,5 +30,10 @@ class Lot extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Partner::class, 'supplier_id');
+    }
+
+    public function balances(): HasMany
+    {
+        return $this->hasMany(StockBalance::class);
     }
 }

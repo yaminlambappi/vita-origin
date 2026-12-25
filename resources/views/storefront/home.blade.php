@@ -163,7 +163,7 @@
                     <div class="origin-visual" data-reveal>
                         <div class="origin-vessel">
                             <div class="origin-liquid-aura" aria-hidden="true"></div>
-                            <img src="{{ asset('liquid/filling.webp') }}" width="960" height="640" loading="lazy" alt="Concept illustration of a filling line with laboratory glassware">
+                            <img src="{{ $studio->page_copy['home_filling_image'] ?? asset('liquid/filling.webp') }}" width="960" height="640" loading="lazy" alt="Concept illustration of a filling line with laboratory glassware">
                             <div class="origin-badge-strip">
                                 <span><x-storefront.liquid-icon name="shield"/> Quarantine-to-Release QA</span>
                                 <span><x-storefront.liquid-icon name="flask"/> Full Lot Genealogy</span>
@@ -175,28 +175,25 @@
                         <h2 id="origin-heading">Inside every <em>bottle.</em></h2>
                         <p class="lead">{{ $studio->intro }}</p>
 
+                        @php
+                            $originPillars = !empty($studio->page_sections['origin_pillars']) && is_array($studio->page_sections['origin_pillars'])
+                                ? $studio->page_sections['origin_pillars']
+                                : [
+                                    ['title' => 'Qualified Inputs & Receiving', 'body' => 'Source water, electrolytes, fruit ingredients, and packaging enter through controlled receiving and quarantine verification before line issue.'],
+                                    ['title' => 'Controlled Formulation & Filling', 'body' => 'Each beverage family is blended and bottled under version-locked batch sheets with continuous in-process checks and lot coding.'],
+                                    ['title' => 'Authorized Quality Release', 'body' => 'Finished goods remain in quarantine until laboratory inspection and authorized quality assurance release clear every batch for dispatch.'],
+                                ];
+                        @endphp
                         <ol class="origin-pillars">
-                            <li>
-                                <span class="origin-step-num">01</span>
-                                <div>
-                                    <h3>Qualified Inputs &amp; Receiving</h3>
-                                    <p>Source water, electrolytes, fruit ingredients, and packaging enter through controlled receiving and quarantine verification before line issue.</p>
-                                </div>
-                            </li>
-                            <li>
-                                <span class="origin-step-num">02</span>
-                                <div>
-                                    <h3>Controlled Formulation &amp; Filling</h3>
-                                    <p>Each beverage family is blended and bottled under version-locked batch sheets with continuous in-process checks and lot coding.</p>
-                                </div>
-                            </li>
-                            <li>
-                                <span class="origin-step-num">03</span>
-                                <div>
-                                    <h3>Authorized Quality Release</h3>
-                                    <p>Finished goods remain in quarantine until laboratory inspection and authorized quality assurance release clear every batch for dispatch.</p>
-                                </div>
-                            </li>
+                            @foreach($originPillars as $idx => $pillar)
+                                <li>
+                                    <span class="origin-step-num">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                    <div>
+                                        <h3>{{ $pillar['title'] ?? '' }}</h3>
+                                        <p>{{ $pillar['body'] ?? '' }}</p>
+                                    </div>
+                                </li>
+                            @endforeach
                         </ol>
 
                         <div class="origin-callout">

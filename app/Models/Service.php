@@ -90,7 +90,7 @@ class Service extends Model
 
     public function familySlug(): string
     {
-        $slug = $this->relationLoaded('category') ? $this->category?->slug : ($this->category?->slug ?? $this->icon);
+        $slug = ($this->relationLoaded('category') ? $this->category?->slug : null) ?? $this->icon;
 
         return in_array($slug, ['water', 'electrolyte', 'juice'], true) ? $slug : 'water';
     }

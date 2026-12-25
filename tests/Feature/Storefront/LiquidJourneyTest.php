@@ -29,9 +29,10 @@ it('keeps the design preview private in production while rendering beverage visu
     [$staff, $role] = staffWithRole();
     $this->actingAs($staff)->withSession(['role' => $role])->get($url)->assertUnauthorized();
     $this->actingAs(superAdmin())->get($url)->assertOk()->assertSee('DEMO')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    auth()->guard('web')->logout();
     app()->detectEnvironment(fn () => 'production');
     foreach (['/', '/products', '/products/drinking-water', '/login'] as $path) {
         $this->get($path)->assertOk()->assertSee('/liquid/water.webp');
     }
-    $this->get($url)->assertNotFound();
+    $this->actingAs(superAdmin())->get($url)->assertNotFound();
 });

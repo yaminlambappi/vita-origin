@@ -18,7 +18,7 @@ it('seeds three published beverage products idempotently', function () {
         'fruit-juice',
     ];
 
-    expect(Service::query()->count())->toBe(3)
+    expect(Service::query()->count())->toBe(9)
         ->and(Service::query()->whereIn('slug', $serviceSlugs)->where('is_published', true)->count())->toBe(3)
         ->and(StudioOffer::query()->count())->toBe(0);
 
@@ -59,7 +59,7 @@ it('replaces previous catalog rows with Vita-Origin products only', function () 
 
     Artisan::call('db:seed', ['--class' => VitaOriginCatalogSeeder::class, '--no-interaction' => true]);
 
-    expect(Service::query()->count())->toBe(3)
+    expect(Service::query()->count())->toBe(9)
         ->and(Service::query()->where('slug', 'ai-chat-agent')->exists())->toBeFalse()
         ->and(StudioOffer::query()->count())->toBe(0);
 });

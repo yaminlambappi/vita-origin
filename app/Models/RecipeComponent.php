@@ -25,4 +25,14 @@ class RecipeComponent extends Model
     {
         return $this->belongsTo(Item::class);
     }
+
+    public function recipeVersion(): BelongsTo
+    {
+        return $this->belongsTo(RecipeVersion::class);
+    }
+
+    public function uom(): BelongsTo
+    {
+        return $this->belongsTo(UnitOfMeasure::class, 'uom_id');
+    }
 }

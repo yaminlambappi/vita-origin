@@ -77,6 +77,22 @@ class ProjectInquiryController extends Controller
             return $success;
         }
 
+        if (\Illuminate\Support\Facades\Schema::hasTable('dealership_applications')) {
+            \App\Models\DealershipApplication::query()->create([
+                'reference' => app(\App\Domain\Shared\DocumentNumberGenerator::class)->next('dealership_application', 'DLA'),
+                'applicant_type' => str_contains(strtolower((string) $offerSlug), 'distributor') ? 'distributor' : 'dealer',
+                'applicant_name' => $lead->name,
+                'business_name' => $lead->company ?: ($lead->name . ' Trading'),
+                'contact_number' => $lead->phone ?: 'N/A',
+                'email' => strtolower($lead->email),
+                'business_address' => $lead->description,
+                'preferred_territory' => 'Bangladesh',
+                'product_categories' => $service ? [$service->familySlug()] : ['water', 'electrolyte', 'juice'],
+                'additional_info' => $lead->description,
+                'status' => 'submitted',
+            ]);
+        }
+
         $messages = [
             [config('storefront_launch.project_inquiries_to'), new ProjectLeadReceivedMail($lead), true],
             [$lead->email, new ProjectLeadAcknowledgementMail, false],

@@ -8,11 +8,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Warehouse extends Model
 {
-    protected $fillable = ['site_id', 'code', 'name', 'is_active'];
+    protected $fillable = [
+        'site_id', 'code', 'name', 'warehouse_type', 'address',
+        'manager_name', 'contact_phone', 'contact_email', 'is_active', 'is_default',
+    ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return [
+            'is_active' => 'boolean',
+            'is_default' => 'boolean',
+        ];
+    }
+
+    public function balances(): HasMany
+    {
+        return $this->hasMany(StockBalance::class);
     }
 
     public function site(): BelongsTo

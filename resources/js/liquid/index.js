@@ -335,18 +335,43 @@ if (catalogStage && catalogHero) {
     });
 }
 
-// Individual Product Page — Pack Format Variant Selector
+// Individual Product Page — Pack Format Variant Selector & Live B2C Pricing
 const variantPicker = document.querySelector('[data-variant-picker]');
 if (variantPicker) {
     const pills = [...variantPicker.querySelectorAll('.variant-pill')];
     const note = variantPicker.querySelector('[data-variant-note]');
     const ctas = [...document.querySelectorAll('[data-variant-cta]')];
     const baseUrl = variantPicker.dataset.baseUrl;
+    const basePrice = parseFloat(variantPicker.dataset.basePrice || '20');
+    const cartonUnits = parseInt(variantPicker.dataset.cartonUnits || '12', 10);
+    const caseUnits = parseInt(variantPicker.dataset.caseUnits || '24', 10);
+    const priceEl = variantPicker.querySelector('[data-detail-price]');
+    const unitEl = variantPicker.querySelector('[data-detail-price-unit]');
+    const varInput = variantPicker.querySelector('[data-detail-variant-input]');
+    const packSelect = variantPicker.querySelector('[data-detail-pack-select]');
+    const skuEl = variantPicker.querySelector('[data-detail-sku]');
+    const baseSku = skuEl ? skuEl.textContent.trim() : 'FG-SKU';
+
+    const updateDetailPricing = () => {
+        const vCode = varInput ? varInput.value : '500ml';
+        const factor = vCode === '250ml' ? 0.75 : (vCode === '330ml' ? 0.80 : (vCode === '1000ml' ? 1.75 : (vCode === '1500ml' ? 2.25 : 1.0)));
+        const pack = packSelect ? packSelect.value : 'bottle';
+        const mult = pack === 'carton' ? cartonUnits : (pack === 'case' ? caseUnits : 1);
+        const disc = pack === 'case' ? 0.95 : 1.0;
+        const unitPrice = Math.round(basePrice * factor * disc * 100) / 100;
+        const packPrice = (unitPrice * mult).toFixed(2);
+        if (priceEl) priceEl.textContent = 'BDT ' + packPrice;
+        if (unitEl) unitEl.textContent = pack === 'bottle' ? (' / ' + vCode + ' bottle') : (' / ' + pack + ' (' + mult + ' × ' + vCode + ')');
+        if (skuEl) skuEl.textContent = baseSku + '-' + vCode.toUpperCase();
+    };
 
     pills.forEach((pill) => {
         pill.addEventListener('click', () => {
             pills.forEach((p) => p.setAttribute('aria-checked', String(p === pill)));
             if (note) note.textContent = pill.dataset.variantPack || '';
+            if (varInput) varInput.value = pill.dataset.variantCode || '500ml';
+            if (pill.dataset.variantCode === 'pallet' && packSelect) packSelect.value = 'case';
+            updateDetailPricing();
             if (baseUrl) {
                 const url = new URL(baseUrl, window.location.origin);
                 url.searchParams.set('pack', pill.dataset.variantCode || '');
@@ -355,5 +380,24 @@ if (variantPicker) {
                 });
             }
         });
+    });
+
+    packSelect?.addEventListener('change', updateDetailPricing);
+}
+
+// Storefront Quick-Cart Drawer Toggle
+const cartDrawer = document.querySelector('[data-cart-drawer]');
+if (cartDrawer) {
+    document.querySelectorAll('[data-cart-drawer-toggle]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || window.location.pathname === '/order') return;
+            if (cartDrawer.hasAttribute('hidden')) {
+                e.preventDefault();
+                cartDrawer.removeAttribute('hidden');
+            }
+        });
+    });
+    cartDrawer.querySelector('[data-cart-drawer-close]')?.addEventListener('click', () => {
+        cartDrawer.setAttribute('hidden', 'hidden');
     });
 }

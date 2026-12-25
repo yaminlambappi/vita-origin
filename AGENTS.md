@@ -663,4 +663,38 @@ At every stop report the requested scope, completed IDs, files changed, commands
 **Service levels:** uptime expectations, RPO/RTO, support hours, training needs, go-live date and phasing priorities.
 **Documents to request:** sample invoices, delivery notes, stock cards, batch/production sheets, QC forms, supplier orders, price lists, current reports and Excel files.
 
-**End of Vita-Origin v3 instructions.**
+---
+
+## 29. Complete Admin Panel, CMS & Business ERP Implementation Directive (v5)
+
+### 29.1 Mandatory 10-Group Sidebar Menu Hierarchy
+1. **01 — Dashboard**: Business Overview
+2. **02 — Manage Website**: Home Page, About Page, Products Page, Dedicated Product Pages, Dealership Page, Contact Page, FAQ Page, Legal & Additional Pages, Navigation Management, Footer Management, Media Library, Global Website Settings
+3. **03 — Order Management**: All Orders, Customer Orders, Dealer Orders, Distributor Orders, Dealership Applications, Customers, Invoices, Payments, Returns & Refunds
+4. **04 — Inventory Management**: Inventory Overview, Product List, Add Product, Product Categories, Product Variants & Packaging, Stock In, Stock Out, Stock Transfers, Stock Adjustments, Batch & Expiry Tracking, Stock Movement History, Low Stock Alerts
+5. **05 — Warehouse Management**: Warehouse Overview, Warehouses, Raw Materials, Raw Material Categories, Suppliers, Purchase Orders, Goods Received, Dealers, Distributors, Warehouse Transfers, Damaged & Expired Stock
+6. **06 — Production Management**: Production Overview, Product Recipes / Bill of Materials, Production Planning, Production Orders, Production Batches, Material Consumption, Quality Control, Wastage & Rejection
+7. **07 — Delivery Management**: Pending Dispatch, Shipments, Delivery Tracking, Delivery Personnel, Delivery Zones, Completed Deliveries, Failed Deliveries
+8. **08 — Finance & Expenses**: Financial Overview, Sales Revenue, Payment Transactions, Accounts Receivable, Accounts Payable, Operational Expenses, Expense Categories, Production Costs
+9. **09 — Reports & Analytics**: Business Summary, Sales Report, Order Report, Stock Report, Stock Movement Report, Delivery Report, Dealer Report, Distributor Report, Supplier Report, Raw Materials Report, Procurement Report, Production Report, Expiry & Wastage Report, Costs Report, Profitability Report
+10. **10 — Administration**: Users, Roles & Permissions, Business Settings, Notification Settings, Activity & Audit Logs
+
+### 29.2 Page-Specific CMS & Media Rules
+- Every public-facing website page has a dedicated admin management screen under `02 — Manage Website` with section ordering matching the exact frontend top-to-bottom visual hierarchy.
+- Every image and video upload input across the application displays an instant local preview before form submission, supports replace/remove/cancel without destroying the existing asset before save, and manages alt text.
+- Centralized Media Library tracks usage references and prevents deletion of media used by published pages or business records.
+
+### 29.3 Integrated ERP & B2C/B2B Commerce Lifecycle Rules
+- **B2C Individual Customer Commerce**: Shoppable public product catalog (`/`, `/products`) and product detail pages (`/products/{slug}`) with live ERP retail pricing, stock availability badges (`PricingResolutionService`), bottle volume & packaging selectors (`Single Bottle`, `Carton`, `Case`), `Add to Cart` and `Buy Now` actions, navbar cart icon with live item-count badge + slide-over quick-cart drawer, full cart & guest/registered checkout (`/order`), duplicate-submission idempotency, order confirmation & tracking (`/track-order/{token}`), and customer account dashboard (`/register`, `/account`) with profile/address management, order history, one-click reorder, cancellation (releasing reserved stock), and return requests.
+- **B2B Dealer & Distributor Wholesale Commerce**: Public dealership application page (`/dealership`, `/start`), admin review & approval (`03 — Order Management → Dealership Applications`) generating a one-time secure activation link (`/dealer/activate/{token}` — never sending plaintext passwords), and a dedicated authenticated Wholesale Dealer Portal (`/dealer/dashboard`, `/portal`) with server-resolved wholesale/distributor pricing, carton/case conversions, MOQ enforcement (`24` bottles for dealers, `120` for distributors), atomic credit-limit locking (`SELECT ... FOR UPDATE`), multi-product bulk ordering, delivery tracking, invoices, and reordering.
+- **Inventory & Warehouse**: Auditable stock movement ledger (`StockLedger`), FEFO batch allocation, quarantine-to-release quality gate, multi-step warehouse transfers (`Requested → Approved → Dispatched → In Transit → Received → Completed`), and atomic stock reservation shared across B2C and B2B channels.
+- **Manufacturing & QC**: Versioned confidential BOMs, production planning with material shortage checks, batch execution with raw material consumption and genealogy, quality inspection disposition, and wastage/yield costing.
+- **Delivery & Finance**: Zone-based dispatch, delivery personnel/vehicle assignment, proof of delivery, failed delivery return-to-warehouse, sales/supplier invoices, partial payments, operational expenses, and 22 reconcilable reports with CSV/Excel/PDF export.
+
+### 29.4 Verified Architecture, Capabilities, Limitations & Maintenance Requirements
+- **Verified Architecture:** Modular Laravel 12 monolith with domain services (`StockLedger`, `StockTransferService`, `PurchaseOrderService`, `RecipeService`, `WorkOrderService`, `InspectionService`, `LotReleaseService`, `SalesOrderService`, `PricingResolutionService`, `RecallService`, `JournalService`, `FinancialReconciliationService`), `SpreadsheetExporter` (genuine OpenXML `.xlsx`, `.csv`, and DomPDF `.pdf`), `WebsiteCmsController` (page-specific editors with `CmsPageRevision` snapshots and `MediaAsset` usage tracking), `PublicOrderingController`, `CustomerAccountController`, and `DealerPortalController`.
+- **Verified Capabilities:** 10-group sidebar hierarchy (`01 — Dashboard` through `10 — Administration`), 16 operational ERP roles (`OperationsRolesSeeder`), Bangladesh operational defaults (`BDT`, `Asia/Dhaka`), instant image/video upload previews (`<x-admin.media-upload>` + global `FileReader` preview listener), 22 analytical reports, complete B2C & B2B commerce journeys, and 103 automated Pest tests (`900+` assertions) with `Model::preventLazyLoading` enabled.
+- **Known Limitations (Client Onboarding Inputs Required):** Per §§0.5 and 3, statutory VAT/tax rates, certified laboratory QC specification limits, proprietary beverage formulations/dosing, approved commercial price lists, live payment gateway credentials, and production SMTP/SMS drivers are configurable inputs (`client-data-required`) that must be entered by authorized client personnel during onboarding before live statutory or commercial use.
+- **Ongoing Maintenance:** Run migrations forward-only (`php artisan migrate --force`), sync route permissions after adding routes (`PermissionSyncService`), keep `Model::preventLazyLoading` active in non-production environments, and maintain strict infrastructure isolation from LamLab (`DEPLOYMENT_RUNBOOK.md`).
+
+**End of Vita-Origin v5 instructions.**

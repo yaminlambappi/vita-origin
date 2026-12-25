@@ -111,24 +111,42 @@
                 @endif
                 <button type="submit" class="transmit" data-loading-text="Sending…"><span data-button-label>Send enquiry</span><x-storefront.liquid-icon name="out"/></button>
             </form>
+
+            <div class="receipt-plate mt-6" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+                <div>
+                    <p class="eyebrow" style="margin:0">Wholesale Dealer &amp; Distributor Portal</p>
+                    <p style="margin:.2rem 0 0">Submit a formal dealership application with trade credentials or sign in to an approved dealer account.</p>
+                </div>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                    <a href="{{ route('storefront.dealership.index') }}" class="pill">Full Dealership Application <x-storefront.liquid-icon name="next"/></a>
+                    @auth
+                        <a href="{{ route('storefront.dealer.dashboard') }}" class="pill pill-ghost">Open Dealer Portal</a>
+                    @else
+                        <a href="{{ route('login') }}" class="pill pill-ghost">Existing Dealer Login</a>
+                    @endauth
+                </div>
+            </div>
         @endif
 
         <x-slot:aside>
             <div class="correspondence-aside-panel">
                 <p class="eyebrow"><x-storefront.liquid-icon name="shield"/> Commercial Onboarding</p>
+                @php
+                    $onboardingSteps = !empty($studio?->page_sections['dealership_onboarding']) && is_array($studio->page_sections['dealership_onboarding'])
+                        ? $studio->page_sections['dealership_onboarding']
+                        : [
+                            ['title' => '01 · Territory & Channel Review', 'body' => 'Tell us about your distribution network, retail outlets, or hospitality operations and the beverage families you wish to stock.'],
+                            ['title' => '02 · Written Commercial Terms', 'body' => 'Pack sizes, case configurations, minimum order quantities, and wholesale pricing are confirmed in writing by our commercial team.'],
+                            ['title' => '03 · QA-Released Dispatch', 'body' => 'Every order is allocated from FEFO-managed, quality-released lots with full batch documentation.'],
+                        ];
+                @endphp
                 <div class="aside-cards">
-                    <div class="aside-card">
-                        <strong>01 · Territory &amp; Channel Review</strong>
-                        <p>Tell us about your distribution network, retail outlets, or hospitality operations and the beverage families you wish to stock.</p>
-                    </div>
-                    <div class="aside-card">
-                        <strong>02 · Written Commercial Terms</strong>
-                        <p>Pack sizes, case configurations, minimum order quantities, and wholesale pricing are confirmed in writing by our commercial team.</p>
-                    </div>
-                    <div class="aside-card">
-                        <strong>03 · QA-Released Dispatch</strong>
-                        <p>Every order is allocated from FEFO-managed, quality-released lots with full batch documentation.</p>
-                    </div>
+                    @foreach($onboardingSteps as $step)
+                        <div class="aside-card">
+                            <strong>{{ $step['title'] ?? '' }}</strong>
+                            <p>{{ $step['body'] ?? '' }}</p>
+                        </div>
+                    @endforeach
                 </div>
                 @include('storefront.partials.direct-contact')
             </div>

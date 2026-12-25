@@ -20,7 +20,7 @@
         <div class="container-page about-hero-grid">
             <div class="about-hero-copy" data-reveal>
                 <p class="eyebrow"><x-storefront.liquid-icon name="waves"/> About {{ $store->brand_name }}</p>
-                <h1 id="about-hero-title">Crafted for <em>pure vitality.</em></h1>
+                <h1 id="about-hero-title">{!! !empty($page->sections['hero_headline']) ? e($page->sections['hero_headline']) : 'Crafted for <em>pure vitality.</em>' !!}</h1>
                 <p class="lead">
                     {{ $page->summary ?: ($studio?->hero_body ?: 'Vita-Origin produces packaged drinking water, electrolyte drinks, and fruit juice for wholesale, retail, and hospitality partners.') }}
                 </p>
@@ -49,7 +49,7 @@
                 <header class="about-studio-note" data-reveal>
                     <p class="eyebrow"><x-storefront.liquid-icon name="droplet"/> Brand Identity &amp; Purpose</p>
                     <h2 id="studio">{{ $page->title ?: 'Our story' }} — <em>clarity first.</em></h2>
-                    <p class="lead">Every bottle we produce is guided by operational discipline, transparent product information, and dependable supply for our commercial partners.</p>
+                    <p class="lead">{{ !empty($page->sections['story_lead']) ? $page->sections['story_lead'] : 'Every bottle we produce is guided by operational discipline, transparent product information, and dependable supply for our commercial partners.' }}</p>
                 </header>
                 <div class="about-editorial-spread" data-reveal>
                     <div class="prose-vita-origin about-manuscript" data-reading-body>
@@ -124,13 +124,13 @@
                 <div class="origin-visual" data-reveal>
                     <div class="origin-vessel">
                         <div class="origin-liquid-aura" aria-hidden="true"></div>
-                        <img src="{{ asset('liquid/filling.webp') }}" width="960" height="640" loading="lazy" alt="Illustration of beverage treatment tank, laboratory glassware, and filling line">
+                        <img src="{{ $page->sections['quality_image_url'] ?? asset('liquid/filling.webp') }}" width="960" height="640" loading="lazy" alt="Illustration of beverage treatment tank, laboratory glassware, and filling line">
                     </div>
                 </div>
                 <div class="origin-narrative" data-reveal>
                     <p class="eyebrow"><x-storefront.liquid-icon name="flask"/> Manufacturing &amp; Quality Philosophy</p>
                     <h2 id="about-quality-heading">Controlled from input to <em>release.</em></h2>
-                    <p class="lead">Quality assurance at {{ $store->brand_name }} is built into the operational workflow rather than treated as an afterthought.</p>
+                    <p class="lead">{{ !empty($page->sections['quality_lead']) ? $page->sections['quality_lead'] : ('Quality assurance at ' . $store->brand_name . ' is built into the operational workflow rather than treated as an afterthought.') }}</p>
                     <ol class="origin-pillars">
                         <li>
                             <span class="origin-step-num">01</span>
@@ -164,7 +164,7 @@
         <div class="container-page">
             <header class="section-editorial-head" data-reveal>
                 <p class="eyebrow"><x-storefront.liquid-icon name="spark"/> Business Vision &amp; Values</p>
-                <h2 id="values-heading">Built on commercial <em>trust.</em></h2>
+                <h2 id="values-heading">{!! !empty($page->sections['values_headline']) ? e($page->sections['values_headline']) : 'Built on commercial <em>trust.</em>' !!}</h2>
             </header>
             <div class="values-grid">
                 <article class="value-card" data-reveal>

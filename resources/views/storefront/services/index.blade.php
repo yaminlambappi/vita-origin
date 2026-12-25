@@ -15,6 +15,8 @@
                 <h1 id="catalog-title" data-catalog-headline>
                     @if($selection)
                         {{ $selection->name }} <em>range.</em>
+                    @elseif(!empty($studioCopy['services_title']) && $studioCopy['services_title'] !== 'Our products')
+                        {{ $studioCopy['services_title'] }}
                     @else
                         Our <em>products.</em>
                     @endif
@@ -22,6 +24,8 @@
                 <p class="lead" data-catalog-lead>
                     @if($selection && $selection->summary)
                         {{ $selection->summary }}
+                    @elseif(!empty($studioCopy['services_lead']))
+                        {{ $studioCopy['services_lead'] }}
                     @else
                         Explore our packaged drinking water, electrolyte drinks, and fruit juices — each family crafted under strict batch control and released by quality assurance before distribution.
                     @endif
@@ -51,6 +55,20 @@
                             </a>
                         @endforeach
                     </nav>
+                    <form method="GET" action="{{ route('storefront.products.index') }}" style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+                        @if($selection)<input type="hidden" name="family" value="{{ $selection->slug }}">@endif
+                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search beverages by name or flavor…" aria-label="Search products" class="input" style="max-width:280px;padding:.45rem .8rem;font-size:.88rem">
+                        <select name="sort" aria-label="Sort products" class="input" style="max-width:190px;padding:.45rem .8rem;font-size:.88rem">
+                            <option value="featured" @selected(request('sort', 'featured') === 'featured')>Sort: Featured</option>
+                            <option value="price_asc" @selected(request('sort') === 'price_asc')>Price: Low to High</option>
+                            <option value="price_desc" @selected(request('sort') === 'price_desc')>Price: High to Low</option>
+                            <option value="name" @selected(request('sort') === 'name')>Name: A to Z</option>
+                        </select>
+                        <button type="submit" class="pill pill-ghost" style="padding:.45rem .9rem;font-size:.85rem">Filter</button>
+                        @if(request()->filled('q') || request()->filled('sort'))
+                            <a href="{{ route('storefront.products.index', $selection ? ['family' => $selection->slug] : []) }}" class="pill pill-ghost" style="padding:.45rem .9rem;font-size:.85rem">Reset</a>
+                        @endif
+                    </form>
                 </div>
             </div>
 

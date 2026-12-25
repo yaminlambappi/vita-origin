@@ -11,6 +11,8 @@ use App\Models\SalesInvoice;
 use App\Models\SalesInvoiceLine;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderLine;
+use App\Models\SalesReturn;
+use App\Models\SalesReturnLine;
 use App\Models\Shipment;
 use App\Models\ShipmentLine;
 use App\Models\StockReservation;
@@ -80,20 +82,24 @@ class SalesOrderService
         });
     }
 
-    public function confirmAndReserve(SalesOrder $order, int $warehouseId, int $userId): SalesOrder
+    public function confirmAndReserve(SalesOrder $order, int $warehouseId, ?int $userId = null): SalesOrder
     {
         return DB::transaction(function () use ($order, $warehouseId, $userId) {
             $locked = SalesOrder::query()->with('lines')->whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== 'draft') {
-                throw new RuntimeException('Only draft sales orders can be confirmed.');
+            if (! in_array($locked->status, ['draft', 'pending'], true)) {
+                throw new RuntimeException('Only draft or pending sales orders can be confirmed.');
             }
 
             foreach ($locked->lines as $line) {
                 $remaining = $this->decimal($line->qty_ordered);
-                // FEFO: pick earliest expiry among released lots.
+                // FEFO: pick earliest expiry among released, non-expired lots.
                 $lots = Lot::query()
                     ->where('item_id', $line->item_id)
                     ->where('status', StockStatus::RELEASED)
+                    ->where(function ($q) {
+                        $q->whereNull('expires_on')
+                            ->orWhereDate('expires_on', '>=', now()->toDateString());
+                    })
                     ->orderByRaw('expires_on IS NULL, expires_on ASC')
                     ->lockForUpdate()
                     ->get();
@@ -129,6 +135,42 @@ class SalesOrderService
             }
 
             $locked->status = 'confirmed';
+            $locked->warehouse_id = $locked->warehouse_id ?: $warehouseId;
+            $locked->confirmed_by = $userId;
+            $locked->confirmed_at = now();
+            $locked->save();
+
+            return $locked->fresh('lines');
+        });
+    }
+
+    public function cancel(SalesOrder $order, ?int $userId = null, ?string $reason = null): SalesOrder
+    {
+        return DB::transaction(function () use ($order, $userId, $reason) {
+            $locked = SalesOrder::query()->with('lines')->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if (in_array($locked->status, ['dispatched', 'delivered', 'completed', 'cancelled'], true)) {
+                throw new RuntimeException('Cannot cancel an order in status ' . $locked->status . '.');
+            }
+
+            foreach ($locked->lines as $line) {
+                $reservations = StockReservation::query()
+                    ->where('reference_type', SalesOrderLine::class)
+                    ->where('reference_id', $line->id)
+                    ->where('status', 'active')
+                    ->lockForUpdate()
+                    ->get();
+
+                foreach ($reservations as $res) {
+                    $this->ledger->releaseReservation($res, $userId);
+                }
+
+                $line->qty_reserved = '0.000000';
+                $line->save();
+            }
+
+            $locked->status = 'cancelled';
+            $locked->cancelled_at = now();
+            $locked->cancellation_reason = $reason ?? 'Order cancelled';
             $locked->save();
 
             return $locked->fresh('lines');
@@ -184,6 +226,9 @@ class SalesOrderService
                 $lot = Lot::query()->lockForUpdate()->findOrFail($incoming['lot_id']);
                 if ($lot->status !== StockStatus::RELEASED) {
                     throw new RuntimeException('Only released, non-blocked lots may be dispatched.');
+                }
+                if ($lot->expires_on && $lot->expires_on->lt(now()->startOfDay())) {
+                    throw new RuntimeException('Expired lot cannot be dispatched.');
                 }
                 if ((int) $lot->item_id !== (int) $line->item_id) {
                     throw new InvalidArgumentException('Lot/item mismatch on dispatch.');
@@ -291,14 +336,25 @@ class SalesOrderService
                 'sales_order_id' => $locked->id,
                 'customer_id' => $locked->customer_id,
                 'status' => 'posted',
+                'payment_status' => 'unpaid',
                 'currency_code' => $locked->currency_code,
                 'subtotal' => $subtotal,
                 'tax_total' => '0.00', // tax rules blocked until client confirmation
                 'grand_total' => $subtotal,
+                'paid_amount' => '0.00',
+                'balance_due' => $subtotal,
                 'invoice_date' => now()->toDateString(),
                 'created_by' => $userId,
                 'idempotency_key' => $idempotencyKey,
             ]);
+
+            if ($locked->customer_id) {
+                $partner = \App\Models\Partner::query()->whereKey($locked->customer_id)->lockForUpdate()->first();
+                if ($partner) {
+                    $partner->outstanding_balance = bcadd((string) $partner->outstanding_balance, $subtotal, 2);
+                    $partner->save();
+                }
+            }
 
             foreach ($locked->lines as $line) {
                 if (bccomp((string) $line->qty_dispatched, '0', 6) <= 0) {
@@ -316,6 +372,193 @@ class SalesOrderService
             }
 
             return $invoice;
+        });
+    }
+
+    public function recordPayment(SalesOrder $order, array $data): \App\Models\PaymentTransaction
+    {
+        if (! empty($data['idempotency_key'])) {
+            $existing = \App\Models\PaymentTransaction::query()->where('idempotency_key', $data['idempotency_key'])->first();
+            if ($existing) {
+                return $existing;
+            }
+        }
+
+        return DB::transaction(function () use ($order, $data) {
+            $locked = SalesOrder::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $amount = number_format((float) $data['amount'], 2, '.', '');
+            if (bccomp($amount, '0', 2) <= 0) {
+                throw new InvalidArgumentException('Payment amount must be positive.');
+            }
+
+            $invoice = isset($data['sales_invoice_id'])
+                ? SalesInvoice::query()->whereKey($data['sales_invoice_id'])->lockForUpdate()->first()
+                : SalesInvoice::query()->where('sales_order_id', $locked->id)->lockForUpdate()->first();
+
+            $payment = \App\Models\PaymentTransaction::query()->create([
+                'number' => $this->numbers->next('payment', 'PAY'),
+                'transaction_type' => 'customer_receipt',
+                'partner_id' => $locked->customer_id,
+                'sales_order_id' => $locked->id,
+                'sales_invoice_id' => $invoice?->id,
+                'amount' => $amount,
+                'currency_code' => $locked->currency_code ?: 'BDT',
+                'payment_method' => $data['payment_method'] ?? ($locked->payment_method ?: 'cash'),
+                'reference_number' => $data['reference_number'] ?? null,
+                'payment_date' => $data['payment_date'] ?? now()->toDateString(),
+                'status' => 'completed',
+                'notes' => $data['notes'] ?? null,
+                'recorded_by' => $data['recorded_by'] ?? null,
+                'idempotency_key' => $data['idempotency_key'] ?? null,
+            ]);
+
+            $locked->paid_total = bcadd((string) $locked->paid_total, $amount, 2);
+            $orderTarget = bccomp((string) $locked->grand_total, '0', 2) > 0
+                ? (string) $locked->grand_total
+                : (string) ($invoice?->grand_total ?? '0.00');
+            if (bccomp($orderTarget, '0', 2) > 0) {
+                $locked->payment_status = bccomp((string) $locked->paid_total, $orderTarget, 2) >= 0 ? 'paid' : 'partially_paid';
+            } else {
+                $locked->payment_status = 'paid';
+            }
+            $locked->save();
+
+            if ($invoice) {
+                $invoice->paid_amount = bcadd((string) $invoice->paid_amount, $amount, 2);
+                $due = bcsub((string) $invoice->grand_total, (string) $invoice->paid_amount, 2);
+                $invoice->balance_due = bccomp($due, '0', 2) > 0 ? $due : '0.00';
+                $invoice->payment_status = bccomp($invoice->balance_due, '0', 2) <= 0 ? 'paid' : 'partially_paid';
+                $invoice->save();
+            }
+
+            if ($locked->customer_id) {
+                $partner = \App\Models\Partner::query()->whereKey($locked->customer_id)->lockForUpdate()->first();
+                if ($partner) {
+                    $nextOut = bcsub((string) $partner->outstanding_balance, $amount, 2);
+                    $partner->outstanding_balance = bccomp($nextOut, '0', 2) > 0 ? $nextOut : '0.00';
+                    $partner->save();
+                }
+            }
+
+            return $payment;
+        });
+    }
+
+    public function processReturn(SalesOrder $order, array $data): SalesReturn
+    {
+        if (! empty($data['idempotency_key'])) {
+            $existing = SalesReturn::query()->where('idempotency_key', $data['idempotency_key'])->first();
+            if ($existing) {
+                return $existing->load('lines');
+            }
+        }
+
+        return DB::transaction(function () use ($order, $data) {
+            $locked = SalesOrder::query()->with('lines')->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $warehouseId = (int) ($data['warehouse_id'] ?? $locked->warehouse_id);
+            $invoice = SalesInvoice::query()->where('sales_order_id', $locked->id)->lockForUpdate()->first();
+
+            $returnDoc = SalesReturn::query()->create([
+                'number' => $this->numbers->next('sales_return', 'RET'),
+                'sales_order_id' => $locked->id,
+                'sales_invoice_id' => $invoice?->id,
+                'customer_id' => $locked->customer_id,
+                'warehouse_id' => $warehouseId,
+                'status' => 'completed',
+                'condition_status' => $data['condition_status'] ?? 'restockable',
+                'resolution_type' => $data['resolution_type'] ?? 'credit_note',
+                'total_amount' => '0.00',
+                'reason' => $data['reason'] ?? 'Customer return',
+                'inspection_notes' => $data['inspection_notes'] ?? null,
+                'requested_by' => $data['user_id'] ?? null,
+                'approved_by' => $data['user_id'] ?? null,
+                'inspected_by' => $data['user_id'] ?? null,
+                'return_date' => $data['return_date'] ?? now()->toDateString(),
+                'idempotency_key' => $data['idempotency_key'] ?? null,
+            ]);
+
+            $totalReturnAmount = '0.00';
+
+            foreach ($data['lines'] as $lineInput) {
+                $orderLine = $locked->lines->firstWhere('id', (int) ($lineInput['sales_order_line_id'] ?? 0))
+                    ?? $locked->lines->firstWhere('item_id', (int) $lineInput['item_id']);
+                $qty = $this->decimal($lineInput['qty_returned']);
+                $condition = $lineInput['condition'] ?? 'good';
+                $unitPrice = (string) ($lineInput['unit_price'] ?? $orderLine?->unit_price ?? '0.00');
+                $lineTotal = bcmul($qty, $unitPrice, 2);
+                $totalReturnAmount = bcadd($totalReturnAmount, $lineTotal, 2);
+
+                $isRestockable = $condition === 'good';
+                $stockStatus = match ($condition) {
+                    'good' => StockStatus::RELEASED,
+                    'expired' => StockStatus::EXPIRED,
+                    default => StockStatus::DAMAGED,
+                };
+
+                $item = Item::query()->findOrFail($lineInput['item_id']);
+                $uomId = $orderLine?->uom_id ?? $item->base_uom_id;
+
+                SalesReturnLine::query()->create([
+                    'sales_return_id' => $returnDoc->id,
+                    'sales_order_line_id' => $orderLine?->id,
+                    'item_id' => $item->id,
+                    'lot_id' => $lineInput['lot_id'] ?? null,
+                    'uom_id' => $uomId,
+                    'qty_returned' => $qty,
+                    'qty_restocked' => $isRestockable ? $qty : '0.000000',
+                    'qty_written_off' => $isRestockable ? '0.000000' : $qty,
+                    'unit_price' => $unitPrice,
+                    'line_total' => $lineTotal,
+                    'condition' => $condition,
+                ]);
+
+                $this->ledger->post([
+                    'movement_type' => 'receipt',
+                    'item_id' => $item->id,
+                    'lot_id' => $lineInput['lot_id'] ?? null,
+                    'warehouse_id' => $warehouseId,
+                    'uom_id' => $uomId,
+                    'quantity' => $qty,
+                    'stock_status' => $stockStatus,
+                    'reference_type' => SalesReturn::class,
+                    'reference_id' => $returnDoc->id,
+                    'created_by' => $data['user_id'] ?? null,
+                    'idempotency_key' => 'ret-' . $returnDoc->id . '-item-' . $item->id . '-' . ($lineInput['lot_id'] ?? 'nolot'),
+                    'reason' => 'Sales return ' . $returnDoc->number . ' (' . $condition . ')',
+                ]);
+
+                if ($orderLine) {
+                    $orderLine->qty_returned = bcadd((string) $orderLine->qty_returned, $qty, 6);
+                    $orderLine->save();
+                }
+            }
+
+            $returnDoc->total_amount = $totalReturnAmount;
+            $returnDoc->save();
+
+            $allReturned = $locked->lines->every(fn (SalesOrderLine $l) => bccomp((string) $l->qty_returned, (string) $l->qty_dispatched, 6) >= 0 && bccomp((string) $l->qty_dispatched, '0', 6) > 0);
+            $locked->status = $allReturned ? 'returned' : 'partially_returned';
+            if (($data['resolution_type'] ?? 'credit_note') === 'refund') {
+                $locked->payment_status = $allReturned ? 'refunded' : 'partially_refunded';
+            }
+            $locked->save();
+
+            if ($invoice) {
+                $nextDue = bcsub((string) $invoice->balance_due, $totalReturnAmount, 2);
+                $invoice->balance_due = bccomp($nextDue, '0', 2) > 0 ? $nextDue : '0.00';
+                $invoice->save();
+            }
+
+            if ($locked->customer_id) {
+                $partner = \App\Models\Partner::query()->whereKey($locked->customer_id)->lockForUpdate()->first();
+                if ($partner) {
+                    $nextOut = bcsub((string) $partner->outstanding_balance, $totalReturnAmount, 2);
+                    $partner->outstanding_balance = bccomp($nextOut, '0', 2) > 0 ? $nextOut : '0.00';
+                    $partner->save();
+                }
+            }
+
+            return $returnDoc->load('lines');
         });
     }
 

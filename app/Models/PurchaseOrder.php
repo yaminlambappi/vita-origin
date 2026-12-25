@@ -12,7 +12,8 @@ class PurchaseOrder extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'number', 'organization_id', 'site_id', 'supplier_id', 'status', 'currency_code',
+        'number', 'organization_id', 'site_id', 'supplier_id', 'status', 'payment_status',
+        'currency_code', 'subtotal', 'tax_total', 'grand_total', 'paid_total',
         'order_date', 'expected_date', 'requested_by', 'approved_by', 'approved_at',
         'idempotency_key', 'notes',
     ];
@@ -23,7 +24,21 @@ class PurchaseOrder extends Model
             'order_date' => 'date',
             'expected_date' => 'date',
             'approved_at' => 'datetime',
+            'subtotal' => 'decimal:2',
+            'tax_total' => 'decimal:2',
+            'grand_total' => 'decimal:2',
+            'paid_total' => 'decimal:2',
         ];
+    }
+
+    public function supplierInvoices(): HasMany
+    {
+        return $this->hasMany(SupplierInvoice::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(PaymentTransaction::class);
     }
 
     public function organization(): BelongsTo

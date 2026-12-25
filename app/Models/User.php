@@ -140,7 +140,7 @@ class User extends Authenticatable
 
     public function getPhotoUrlAttribute()
     {
-        return FileUploadService::getFileUrl($this->photo);
+        return FileUploadService::getFileUrl($this->attributes['photo'] ?? null);
     }
 
     public function getNameWithUseridAttribute()

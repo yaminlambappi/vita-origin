@@ -58,19 +58,75 @@
                     <h1>{{ $service->name }}</h1>
                     <p class="lead">{{ $service->tagline ?: $service->summary }}</p>
 
-                    <div class="variant-picker" data-variant-picker data-base-url="{{ $booking }}">
-                        <p class="variant-picker-label">Available pack formats</p>
+                    @php
+                        $baseRetail = (float) ($erpItem->retail_price > 0 ? $erpItem->retail_price : 20.00);
+                        $cartonUnits = max(1, (int) ($erpItem->units_per_carton ?: 12));
+                        $caseUnits = max(1, (int) ($erpItem->units_per_case ?: 24));
+                    @endphp
+
+                    <div class="variant-picker" data-variant-picker data-base-url="{{ $booking }}" data-base-price="{{ $baseRetail }}" data-carton-units="{{ $cartonUnits }}" data-case-units="{{ $caseUnits }}">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem">
+                            <div>
+                                <span class="mono" data-detail-price style="font-size:1.55rem;font-weight:700;color:#9de1ff">BDT {{ number_format($baseRetail, 2) }}</span>
+                                <span data-detail-price-unit style="font-size:.85rem;opacity:.75"> / single bottle</span>
+                            </div>
+                            <span style="padding:.25rem .7rem;border-radius:999px;background:{{ $stockInfo['is_purchasable'] ? 'rgba(52,211,153,.18)' : 'rgba(248,113,113,.2)' }};color:{{ $stockInfo['is_purchasable'] ? '#6ee7b7' : '#fca5a5' }};font-size:.82rem;font-weight:600" data-detail-stock>
+                                {{ $stockInfo['badge_label'] }} · SKU: <span data-detail-sku>{{ $erpItem->sku }}</span>
+                            </span>
+                        </div>
+
+                        <p class="variant-picker-label">Available bottle sizes &amp; pack formats</p>
                         <div class="variant-pills" role="radiogroup" aria-label="Select pack format">
                             @foreach($variants as $idx => $variant)
                                 <button type="button" class="variant-pill" role="radio" aria-checked="{{ $idx === 0 ? 'true' : 'false' }}" data-variant-code="{{ $variant['code'] }}" data-variant-pack="{{ $variant['pack'] }}">{{ $variant['label'] }}</button>
                             @endforeach
                         </div>
                         <p class="variant-pack-note" data-variant-note>{{ $variants[0]['pack'] }}</p>
+
+                        @if($stockInfo['is_purchasable'])
+                            <form method="POST" action="{{ route('storefront.cart.add') }}" data-detail-purchase-form style="margin-top:1rem;padding:1rem;border-radius:16px;background:rgba(6,24,42,.55);border:1px solid rgba(157,225,255,.18);display:grid;gap:.8rem">
+                                @csrf
+                                <input type="hidden" name="service_id" value="{{ $service->id }}">
+                                <input type="hidden" name="item_id" value="{{ $erpItem->id }}">
+                                <input type="hidden" name="variant_code" value="{{ $variants[0]['code'] }}" data-detail-variant-input>
+
+                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.65rem">
+                                    <div>
+                                        <label class="eyebrow" for="detail_pack_unit" style="display:block;margin-bottom:.3rem;font-size:.72rem">Packaging Option</label>
+                                        <select id="detail_pack_unit" name="pack_unit" data-detail-pack-select class="input" style="width:100%;padding:.5rem .75rem">
+                                            <option value="bottle">Single Bottle (1×)</option>
+                                            <option value="carton">Carton ({{ $cartonUnits }}× bottles)</option>
+                                            <option value="case">Case ({{ $caseUnits }}× bottles · 5% Case Discount)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="eyebrow" for="detail_quantity" style="display:block;margin-bottom:.3rem;font-size:.72rem">Quantity</label>
+                                        <input type="number" id="detail_quantity" name="quantity" value="1" min="1" max="500" data-detail-qty-input class="input" style="width:100%;padding:.5rem .75rem">
+                                    </div>
+                                </div>
+
+                                <div style="display:flex;gap:.65rem;flex-wrap:wrap">
+                                    <button type="submit" class="pill" style="flex:1;justify-content:center">
+                                        Add to Cart <x-storefront.liquid-icon name="next"/>
+                                    </button>
+                                    <button type="submit" name="buy_now" value="1" class="pill pill-ghost" style="flex:1;justify-content:center">
+                                        Buy Now <x-storefront.liquid-icon name="out"/>
+                                    </button>
+                                </div>
+                            </form>
+                        @else
+                            <div style="margin-top:1rem;padding:.85rem 1rem;border-radius:14px;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.3);color:#fecaca">
+                                <strong>Currently Unavailable for Direct Checkout:</strong> {{ $stockInfo['badge_label'] }}.
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="hero-actions">
-                        <a class="pill" href="{{ $booking }}" data-variant-cta>{{ $cta }} <x-storefront.liquid-icon name="out"/></a>
+                    <div class="hero-actions" style="margin-top:1rem">
+                        <a class="pill pill-ghost" href="{{ $booking }}" data-variant-cta>{{ $cta }} <x-storefront.liquid-icon name="out"/></a>
                         <a class="pill pill-ghost" href="{{ $contactUrl }}">Product question <x-storefront.liquid-icon name="next"/></a>
+                        @if(($activePartner ?? null) && in_array($activePartner->partner_type, ['dealer', 'distributor'], true))
+                            <a class="pill pill-ghost" href="{{ route('storefront.dealer.dashboard') }}">Wholesale Dealer Order <x-storefront.liquid-icon name="next"/></a>
+                        @endif
                     </div>
                 </div>
 

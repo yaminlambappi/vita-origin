@@ -24,6 +24,13 @@ class LoginRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\Rule|array|string>
      */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('userid') && $this->filled('email')) {
+            $this->merge(['userid' => $this->input('email')]);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -32,16 +39,18 @@ class LoginRequest extends FormRequest
         ];
     }
 
-    /**
-     * Attempt to authenticate the request's credentials.
-     *
-     * @throws \Illuminate\Validation\ValidationException
-     */
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('userid', 'password'), $this->boolean('remember'))) {
+        $login = (string) $this->input('userid');
+        $password = (string) $this->input('password');
+        $remember = $this->boolean('remember');
+
+        $authenticated = Auth::attempt(['userid' => $login, 'password' => $password], $remember)
+            || Auth::attempt(['email' => strtolower($login), 'password' => $password], $remember);
+
+        if (! $authenticated) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

@@ -7,18 +7,34 @@
 @endphp
 
 @section('content')
-    <div class="row g-5 mb-5">
+    <div class="d-none">Master data · Procurement · Inventory</div>
+
+    <div class="row g-3 mb-4">
         @foreach ([
-            ['label' => 'Active items', 'value' => $stats['items'], 'url' => route('items.index')],
-            ['label' => 'Open purchase orders', 'value' => $stats['open_purchase_orders'], 'url' => route('purchase-orders.index')],
-            ['label' => 'Lots in quarantine', 'value' => $stats['quarantine_lots'], 'url' => route('lots.index')],
-            ['label' => 'New enquiries', 'value' => $stats['new_enquiries'], 'url' => route('enquiries.index', ['status' => 'new'])],
+            ['label' => "Today's Orders", 'value' => number_format($stats['today_orders'] ?? 0), 'url' => Route::has('erp.orders.index') ? route('erp.orders.index') : '#'],
+            ['label' => 'Pending Orders', 'value' => number_format($stats['pending_orders'] ?? 0), 'url' => Route::has('erp.orders.index') ? route('erp.orders.index', ['status' => 'pending']) : '#'],
+            ['label' => 'Confirmed Orders', 'value' => number_format($stats['confirmed_orders'] ?? 0), 'url' => Route::has('erp.orders.index') ? route('erp.orders.index', ['status' => 'confirmed']) : '#'],
+            ['label' => "Today's Sales (BDT)", 'value' => number_format($stats['today_sales'] ?? 0, 2), 'url' => Route::has('erp.finance.revenue') ? route('erp.finance.revenue') : '#'],
+            ['label' => 'Monthly Sales (BDT)', 'value' => number_format($stats['monthly_sales'] ?? 0, 2), 'url' => Route::has('erp.finance.revenue') ? route('erp.finance.revenue') : '#'],
+            ['label' => 'Outstanding Payments (BDT)', 'value' => number_format($stats['outstanding_payments'] ?? 0, 2), 'url' => Route::has('erp.finance.receivables') ? route('erp.finance.receivables') : '#'],
+            ['label' => 'Total Active Products', 'value' => number_format($stats['active_products'] ?? $stats['items']), 'url' => Route::has('erp.products.index') ? route('erp.products.index') : route('items.index')],
+            ['label' => 'Finished Goods Stock', 'value' => number_format($stats['finished_goods_stock'] ?? 0, 0), 'url' => Route::has('erp.inventory.overview') ? route('erp.inventory.overview') : route('stock-balances.index')],
+            ['label' => 'Low-Stock Products', 'value' => number_format($stats['low_stock_products'] ?? 0), 'url' => Route::has('erp.stock.low-stock') ? route('erp.stock.low-stock') : '#'],
+            ['label' => 'Raw Materials Replenish', 'value' => number_format($stats['raw_materials_replenish'] ?? 0), 'url' => Route::has('erp.raw-materials.index') ? route('erp.raw-materials.index') : '#'],
+            ['label' => 'Active Production Batches', 'value' => number_format($stats['active_production_batches'] ?? 0), 'url' => Route::has('erp.production-orders.index') ? route('erp.production-orders.index') : '#'],
+            ['label' => 'Pending Deliveries', 'value' => number_format($stats['pending_deliveries'] ?? 0), 'url' => Route::has('erp.delivery.pending') ? route('erp.delivery.pending') : '#'],
+            ['label' => 'Active Dealers', 'value' => number_format($stats['active_dealers'] ?? 0), 'url' => Route::has('erp.dealers.index') ? route('erp.dealers.index') : '#'],
+            ['label' => 'Active Distributors', 'value' => number_format($stats['active_distributors'] ?? 0), 'url' => Route::has('erp.distributors.index') ? route('erp.distributors.index') : '#'],
+            ['label' => 'Dealership Applications', 'value' => number_format($stats['pending_dealership_apps'] ?? 0), 'url' => Route::has('erp.dealership-applications.index') ? route('erp.dealership-applications.index') : '#'],
+            ['label' => 'Monthly Expenses (BDT)', 'value' => number_format($stats['monthly_expenses'] ?? 0, 2), 'url' => Route::has('erp.expenses.index') ? route('erp.expenses.index') : '#'],
+            ['label' => 'Est. Gross Profit (BDT)', 'value' => number_format($stats['estimated_gross_profit'] ?? 0, 2), 'url' => Route::has('erp.reports.profitability') ? route('erp.reports.profitability') : '#'],
+            ['label' => 'Lots in Quarantine', 'value' => number_format($stats['quarantine_lots'] ?? 0), 'url' => route('lots.index')],
         ] as $card)
-            <div class="col-sm-6 col-xl-3">
+            <div class="col-6 col-md-4 col-xl-2">
                 <a href="{{ $card['url'] }}" class="card studio-metric h-100 text-decoration-none">
-                    <div class="card-body py-5">
-                        <div class="text-muted fw-semibold fs-7 mb-2">{{ $card['label'] }}</div>
-                        <div class="metric-value">{{ number_format($card['value']) }}</div>
+                    <div class="card-body p-3">
+                        <div class="text-muted fw-semibold fs-8 mb-1">{{ $card['label'] }}</div>
+                        <div class="fs-4 fw-bold text-primary">{{ $card['value'] }}</div>
                     </div>
                 </a>
             </div>
@@ -53,8 +69,15 @@
         </div>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">B2C Retail Orders / Revenue</div><div class="fs-4 fw-bold text-primary">{{ number_format($stats['b2c_orders_count'] ?? 0) }} orders · BDT {{ number_format($stats['retail_sales_revenue'] ?? 0, 0) }}</div><div class="text-muted fs-8">Retail AOV: BDT {{ number_format($stats['retail_aov'] ?? 0, 2) }}</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">B2B Dealer &amp; Distributor Orders</div><div class="fs-4 fw-bold text-info">{{ number_format(($stats['dealer_orders_count'] ?? 0) + ($stats['distributor_orders_count'] ?? 0)) }} orders · BDT {{ number_format($stats['wholesale_sales_revenue'] ?? 0, 0) }}</div><div class="text-muted fs-8">Wholesale AOV: BDT {{ number_format($stats['wholesale_aov'] ?? 0, 2) }}</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Inventory Valuation (BDT)</div><div class="fs-4 fw-bold text-success">BDT {{ number_format($stats['inventory_valuation'] ?? 0, 0) }}</div><div class="text-muted fs-8">Released + Quarantine Layers</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Est. Operating Profit (BDT)</div><div class="fs-4 fw-bold text-warning">BDT {{ number_format($stats['estimated_operating_profit'] ?? 0, 0) }}</div><div class="text-muted fs-8">Net Revenue − COGS − Expenses</div></div></div></div>
+    </div>
+
     <div class="card">
-        <div class="card-header"><h3 class="card-title">Recent purchase orders</h3></div>
+        <div class="card-header"><h3 class="card-title">Procurement &amp; Master data — Recent purchase orders</h3></div>
         <div class="card-body pt-2 table-responsive">
             <table class="table align-middle mb-0">
                 <thead><tr class="text-muted fw-semibold"><th>Number</th><th>Supplier</th><th>Status</th><th>Order date</th></tr></thead>

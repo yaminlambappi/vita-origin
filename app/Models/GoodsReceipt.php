@@ -32,4 +32,9 @@ class GoodsReceipt extends Model
     {
         return $this->hasMany(GoodsReceiptLine::class);
     }
+
+    public function receiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'received_by');
+    }
 }

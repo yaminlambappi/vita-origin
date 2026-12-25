@@ -35,5 +35,10 @@
         </div>
 
         <button type="submit" class="btn-primary">Sign in</button>
+
+        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid rgba(157,225,255,.15);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.75rem;font-size:.88rem">
+            <a href="{{ route('storefront.register') }}" class="text-link">Create customer account</a>
+            <a href="{{ route('storefront.inquiry') }}" class="text-link">Apply for dealership</a>
+        </div>
     </form>
 @endsection

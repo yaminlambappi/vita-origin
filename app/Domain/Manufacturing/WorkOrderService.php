@@ -272,8 +272,30 @@ class WorkOrderService
                 );
             }
 
-            $wo->completed_qty = bcadd((string) $wo->completed_qty, $good, 6);
+            $matCost = '0.00';
+            $pkgCost = '0.00';
+            foreach ($wo->issues as $iss) {
+                $issItem = Item::query()->find($iss->item_id);
+                $unitCost = (string) ($issItem?->cost_price ?? '0.00');
+                $lineCost = bcmul((string) $iss->quantity, $unitCost, 2);
+                if ($issItem?->item_type === 'packaging') {
+                    $pkgCost = bcadd($pkgCost, $lineCost, 2);
+                } else {
+                    $matCost = bcadd($matCost, $lineCost, 2);
+                }
+            }
+            $overhead = (string) ($wo->overhead_cost ?? '0.00');
+            $totalCost = bcadd(bcadd($matCost, $pkgCost, 2), $overhead, 2);
+            $nextCompleted = bcadd((string) $wo->completed_qty, $good, 6);
+            $unitCostVal = bccomp($nextCompleted, '0', 6) > 0 ? bcdiv($totalCost, $nextCompleted, 4) : '0.0000';
+
+            $wo->batch_number = $data['lot_number'];
+            $wo->completed_qty = $nextCompleted;
             $wo->scrap_qty = bcadd((string) $wo->scrap_qty, $reject, 6);
+            $wo->material_cost = $matCost;
+            $wo->packaging_cost = $pkgCost;
+            $wo->total_production_cost = $totalCost;
+            $wo->unit_production_cost = $unitCostVal;
             $wo->status = 'completed';
             $wo->completed_at = now();
             $wo->save();

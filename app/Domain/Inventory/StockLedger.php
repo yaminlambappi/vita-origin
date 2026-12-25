@@ -285,6 +285,19 @@ class StockLedger
         });
     }
 
+    public function onHand(int $itemId, int $warehouseId, ?int $lotId = null, string $status = StockStatus::RELEASED, ?int $binId = null): string
+    {
+        $balance = StockBalance::query()
+            ->where('item_id', $itemId)
+            ->where('warehouse_id', $warehouseId)
+            ->where('stock_status', $status)
+            ->when($lotId === null, fn ($q) => $q->whereNull('lot_id'), fn ($q) => $q->where('lot_id', $lotId))
+            ->when($binId === null, fn ($q) => $q->whereNull('bin_id'), fn ($q) => $q->where('bin_id', $binId))
+            ->first();
+
+        return $balance ? (string) $balance->on_hand : '0.000000';
+    }
+
     public function available(int $itemId, int $warehouseId, ?int $lotId = null, ?int $binId = null, string $status = StockStatus::RELEASED): string
     {
         $balance = StockBalance::query()

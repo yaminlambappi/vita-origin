@@ -61,6 +61,32 @@ class LeftNav extends Component
                         $sub_menus->push($sub_menu);
                     }
                 }
+
+                if (str_contains($menu->title, 'Manage Website') && $user->is_superuser) {
+                    $existingTitles = $sub_menus->pluck('title')->map(fn ($t) => strtolower($t))->all();
+                    try {
+                        $extraPages = \App\Models\Page::query()
+                            ->whereNotIn('slug', ['about'])
+                            ->orderBy('sort_order')
+                            ->get(['id', 'title', 'slug']);
+                        foreach ($extraPages as $p) {
+                            $label = 'Page: ' . $p->title;
+                            if (! in_array(strtolower($label), $existingTitles, true)) {
+                                $dynamicMenu = new Menu([
+                                    'title' => $label,
+                                    'route_name' => null,
+                                    'menu_order' => 90,
+                                    'parent_menu_id' => $menu->id,
+                                    'is_active' => 1,
+                                ]);
+                                $dynamicMenu->menu_url = '/admin/cms/pages/' . $p->slug;
+                                $sub_menus->push($dynamicMenu);
+                            }
+                        }
+                    } catch (\Throwable) {
+                    }
+                }
+
                 $menu->sub_menus = $sub_menus;
             }
         }

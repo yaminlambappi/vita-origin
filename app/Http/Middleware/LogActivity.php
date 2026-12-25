@@ -31,6 +31,10 @@ class LogActivity
         }
 
         $role = session()->has('role') ? session()->get('role')->title : 'n/a';
+        $excludedKeys = array_merge(
+            ['password', 'password_confirmation', 'current_password', 'password_current', '_token', '_method', 'file', 'images', 'cover', 'og_image', 'image', 'logo'],
+            array_keys($request->allFiles())
+        );
 
         activity($request->method())
             ->withProperties([
@@ -42,7 +46,7 @@ class LogActivity
                     'name' => $staff ? $staff->name_with_userid : 'Guest',
                     'role' => $role,
                 ],
-                'form_data' => $request->except(['password', 'password_confirmation', 'current_password', 'password_current', '_token', '_method', 'file', 'images', 'cover', 'og_image', 'image', 'logo']),
+                'form_data' => $request->except($excludedKeys),
             ])
             ->log($request->fullUrl());
 

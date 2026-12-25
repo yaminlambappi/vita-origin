@@ -15,9 +15,33 @@ class ServiceController extends Controller
 {
     public function index()
     {
+        $search = trim((string) request()->query('q', ''));
+        $sort = (string) request()->query('sort', 'featured');
+        $pricingSvc = app(\App\Domain\Sales\PricingResolutionService::class);
+
         $categories = ServiceCategory::published()->orderBy('sort_order')
-            ->with(['services' => fn ($q) => $q->published()->orderBy('sort_order')])
+            ->with(['services' => function ($q) use ($search) {
+                $q->published()->orderBy('sort_order');
+                if ($search !== '') {
+                    $term = '%' . $search . '%';
+                    $q->where(fn ($sub) => $sub->where('name', 'like', $term)->orWhere('summary', 'like', $term)->orWhere('tagline', 'like', $term));
+                }
+            }])
             ->get()
+            ->map(function ($cat) use ($sort, $pricingSvc) {
+                if ($sort === 'name') {
+                    $cat->setRelation('services', $cat->services->sortBy('name')->values());
+                } elseif (in_array($sort, ['price_asc', 'price_desc'], true)) {
+                    $sorted = $cat->services->sortBy(
+                        fn ($s) => (float) $pricingSvc->resolveItemForService($s)->retail_price,
+                        SORT_REGULAR,
+                        $sort === 'price_desc'
+                    )->values();
+                    $cat->setRelation('services', $sorted);
+                }
+
+                return $cat;
+            })
             ->filter(fn ($category) => $category->services->isNotEmpty())
             ->values();
 
@@ -98,6 +122,13 @@ class ServiceController extends Controller
             ]);
         }
 
+        $pricingSvc = app(\App\Domain\Sales\PricingResolutionService::class);
+        $erpItem = $pricingSvc->resolveItemForService($service);
+        $stockInfo = $pricingSvc->availableStockForItem($erpItem);
+        $deliveryZones = \Illuminate\Support\Facades\Schema::hasTable('delivery_zones')
+            ? \App\Models\DeliveryZone::query()->where('is_active', true)->orderBy('delivery_charge')->get()
+            : collect();
+
         $relatedProducts = Service::published()
             ->with('category')
             ->whereKeyNot($service->id)
@@ -106,6 +137,6 @@ class ServiceController extends Controller
             ->take(3)
             ->get();
 
-        return view('storefront.services.show', compact('service', 'seo', 'relatedProducts'));
+        return view('storefront.services.show', compact('service', 'seo', 'relatedProducts', 'erpItem', 'stockInfo', 'deliveryZones'));
     }
 }

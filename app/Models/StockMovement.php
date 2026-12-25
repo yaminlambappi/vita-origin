@@ -35,4 +35,14 @@ class StockMovement extends Model
     {
         return $this->belongsTo(Warehouse::class);
     }
+
+    public function uom(): BelongsTo
+    {
+        return $this->belongsTo(UnitOfMeasure::class, 'uom_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
 }

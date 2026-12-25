@@ -163,3 +163,17 @@ ADR-style. Status values: `assumed` \| `proposed` \| `confirmed` \| `superseded`
 
 **Review:** Assumed (provisional). Publication blocked until artwork approved per §2.2.
 
+---
+
+## D-014: Bangladesh operational defaults and unified ERP + Page-Specific CMS architecture
+**Date:** 2026-12-25  
+**State:** assumed  
+**Context:** Transformation of the Vita-Origin admin panel into a complete 10-module beverage manufacturing and distribution ERP and page-specific CMS while preserving the public 3D liquid storefront.
+
+**Decision:**
+- **Currency & Timezone Defaults:** Use `BDT` (`৳`) as the default base currency and `Asia/Dhaka` as the default business timezone, configurable via `BusinessConfiguration` (`10 — Administration → Business Settings`).
+- **3-Channel Pricing & Ordering:** Every sellable beverage item supports `retail_price` (direct customers), `wholesale_price` (approved dealers), and `distributor_price` (approved distributors), with carton/case UOM conversions.
+- **Page-Specific CMS with Revision Snapshots:** Each public page (`Home Page`, `About Page`, `Products Page`, `Dealership Page`, `Contact Page`, `Navigation`, `Footer`) has a dedicated submenu editor ordered top-to-bottom to match the storefront layout and saves a `CmsPageRevision` snapshot before every update.
+- **Strict Lot, Expiry & QA Controls:** Finished batches enter `quarantine` upon production output and require `InspectionService` / `LotReleaseService` QA release before allocation. `SalesOrderService::confirmAndReserve` and `dispatch` strictly reject expired or non-released lots.
+
+

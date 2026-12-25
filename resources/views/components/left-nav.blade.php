@@ -41,7 +41,25 @@
                     data-kt-menu="true" data-kt-menu-expand="false">
 
                     @php
-                        $routeName = request()->route()?->getName();
+                        $rawRouteName = request()->route()?->getName();
+                        $routeAliases = [
+                            'erp.orders.show' => 'erp.orders.index',
+                            'erp.orders.create' => 'erp.orders.index',
+                            'erp.products.edit' => 'erp.products.index',
+                            'services.create' => 'services.index',
+                            'services.edit' => 'services.index',
+                            'pages.create' => 'pages.index',
+                            'pages.edit' => 'pages.index',
+                            'faqs.create' => 'faqs.index',
+                            'faqs.edit' => 'faqs.index',
+                            'purchase-orders.create' => 'purchase-orders.index',
+                            'purchase-orders.show' => 'purchase-orders.index',
+                            'lots.show' => 'lots.index',
+                            'users.create' => 'users.index',
+                            'users.edit' => 'users.index',
+                            'user-roles.config' => 'user-roles.index',
+                        ];
+                        $routeName = $routeAliases[$rawRouteName] ?? $rawRouteName;
                         $currentGroup = $menus->first(fn ($menu) => $routeName && ($menu->route_name === $routeName || $menu->sub_menus->contains('route_name', $routeName)));
                         $mainSlug = $currentGroup ? Str::slug($currentGroup->title, '_') : Str::slug($mm ?? '', '_');
                         $currentChild = $currentGroup?->sub_menus->firstWhere('route_name', $routeName);

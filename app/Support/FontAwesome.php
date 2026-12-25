@@ -10,7 +10,21 @@ class FontAwesome
      * @var array<string, string>
      */
     private const MENU = [
-        'element-11' => 'fa-solid fa-grid-2',
+        'element-11' => 'fa-solid fa-gauge-high',
+        'dashboard' => 'fa-solid fa-gauge-high',
+        'website' => 'fa-solid fa-globe',
+        'some-files' => 'fa-solid fa-globe',
+        'orders' => 'fa-solid fa-cart-shopping',
+        'inventory' => 'fa-solid fa-boxes-stacked',
+        'parcel' => 'fa-solid fa-boxes-stacked',
+        'warehouse' => 'fa-solid fa-warehouse',
+        'cube-2' => 'fa-solid fa-warehouse',
+        'purchase' => 'fa-solid fa-file-invoice-dollar',
+        'production' => 'fa-solid fa-industry',
+        'delivery' => 'fa-solid fa-truck-fast',
+        'finance' => 'fa-solid fa-coins',
+        'reports' => 'fa-solid fa-chart-line',
+        'admin' => 'fa-solid fa-sliders',
         'code' => 'fa-solid fa-code',
         'message-text-2' => 'fa-solid fa-messages',
         'notepad-edit' => 'fa-solid fa-pen-to-square',

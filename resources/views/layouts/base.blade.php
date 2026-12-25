@@ -76,7 +76,25 @@
                                 <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
                                     <h1 class="page-heading d-flex text-gray-900 fw-bold fs-3 flex-column justify-content-center my-0">
                                         {{ $last_item['title'] }}</h1>
-
+                                    @if (count($breadcrumb) > 1)
+                                        <nav aria-label="Breadcrumb">
+                                            <ol class="breadcrumb erp-breadcrumb-trail fw-semibold fs-7 my-0 pt-1">
+                                                <li class="breadcrumb-item text-muted">
+                                                    <a href="{{ route('dashboard') }}" class="text-muted text-hover-primary">ERP</a>
+                                                </li>
+                                                @foreach ($breadcrumb as $bIdx => $bItem)
+                                                    <li class="breadcrumb-item"><span class="bullet bg-gray-500 w-5px h-2px"></span></li>
+                                                    <li class="breadcrumb-item {{ $bIdx === count($breadcrumb) - 1 ? 'text-gray-900' : 'text-muted' }}">
+                                                        @if (!empty($bItem['url']) && $bIdx < count($breadcrumb) - 1)
+                                                            <a href="{{ $bItem['url'] }}" class="text-muted text-hover-primary">{{ $bItem['title'] }}</a>
+                                                        @else
+                                                            {{ $bItem['title'] }}
+                                                        @endif
+                                                    </li>
+                                                @endforeach
+                                            </ol>
+                                        </nav>
+                                    @endif
                                 </div>
 
                                 <div class="">
@@ -234,6 +252,105 @@
             alert("Failed to copy: " + error);
         });
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        function fmtSize(b) {
+            if (!b) return '0 B';
+            const k = 1024, s = ['B', 'KB', 'MB', 'GB'], i = Math.floor(Math.log(b) / Math.log(k));
+            return (b / Math.pow(k, i)).toFixed(1) + ' ' + s[i];
+        }
+        document.querySelectorAll('[data-instant-media-widget]').forEach(function (w) {
+            const inp = w.querySelector('[data-instant-media-input]'),
+                sImg = w.querySelector('[data-media-staged-img]'),
+                sVid = w.querySelector('[data-media-staged-video]'),
+                ex = w.querySelector('[data-media-existing-preview]'),
+                emp = w.querySelector('[data-media-empty-state]'),
+                bdg = w.querySelector('[data-media-staged-badge]'),
+                meta = w.querySelector('[data-media-file-meta]'),
+                can = w.querySelector('[data-media-cancel-replace]'),
+                defMeta = meta ? meta.textContent.trim() : '';
+            if (!inp) return;
+            function reset() {
+                inp.value = '';
+                if (sImg) { sImg.src = ''; sImg.classList.add('d-none'); }
+                if (sVid) { sVid.src = ''; sVid.classList.add('d-none'); }
+                if (ex) ex.classList.remove('d-none');
+                if (emp) emp.classList.remove('d-none');
+                if (bdg) bdg.classList.add('d-none');
+                if (can) can.classList.add('d-none');
+                if (meta) meta.textContent = defMeta;
+            }
+            inp.addEventListener('change', function () {
+                const f = inp.files && inp.files[0];
+                if (!f) return reset();
+                const u = URL.createObjectURL(f);
+                if (ex) ex.classList.add('d-none');
+                if (emp) emp.classList.add('d-none');
+                if (bdg) bdg.classList.remove('d-none');
+                if (can) can.classList.remove('d-none');
+                if (f.type.startsWith('video/')) {
+                    if (sImg) sImg.classList.add('d-none');
+                    if (sVid) { sVid.src = u; sVid.classList.remove('d-none'); }
+                    if (meta) meta.textContent = f.name + ' (' + fmtSize(f.size) + ')';
+                } else if (sImg) {
+                    if (sVid) sVid.classList.add('d-none');
+                    sImg.onload = function () {
+                        if (meta) meta.textContent = f.name + ' · ' + fmtSize(f.size) + ' · ' + sImg.naturalWidth + '×' + sImg.naturalHeight + ' px';
+                    };
+                    sImg.src = u;
+                    sImg.classList.remove('d-none');
+                }
+            });
+            if (can) can.addEventListener('click', reset);
+        });
+
+        document.querySelectorAll('input[type="file"]:not([data-instant-media-input]):not([data-media-file-input])').forEach(function (inp) {
+            const box = document.createElement('div');
+            box.className = 'mt-2 d-none p-2 border border-primary rounded d-flex align-items-center gap-3';
+            box.style.background = 'rgba(16,39,63,.75)';
+            box.setAttribute('data-auto-instant-preview', 'true');
+            box.innerHTML = '<img data-ap-img class="rounded d-none" style="max-height:68px;max-width:100px;object-fit:contain;background:#071626;padding:2px">'
+                + '<video data-ap-vid controls muted playsinline class="rounded d-none" style="max-height:68px;max-width:110px"></video>'
+                + '<div class="flex-grow-1"><span class="badge badge-light-primary me-2">Instant Preview</span><span class="text-muted fs-8" data-ap-meta></span></div>'
+                + '<button type="button" class="btn btn-xs btn-light-warning py-1 px-2 fs-8" data-ap-cancel>Cancel</button>';
+            inp.insertAdjacentElement('afterend', box);
+            const img = box.querySelector('[data-ap-img]'), vid = box.querySelector('[data-ap-vid]'), meta = box.querySelector('[data-ap-meta]');
+            inp.addEventListener('change', function () {
+                const f = inp.files && inp.files[0];
+                if (!f) { box.classList.add('d-none'); return; }
+                box.classList.remove('d-none');
+                const u = URL.createObjectURL(f);
+                if (f.type.startsWith('image/')) {
+                    vid.classList.add('d-none'); img.src = u; img.classList.remove('d-none');
+                    img.onload = function () { meta.textContent = f.name + ' (' + fmtSize(f.size) + ', ' + img.naturalWidth + '×' + img.naturalHeight + 'px)'; };
+                } else if (f.type.startsWith('video/')) {
+                    img.classList.add('d-none'); vid.src = u; vid.classList.remove('d-none');
+                    meta.textContent = f.name + ' (' + fmtSize(f.size) + ')';
+                } else {
+                    img.classList.add('d-none'); vid.classList.add('d-none');
+                    meta.textContent = f.name + ' (' + fmtSize(f.size) + ')';
+                }
+            });
+            box.querySelector('[data-ap-cancel]').addEventListener('click', function () {
+                inp.value = ''; img.src = ''; vid.src = ''; box.classList.add('d-none');
+            });
+        });
+
+        // Duplicate-submission protection on state-changing forms
+        document.querySelectorAll('form').forEach(function (form) {
+            if ((form.getAttribute('method') || 'GET').toUpperCase() === 'GET') return;
+            form.addEventListener('submit', function (e) {
+                if (form.dataset.submitting === 'true') {
+                    e.preventDefault();
+                    return;
+                }
+                form.dataset.submitting = 'true';
+                form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (btn) {
+                    btn.classList.add('disabled');
+                });
+            });
+        });
+    });
 
     // function copyToClipboard(text) {
     //     const tempInput = document.createElement('input');

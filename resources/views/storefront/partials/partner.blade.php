@@ -3,8 +3,8 @@
     <div class="container-page invitation-stage">
         <div class="invitation-copy" data-reveal>
             <p class="eyebrow"><x-storefront.liquid-icon name="truck"/> Distribution &amp; Business Partnerships</p>
-            <h2 id="partner-heading">Bring our range<br>to your <em>region.</em></h2>
-            <p class="lead">Partner with {{ $store->brand_name }} for regional wholesale, supermarket retail, and hospitality beverage supply. Every shipment is lot-traced and released by quality assurance before dispatch.</p>
+            <h2 id="partner-heading">{!! ($studio?->managed_by === 'admin' && !empty($studio->cta_title)) ? e($studio->cta_title) : 'Bring our range<br>to your <em>region.</em>' !!}</h2>
+            <p class="lead">{{ ($studio?->managed_by === 'admin' && !empty($studio->cta_body)) ? $studio->cta_body : ('Partner with ' . $store->brand_name . ' for regional wholesale, supermarket retail, and hospitality beverage supply. Every shipment is lot-traced and released by quality assurance before dispatch.') }}</p>
             <div class="partner-channels" role="list" aria-label="Partnership channels">
                 <div class="partner-channel" role="listitem">
                     <span class="partner-channel-icon"><x-storefront.liquid-icon name="truck"/></span>
@@ -35,7 +35,7 @@
         </div>
         <div class="invitation-visual" data-reveal>
             <div class="invitation-art-frame">
-                <img src="{{ asset('liquid/delivery.webp') }}" loading="lazy" width="960" height="640" alt="Illustration of beverage cases on a pallet beside a delivery truck">
+                <img src="{{ $studioCopy['home_delivery_image'] ?? asset('liquid/delivery.webp') }}" loading="lazy" width="960" height="640" alt="Illustration of beverage cases on a pallet beside a delivery truck">
             </div>
         </div>
     </div>

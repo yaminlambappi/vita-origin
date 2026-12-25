@@ -19,81 +19,165 @@ class DatabaseSeeder extends Seeder
      * (superusers see everything).
      */
     private const MENUS = [
-        'Dashboard' => [
+        '01 — Dashboard' => [
             'route_name' => 'dashboard',
-            'menu_icon' => 'element-11',
+            'menu_icon' => 'dashboard',
             'menu_order' => 1,
             'roles' => ['admin', 'user'],
+            'children' => [
+                'Business Overview' => ['route_name' => 'dashboard', 'menu_order' => 1],
+            ],
         ],
-        'Master data' => [
-            'menu_icon' => 'cube-2',
+        '02 — Manage Website' => [
+            'menu_icon' => 'website',
+            'menu_order' => 2,
+            'roles' => ['admin'],
+            'children' => [
+                'Home Page' => ['route_name' => 'cms.home.edit', 'menu_order' => 1],
+                'About Page' => ['route_name' => 'cms.about.edit', 'menu_order' => 2],
+                'Products Page' => ['route_name' => 'cms.products-page.edit', 'menu_order' => 3],
+                'Dedicated Product Pages' => ['route_name' => 'services.index', 'menu_order' => 4],
+                'Dealership Page' => ['route_name' => 'cms.dealership.edit', 'menu_order' => 5],
+                'Contact Page' => ['route_name' => 'cms.contact.edit', 'menu_order' => 6],
+                'FAQ Page' => ['route_name' => 'faqs.index', 'menu_order' => 7],
+                'All Website Pages' => ['route_name' => 'pages.index', 'menu_order' => 8],
+                'Navigation Management' => ['route_name' => 'cms.navigation.edit', 'menu_order' => 9],
+                'Footer Management' => ['route_name' => 'cms.footer.edit', 'menu_order' => 10],
+                'Media Library' => ['route_name' => 'cms.media.index', 'menu_order' => 11],
+                'Global Website Settings' => ['route_name' => 'settings.edit', 'menu_order' => 12],
+            ],
+        ],
+        '03 — Order Management' => [
+            'menu_icon' => 'orders',
+            'menu_order' => 3,
+            'roles' => ['admin'],
+            'children' => [
+                'All Orders' => ['route_name' => 'erp.orders.index', 'menu_order' => 1],
+                'Customer Orders' => ['route_name' => 'erp.orders.customers', 'menu_order' => 2],
+                'Dealer Orders' => ['route_name' => 'erp.orders.dealers', 'menu_order' => 3],
+                'Distributor Orders' => ['route_name' => 'erp.orders.distributors', 'menu_order' => 4],
+                'Dealership Applications' => ['route_name' => 'erp.dealership-applications.index', 'menu_order' => 5],
+                'Customers' => ['route_name' => 'erp.customers.index', 'menu_order' => 6],
+                'Invoices' => ['route_name' => 'erp.invoices.index', 'menu_order' => 7],
+                'Payments' => ['route_name' => 'erp.payments.index', 'menu_order' => 8],
+                'Returns & Refunds' => ['route_name' => 'erp.returns.index', 'menu_order' => 9],
+            ],
+        ],
+        '04 — Inventory Management' => [
+            'menu_icon' => 'inventory',
+            'menu_order' => 4,
+            'roles' => ['admin'],
+            'children' => [
+                'Inventory Overview' => ['route_name' => 'erp.inventory.overview', 'menu_order' => 1],
+                'Product List' => ['route_name' => 'erp.products.index', 'menu_order' => 2],
+                'Add Product' => ['route_name' => 'erp.products.create', 'menu_order' => 3],
+                'Product Categories' => ['route_name' => 'erp.product-categories.index', 'menu_order' => 4],
+                'Product Variants & Packaging' => ['route_name' => 'erp.product-variants.index', 'menu_order' => 5],
+                'Stock In' => ['route_name' => 'erp.stock.in', 'menu_order' => 6],
+                'Stock Out' => ['route_name' => 'erp.stock.out', 'menu_order' => 7],
+                'Stock Transfers' => ['route_name' => 'erp.stock.transfers', 'menu_order' => 8],
+                'Stock Adjustments' => ['route_name' => 'erp.stock.adjustments', 'menu_order' => 9],
+                'Batch & Expiry Tracking' => ['route_name' => 'lots.index', 'menu_order' => 10],
+                'Stock Movement History' => ['route_name' => 'erp.stock.movements', 'menu_order' => 11],
+                'Low Stock Alerts' => ['route_name' => 'erp.stock.low-stock', 'menu_order' => 12],
+            ],
+        ],
+        '05 — Warehouse Management' => [
+            'menu_icon' => 'warehouse',
+            'menu_order' => 5,
+            'roles' => ['admin'],
+            'children' => [
+                'Warehouse Overview' => ['route_name' => 'erp.warehouses.overview', 'menu_order' => 1],
+                'Warehouses' => ['route_name' => 'erp.warehouses.index', 'menu_order' => 2],
+                'Raw Materials' => ['route_name' => 'erp.raw-materials.index', 'menu_order' => 3],
+                'Raw Material Categories' => ['route_name' => 'erp.raw-material-categories.index', 'menu_order' => 4],
+                'Suppliers' => ['route_name' => 'erp.suppliers.index', 'menu_order' => 5],
+                'Purchase Orders' => ['route_name' => 'purchase-orders.index', 'menu_order' => 6],
+                'Goods Received' => ['route_name' => 'erp.goods-received.index', 'menu_order' => 7],
+                'Dealers' => ['route_name' => 'erp.dealers.index', 'menu_order' => 8],
+                'Distributors' => ['route_name' => 'erp.distributors.index', 'menu_order' => 9],
+                'Warehouse Transfers' => ['route_name' => 'erp.warehouse-transfers.index', 'menu_order' => 10],
+                'Damaged & Expired Stock' => ['route_name' => 'erp.damaged-expired.index', 'menu_order' => 11],
+            ],
+        ],
+        '06 — Production Management' => [
+            'menu_icon' => 'production',
+            'menu_order' => 6,
+            'roles' => ['admin'],
+            'children' => [
+                'Production Overview' => ['route_name' => 'erp.production.overview', 'menu_order' => 1],
+                'Product Recipes / Bill of Materials' => ['route_name' => 'erp.recipes.index', 'menu_order' => 2],
+                'Production Planning' => ['route_name' => 'erp.production.planning', 'menu_order' => 3],
+                'Production Orders' => ['route_name' => 'erp.production-orders.index', 'menu_order' => 4],
+                'Production Batches' => ['route_name' => 'erp.production-batches.index', 'menu_order' => 5],
+                'Material Consumption' => ['route_name' => 'erp.material-consumption.index', 'menu_order' => 6],
+                'Quality Control' => ['route_name' => 'erp.quality-control.index', 'menu_order' => 7],
+                'Wastage & Rejection' => ['route_name' => 'erp.wastage.index', 'menu_order' => 8],
+            ],
+        ],
+        '07 — Delivery Management' => [
+            'menu_icon' => 'delivery',
+            'menu_order' => 7,
+            'roles' => ['admin'],
+            'children' => [
+                'Pending Dispatch' => ['route_name' => 'erp.delivery.pending', 'menu_order' => 1],
+                'Shipments' => ['route_name' => 'erp.shipments.index', 'menu_order' => 2],
+                'Delivery Tracking' => ['route_name' => 'erp.delivery.tracking', 'menu_order' => 3],
+                'Delivery Personnel' => ['route_name' => 'erp.delivery-personnel.index', 'menu_order' => 4],
+                'Delivery Zones' => ['route_name' => 'erp.delivery-zones.index', 'menu_order' => 5],
+                'Completed Deliveries' => ['route_name' => 'erp.delivery.completed', 'menu_order' => 6],
+                'Failed Deliveries' => ['route_name' => 'erp.delivery.failed', 'menu_order' => 7],
+            ],
+        ],
+        '08 — Finance & Expenses' => [
+            'menu_icon' => 'finance',
+            'menu_order' => 8,
+            'roles' => ['admin'],
+            'children' => [
+                'Financial Overview' => ['route_name' => 'erp.finance.overview', 'menu_order' => 1],
+                'Sales Revenue' => ['route_name' => 'erp.finance.revenue', 'menu_order' => 2],
+                'Payment Transactions' => ['route_name' => 'erp.finance.payments', 'menu_order' => 3],
+                'Accounts Receivable' => ['route_name' => 'erp.finance.receivables', 'menu_order' => 4],
+                'Accounts Payable' => ['route_name' => 'erp.finance.payables', 'menu_order' => 5],
+                'Operational Expenses' => ['route_name' => 'erp.expenses.index', 'menu_order' => 6],
+                'Expense Categories' => ['route_name' => 'erp.expense-categories.index', 'menu_order' => 7],
+                'Production Costs' => ['route_name' => 'erp.finance.production-costs', 'menu_order' => 8],
+            ],
+        ],
+        '09 — Reports & Analytics' => [
+            'menu_icon' => 'reports',
+            'menu_order' => 9,
+            'roles' => ['admin'],
+            'children' => [
+                'Business Summary' => ['route_name' => 'erp.reports.summary', 'menu_order' => 1],
+                'Sales Report' => ['route_name' => 'erp.reports.sales', 'menu_order' => 2],
+                'Order Report' => ['route_name' => 'erp.reports.orders', 'menu_order' => 3],
+                'Stock Report' => ['route_name' => 'erp.reports.stock', 'menu_order' => 4],
+                'Stock Movement Report' => ['route_name' => 'erp.reports.stock-movements', 'menu_order' => 5],
+                'Delivery Report' => ['route_name' => 'erp.reports.delivery', 'menu_order' => 6],
+                'Dealer Report' => ['route_name' => 'erp.reports.dealers', 'menu_order' => 7],
+                'Distributor Report' => ['route_name' => 'erp.reports.distributors', 'menu_order' => 8],
+                'Supplier Report' => ['route_name' => 'erp.reports.suppliers', 'menu_order' => 9],
+                'Raw Materials Report' => ['route_name' => 'erp.reports.raw-materials', 'menu_order' => 10],
+                'Procurement Report' => ['route_name' => 'erp.reports.procurement', 'menu_order' => 11],
+                'Production Report' => ['route_name' => 'erp.reports.production', 'menu_order' => 12],
+                'Expiry & Wastage Report' => ['route_name' => 'erp.reports.expiry-wastage', 'menu_order' => 13],
+                'Costs Report' => ['route_name' => 'erp.reports.costs', 'menu_order' => 14],
+                'Profitability Report' => ['route_name' => 'erp.reports.profitability', 'menu_order' => 15],
+            ],
+        ],
+        '10 — Administration' => [
+            'menu_icon' => 'admin',
             'menu_order' => 10,
             'roles' => ['admin'],
             'children' => [
-                'Items' => ['route_name' => 'items.index', 'menu_order' => 1],
-                'Partners' => ['route_name' => 'partners.index', 'menu_order' => 2],
-            ],
-        ],
-        'Procurement' => [
-            'menu_icon' => 'purchase',
-            'menu_order' => 15,
-            'roles' => ['admin'],
-            'children' => [
-                'Purchase orders' => ['route_name' => 'purchase-orders.index', 'menu_order' => 1],
-            ],
-        ],
-        'Inventory' => [
-            'menu_icon' => 'parcel',
-            'menu_order' => 20,
-            'roles' => ['admin'],
-            'children' => [
-                'Stock balances' => ['route_name' => 'stock-balances.index', 'menu_order' => 1],
-                'Lots' => ['route_name' => 'lots.index', 'menu_order' => 2],
-                'Recall trace' => ['route_name' => 'recalls.index', 'menu_order' => 3],
-            ],
-        ],
-        'Website' => [
-            'menu_icon' => 'some-files',
-            'menu_order' => 35,
-            'roles' => ['admin'],
-            'children' => [
-                'Homepage' => ['route_name' => 'studio-settings.edit', 'menu_order' => 1],
-                'Products' => ['route_name' => 'services.index', 'menu_order' => 2],
-                'Product categories' => ['route_name' => 'service-categories.index', 'menu_order' => 3],
-                'Partnerships' => ['route_name' => 'offers.index', 'menu_order' => 4],
-                'Enquiries' => ['route_name' => 'enquiries.index', 'menu_order' => 5],
-                'Distributor leads' => ['route_name' => 'project-leads.index', 'menu_order' => 6],
-            ],
-        ],
-        'Content' => [
-            'menu_icon' => 'notepad-edit',
-            'menu_order' => 40,
-            'roles' => ['admin'],
-            'children' => [
-                'Pages' => ['route_name' => 'pages.index', 'menu_order' => 1],
-                'FAQs' => ['route_name' => 'faqs.index', 'menu_order' => 2],
-                'Blog posts' => ['route_name' => 'posts.index', 'menu_order' => 3],
-                'Testimonials' => ['route_name' => 'testimonials.index', 'menu_order' => 4],
-                'Newsletter' => ['route_name' => 'newsletter-subscribers.index', 'menu_order' => 5],
-                'Site settings' => ['route_name' => 'settings.edit', 'menu_order' => 6],
-            ],
-        ],
-        'Users' => [
-            'menu_icon' => 'people',
-            'menu_order' => 99,
-            'roles' => ['admin'],
-            'children' => [
-                'Manage' => ['route_name' => 'users.index', 'menu_order' => 1],
-            ],
-        ],
-        'Admin Console' => [
-            'menu_icon' => 'security-user',
-            'menu_order' => 100,
-            'roles' => ['admin'],
-            'children' => [
-                'Menus' => ['route_name' => 'menus.index', 'menu_order' => 1],
-                'Permission' => ['route_name' => 'permissions.index', 'menu_order' => 2],
-                'User Roles' => ['route_name' => 'user-roles.index', 'menu_order' => 3],
+                'Users' => ['route_name' => 'users.index', 'menu_order' => 1],
+                'Roles & Permissions' => ['route_name' => 'user-roles.index', 'menu_order' => 2],
+                'Business Settings' => ['route_name' => 'erp.business-settings.edit', 'menu_order' => 3],
+                'Notification Settings' => ['route_name' => 'erp.notification-settings.edit', 'menu_order' => 4],
+                'Activity & Audit Logs' => ['route_name' => 'erp.audit-logs.index', 'menu_order' => 5],
+                'Menus' => ['route_name' => 'menus.index', 'menu_order' => 6],
+                'Permissions' => ['route_name' => 'permissions.index', 'menu_order' => 7],
             ],
         ],
     ];
@@ -161,6 +245,7 @@ class DatabaseSeeder extends Seeder
     private function syncMenus(): void
     {
         $roles = Role::pluck('id', 'slug');
+        Menu::query()->whereNull('parent_menu_id')->whereNotIn('title', array_keys(self::MENUS))->update(['is_active' => 0]);
 
         foreach (self::MENUS as $title => $config) {
             $menu = $this->upsert($title, $config);
@@ -180,7 +265,7 @@ class DatabaseSeeder extends Seeder
 
     private function upsert(string $title, array $config): Menu
     {
-        return Menu::firstOrCreate(
+        return Menu::updateOrCreate(
             ['title' => $title, 'parent_menu_id' => $config['parent_menu_id'] ?? null],
             [
                 'route_name' => $config['route_name'] ?? null,

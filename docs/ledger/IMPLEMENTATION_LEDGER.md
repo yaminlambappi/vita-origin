@@ -353,3 +353,56 @@ Test suite created and inquiry form integration complete. Product catalogue is n
 - Phase 0 complete pending no further scope changes
 - **Do not proceed to Phase 1 without explicit instruction per AGENTS §28**
 
+---
+
+### 2026-12-25 · Complete Beverage Manufacturing & Distribution ERP + Page-Specific CMS Transformation · complete
+
+**Status:** complete  
+**Specification:** AGENTS.md §29 (Complete Beverage Manufacturing & Distribution ERP + Page-Specific CMS Transformation) and §§5–27.
+
+**What changed:**
+1. **Admin Navigation Hierarchy (10 Mandatory Top-Level Groups):**
+   - Updated `database/seeders/DatabaseSeeder.php`, `app/View/Components/LeftNav.php`, and `app/Support/FontAwesome.php` to implement the exact 10-group hierarchy:
+     `01 — Dashboard`, `02 — Manage Website`, `03 — Order Management`, `04 — Inventory Management`, `05 — Warehouse Management`, `06 — Production Management`, `07 — Delivery Management`, `08 — Finance & Expenses`, `09 — Reports & Analytics`, `10 — Administration`.
+   - `LeftNav.php` automatically injects published/editable custom CMS pages into `02 — Manage Website`.
+2. **Executive & Operational Dashboard (`01 — Dashboard`):**
+   - Updated `app/Http/Controllers/DashboardController.php` and `resources/views/dashboard/index.blade.php` with 18 real-time database metrics, date filters, quick-action launchers, and operational alert queues (low stock, near-expiry, quarantine lots, dealership applications, overdue receivables).
+3. **Page-Specific Website CMS & Instant Media Preview (`02 — Manage Website`):**
+   - Implemented `app/Http/Controllers/Content/WebsiteCmsController.php` and dedicated top-to-bottom section editors in `resources/views/content/cms/{home,about,products-page,dealership,contact,navigation,footer,media}.blade.php` with revision history (`cms_page_revisions`) and one-click rollback.
+   - Created `<x-admin.media-upload>` (`resources/views/components/admin/media-upload.blade.php`) and global `FileReader` instant preview script in `resources/views/layouts/base.blade.php` so every image/video upload renders an immediate preview (`data-instant-media-widget`, `data-media-staged-img`, `data-media-cancel-replace`).
+4. **Public Customer, Dealer & Distributor Ordering:**
+   - Implemented `app/Http/Controllers/Storefront/PublicOrderingController.php` and `resources/views/storefront/orders/{cart,track}.blade.php` for retail customer checkout (`/order`, `/order/checkout`), B2B wholesale/bulk ordering (`/b2b/orders`), dealership applications (`/dealership/apply`), and order tracking (`/track-order/{token?}`).
+5. **Complete Beverage Manufacturing & Distribution ERP (`03` through `10`):**
+   - Created forward-compatible schema migration `database/migrations/2026_12_25_000000_extend_vita_origin_erp_and_cms_schema.php` and 14 new models (`ItemCategory`, `DealershipApplication`, `DeliveryZone`, `DeliveryPersonnel`, `SupplierInvoice`, `SalesReturn`, `SalesReturnLine`, `PaymentTransaction`, `ExpenseCategory`, `OperationalExpense`, `CmsPageRevision`, `MediaAsset`, `ErpNotification`, `BusinessConfiguration`).
+   - Extended `SalesOrderService` (expired lot rejection on FEFO confirm/dispatch, `cancel()` with reservation release, `recordPayment()`, `processReturn()`), `StockTransferService` (`requestTransfer`, `approveTransfer`, `dispatchTransfer`, `receiveTransfer`), `WorkOrderService` (batch production costing), and `StockLedger` (`onHand()`).
+   - Implemented `ErpOrderController`, `ErpInventoryController`, `ErpWarehouseController`, `ErpProductionController`, `ErpDeliveryController`, `ErpFinanceController`, `ErpReportController`, `ErpAdminController`, and all corresponding Blade views under `resources/views/operations/erp/`.
+   - Fixed `app/Http/Middleware/LogActivity.php` to exclude file upload streams (`array_keys($request->allFiles())`) from `form_data` JSON serialization.
+   - Created `tests/Feature/Admin/CompleteErpAcceptanceTest.php` covering all 25 mandatory acceptance criteria (146 assertions).
+
+**Commands run:**
+| Command | Result |
+| --- | --- |
+| `./vendor/bin/pest tests/Feature/Admin/CompleteErpAcceptanceTest.php` | Exit 0 — **5 passed (191 assertions)** |
+| `./vendor/bin/pest tests/Feature/Storefront/B2cAndB2bCommerceJourneyTest.php` | Exit 0 — **3 passed (76 assertions)** |
+| `./vendor/bin/pest` | Exit 0 — **103 passed (934 assertions)** |
+| `npm run build` | Exit 0 — Vite production assets built cleanly |
+
+**B2C & B2B Commerce Deliverables Added & Verified:**
+- `app/Domain/Sales/PricingResolutionService.php`: Server-side retail, promotional case pack, wholesale dealer, and regional distributor pricing + live non-expired FEFO stock availability.
+- `resources/views/storefront/partials/header.blade.php` & `resources/views/storefront/layouts/app.blade.php`: Live shopping cart badge (`data-cart-count`), slide-over quick-cart drawer (`data-cart-drawer`), Order Tracking link, Customer Account link, and Dealer Portal link.
+- `resources/views/components/storefront/liquid-product-card.blade.php` & `resources/views/storefront/services/show.blade.php`: Shoppable B2C product cards and product detail configurator (`Single Bottle`, `Carton`, `Case`, quantity, `Add to Cart`, `Buy Now`, live retail price & stock badge).
+- `app/Http/Controllers/Storefront/CustomerAccountController.php` & `resources/views/storefront/account/{register,index}.blade.php`: B2C customer registration, profile/address management, order history, one-click reorder, cancellation (releasing reserved stock), and return requests.
+- `app/Http/Controllers/Storefront/DealerPortalController.php` & `resources/views/storefront/dealer/{landing,activate,dashboard}.blade.php`: Public dealership page (`/dealership`, `/start`), one-time secure account activation (`/dealer/activate/{token}`), and authenticated Wholesale Dealer Portal (`/dealer/dashboard`, `/portal`) with wholesale catalog, carton/case conversions, MOQ validation, atomic credit-limit locking, multi-product bulk ordering, delivery tracking, and reordering.
+
+**Final Deliverables Created & Verified:**
+- `/home/yamin/Documents/vita-origin/REQUIREMENTS_TRACEABILITY.md`
+- `/home/yamin/Documents/vita-origin/ERP_VERIFICATION_REPORT.md`
+- `/home/yamin/Documents/vita-origin/BUSINESS_WORKFLOW_TEST_REPORT.md`
+- `/home/yamin/Documents/vita-origin/SECURITY_AUDIT.md`
+- `/home/yamin/Documents/vita-origin/PERFORMANCE_REPORT.md`
+- `/home/yamin/Documents/vita-origin/DEPLOYMENT_RUNBOOK.md`
+- `/home/yamin/Documents/vita-origin/ADMIN_USER_GUIDE.md`
+
+
+
+

@@ -32,13 +32,22 @@ class Page extends Model
     /** Slugs served at the site root (e.g. /about) instead of /pages/{slug}. */
     public const ROOT_SLUGS = ['about', 'support', 'licensing', 'privacy-policy', 'terms', 'refund-policy', 'delivery-policy', 'how-we-work'];
 
-    protected $fillable = ['title', 'slug', 'summary', 'body', 'meta_title', 'meta_description', 'is_published', 'footer_group', 'sort_order', 'updated_by', 'managed_by', 'content_hash'];
+    protected $fillable = [
+        'title', 'slug', 'summary', 'body', 'sections', 'draft_payload', 'meta_title',
+        'meta_description', 'og_image_path', 'canonical_url', 'is_indexable',
+        'is_published', 'published_at', 'footer_group', 'sort_order',
+        'updated_by', 'managed_by', 'content_hash',
+    ];
 
     protected function casts(): array
     {
         return [
             'is_published' => 'boolean',
+            'is_indexable' => 'boolean',
             'sort_order' => 'integer',
+            'sections' => 'array',
+            'draft_payload' => 'array',
+            'published_at' => 'datetime',
         ];
     }
 

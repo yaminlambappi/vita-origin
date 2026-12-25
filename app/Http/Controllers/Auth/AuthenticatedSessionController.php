@@ -25,11 +25,41 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        $guestCart = session('vita_cart', []);
+
         $request->authenticate();
 
         $request->session()->regenerate();
 
-        $this->startSession(auth()->user());
+        $user = auth()->user();
+        $this->startSession($user);
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('business_configurations')) {
+            $savedCart = \App\Models\BusinessConfiguration::getValue('cart_user_' . $user->id, []);
+            $mergedCart = is_array($savedCart) ? $savedCart : [];
+            foreach ($guestCart as $k => $v) {
+                if (isset($mergedCart[$k])) {
+                    $mergedCart[$k]['pack_qty'] = (int) ($mergedCart[$k]['pack_qty'] ?? 0) + (int) ($v['pack_qty'] ?? 0);
+                    $mergedCart[$k]['base_qty'] = (int) ($mergedCart[$k]['base_qty'] ?? 0) + (int) ($v['base_qty'] ?? 0);
+                } else {
+                    $mergedCart[$k] = $v;
+                }
+            }
+            if (! empty($mergedCart)) {
+                session(['vita_cart' => $mergedCart]);
+                \App\Models\BusinessConfiguration::setValue('user_carts', 'cart_user_' . $user->id, $mergedCart, $user->id);
+            }
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('partners')) {
+            $partner = \App\Models\Partner::query()->where('user_id', $user->id)->where('is_active', true)->first();
+            if ($partner && in_array($partner->partner_type, ['dealer', 'distributor'], true) && $partner->is_approved) {
+                return redirect()->intended(route('storefront.dealer.dashboard', absolute: false));
+            }
+            if ($partner && $partner->partner_type === 'customer') {
+                return redirect()->intended(route('storefront.account.index', absolute: false));
+            }
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
