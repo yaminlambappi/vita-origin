@@ -83,12 +83,15 @@
                                                     <a href="{{ route('dashboard') }}" class="text-muted text-hover-primary">ERP</a>
                                                 </li>
                                                 @foreach ($breadcrumb as $bIdx => $bItem)
+                                                    @php
+                                                        $bItemTitle = preg_replace('/^\d+\s*[—–-]\s*/u', '', (string) ($bItem['title'] ?? ''));
+                                                    @endphp
                                                     <li class="breadcrumb-item"><span class="bullet bg-gray-500 w-5px h-2px"></span></li>
                                                     <li class="breadcrumb-item {{ $bIdx === count($breadcrumb) - 1 ? 'text-gray-900' : 'text-muted' }}">
                                                         @if (!empty($bItem['url']) && $bIdx < count($breadcrumb) - 1)
-                                                            <a href="{{ $bItem['url'] }}" class="text-muted text-hover-primary">{{ $bItem['title'] }}</a>
+                                                            <a href="{{ $bItem['url'] }}" class="text-muted text-hover-primary">{{ $bItemTitle }}</a>
                                                         @else
-                                                            {{ $bItem['title'] }}
+                                                            {{ $bItemTitle }}
                                                         @endif
                                                     </li>
                                                 @endforeach

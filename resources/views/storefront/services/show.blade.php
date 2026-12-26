@@ -15,30 +15,31 @@
         $cta = $service->cta_label ?: $studioCopy['services_cta'];
         $variants = match ($family) {
             'water' => [
-                ['code' => '330ml', 'label' => '330 ml Single', 'pack' => '24 × 330 ml case · Hospitality & table format'],
-                ['code' => '500ml', 'label' => '500 ml On-the-Go', 'pack' => '24 × 500 ml shrink case · Everyday retail format'],
-                ['code' => '1500ml', 'label' => '1.5 L Family', 'pack' => '12 × 1.5 L case · Supermarket & home pantry format'],
-                ['code' => 'pallet', 'label' => 'Wholesale Pallet', 'pack' => 'Full pallet configuration · Regional distribution'],
+                ['code' => '330ml', 'label' => '330 ml Single', 'pack' => '330 ml bottle · Hospitality & table format'],
+                ['code' => '500ml', 'label' => '500 ml On-the-Go', 'pack' => '500 ml bottle · Everyday retail & personal format'],
+                ['code' => '1500ml', 'label' => '1.5 L Family', 'pack' => '1.5 L bottle · Home & family table format'],
             ],
             'electrolyte' => [
-                ['code' => '500ml-sport', 'label' => '500 ml Sport Cap', 'pack' => '24 × 500 ml case · Ergonomic active bottle'],
-                ['code' => '12pack', 'label' => '12-Pack Retail Tray', 'pack' => '12 × 500 ml shelf-ready tray · Convenience & gym coolers'],
-                ['code' => 'pallet', 'label' => 'Wholesale Pallet', 'pack' => 'Full or mixed electrolyte pallet · Distributor supply'],
+                ['code' => '330ml', 'label' => '330 ml Compact', 'pack' => '330 ml bottle · Quick isotonic replenishment'],
+                ['code' => '500ml', 'label' => '500 ml Sport Cap', 'pack' => '500 ml ergonomic active sport bottle'],
+                ['code' => '1000ml', 'label' => '1 L Endurance', 'pack' => '1 L training & outdoor recovery format'],
             ],
             'juice' => [
-                ['code' => '250ml', 'label' => '250 ml Single', 'pack' => '24 × 250 ml case · Breakfast & café counter format'],
-                ['code' => '500ml', 'label' => '500 ml Chilled Grab', 'pack' => '12 × 500 ml case · Retail cooler format'],
-                ['code' => '1000ml', 'label' => '1 L Table Carafe', 'pack' => '12 × 1 L case · Family & hospitality service'],
-                ['code' => 'pallet', 'label' => 'Wholesale Pallet', 'pack' => 'FEFO-managed pallet · Foodservice & retail distribution'],
+                ['code' => '250ml', 'label' => '250 ml Single', 'pack' => '250 ml bottle · Breakfast & café format'],
+                ['code' => '500ml', 'label' => '500 ml Chilled Grab', 'pack' => '500 ml bottle · Everyday fruit refreshment'],
+                ['code' => '1000ml', 'label' => '1 L Table Carafe', 'pack' => '1 L bottle · Family & dining table format'],
             ],
             default => [
-                ['code' => 'case', 'label' => 'Retail Case', 'pack' => 'Standard case configuration'],
-                ['code' => 'pallet', 'label' => 'Wholesale Pallet', 'pack' => 'Bulk distributor configuration'],
+                ['code' => '500ml', 'label' => '500 ml Standard', 'pack' => 'Standard 500 ml bottle format'],
             ],
         };
     @endphp
     <article data-track-view="view_item" data-track-type="service" data-track-id="{{ $service->slug }}" data-track-label="{{ $service->name }}">
-        <section class="detail" data-family="{{ $family }}" data-product="{{ $service->slug }}" @if($concept) data-journey @endif>
+        <section class="detail detail--editorial" data-family="{{ $family }}" data-product="{{ $service->slug }}" @if($concept) data-journey @endif>
+            @php
+                $detailWord = ['water' => 'PURE', 'electrolyte' => 'HYDRATE', 'juice' => 'FRESH'][$family] ?? 'ORIGIN';
+            @endphp
+            <span class="editorial-bg-word editorial-bg-word--detail" aria-hidden="true">{{ $detailWord }}</span>
             @if($concept)
                 <div class="swell"></div>
                 <div class="camera" aria-hidden="true"><canvas hidden></canvas></div>
@@ -60,22 +61,22 @@
 
                     @php
                         $baseRetail = (float) ($erpItem->retail_price > 0 ? $erpItem->retail_price : 20.00);
-                        $cartonUnits = max(1, (int) ($erpItem->units_per_carton ?: 12));
-                        $caseUnits = max(1, (int) ($erpItem->units_per_case ?: 24));
+                        $cartonUnits = (int) $erpItem->units_per_carton > 1 ? (int) $erpItem->units_per_carton : 12;
+                        $caseUnits = (int) $erpItem->units_per_case > 1 ? (int) $erpItem->units_per_case : 24;
                     @endphp
 
-                    <div class="variant-picker" data-variant-picker data-base-url="{{ $booking }}" data-base-price="{{ $baseRetail }}" data-carton-units="{{ $cartonUnits }}" data-case-units="{{ $caseUnits }}">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem">
+                    <div class="variant-picker detail-commerce-card" data-variant-picker data-base-url="{{ $booking }}" data-base-price="{{ $baseRetail }}" data-carton-units="{{ $cartonUnits }}" data-case-units="{{ $caseUnits }}">
+                        <div class="detail-price-header">
                             <div>
-                                <span class="mono" data-detail-price style="font-size:1.55rem;font-weight:700;color:#9de1ff">BDT {{ number_format($baseRetail, 2) }}</span>
-                                <span data-detail-price-unit style="font-size:.85rem;opacity:.75"> / single bottle</span>
+                                <span class="detail-price-val mono" data-detail-price>BDT {{ number_format($baseRetail, 2) }}</span>
+                                <span class="detail-price-unit" data-detail-price-unit> / single bottle</span>
                             </div>
-                            <span style="padding:.25rem .7rem;border-radius:999px;background:{{ $stockInfo['is_purchasable'] ? 'rgba(52,211,153,.18)' : 'rgba(248,113,113,.2)' }};color:{{ $stockInfo['is_purchasable'] ? '#6ee7b7' : '#fca5a5' }};font-size:.82rem;font-weight:600" data-detail-stock>
+                            <span class="product-stock-pill product-stock-pill--{{ $stockInfo['badge_tone'] }}" data-detail-stock>
                                 {{ $stockInfo['badge_label'] }} · SKU: <span data-detail-sku>{{ $erpItem->sku }}</span>
                             </span>
                         </div>
 
-                        <p class="variant-picker-label">Available bottle sizes &amp; pack formats</p>
+                        <p class="variant-picker-label">01 · Select bottle size &amp; format</p>
                         <div class="variant-pills" role="radiogroup" aria-label="Select pack format">
                             @foreach($variants as $idx => $variant)
                                 <button type="button" class="variant-pill" role="radio" aria-checked="{{ $idx === 0 ? 'true' : 'false' }}" data-variant-code="{{ $variant['code'] }}" data-variant-pack="{{ $variant['pack'] }}">{{ $variant['label'] }}</button>
@@ -84,49 +85,53 @@
                         <p class="variant-pack-note" data-variant-note>{{ $variants[0]['pack'] }}</p>
 
                         @if($stockInfo['is_purchasable'])
-                            <form method="POST" action="{{ route('storefront.cart.add') }}" data-detail-purchase-form style="margin-top:1rem;padding:1rem;border-radius:16px;background:rgba(6,24,42,.55);border:1px solid rgba(157,225,255,.18);display:grid;gap:.8rem">
+                            <form id="detail-purchase-form" method="POST" action="{{ route('storefront.cart.add') }}" data-detail-purchase-form class="detail-purchase-form">
                                 @csrf
                                 <input type="hidden" name="service_id" value="{{ $service->id }}">
                                 <input type="hidden" name="item_id" value="{{ $erpItem->id }}">
                                 <input type="hidden" name="variant_code" value="{{ $variants[0]['code'] }}" data-detail-variant-input>
 
-                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.65rem">
+                                <div class="detail-purchase-grid">
                                     <div>
-                                        <label class="eyebrow" for="detail_pack_unit" style="display:block;margin-bottom:.3rem;font-size:.72rem">Packaging Option</label>
-                                        <select id="detail_pack_unit" name="pack_unit" data-detail-pack-select class="input" style="width:100%;padding:.5rem .75rem">
+                                        <label class="detail-field-label" for="detail_pack_unit">02 · Packaging Option</label>
+                                        <select id="detail_pack_unit" name="pack_unit" data-detail-pack-select class="input detail-input">
                                             <option value="bottle">Single Bottle (1×)</option>
                                             <option value="carton">Carton ({{ $cartonUnits }}× bottles)</option>
                                             <option value="case">Case ({{ $caseUnits }}× bottles · 5% Case Discount)</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="eyebrow" for="detail_quantity" style="display:block;margin-bottom:.3rem;font-size:.72rem">Quantity</label>
-                                        <input type="number" id="detail_quantity" name="quantity" value="1" min="1" max="500" data-detail-qty-input class="input" style="width:100%;padding:.5rem .75rem">
+                                        <label class="detail-field-label" for="detail_quantity">03 · Quantity</label>
+                                        <div class="qty-stepper qty-stepper--detail">
+                                            <button type="button" class="qty-stepper-btn" data-detail-qty-step="-1" aria-label="Decrease quantity">−</button>
+                                            <input type="number" id="detail_quantity" name="quantity" value="1" min="1" max="500" data-detail-qty-input class="input detail-input">
+                                            <button type="button" class="qty-stepper-btn" data-detail-qty-step="1" aria-label="Increase quantity">+</button>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div style="display:flex;gap:.65rem;flex-wrap:wrap">
-                                    <button type="submit" class="pill" style="flex:1;justify-content:center">
-                                        Add to Cart <x-storefront.liquid-icon name="next"/>
+                                <div class="detail-purchase-actions">
+                                    <button type="submit" class="pill detail-buy-primary" data-add-to-cart-btn>
+                                        <span data-add-label>Add to Cart</span> <x-storefront.liquid-icon name="next"/>
                                     </button>
-                                    <button type="submit" name="buy_now" value="1" class="pill pill-ghost" style="flex:1;justify-content:center">
+                                    <button type="submit" name="buy_now" value="1" class="pill pill-ghost detail-buy-secondary">
                                         Buy Now <x-storefront.liquid-icon name="out"/>
                                     </button>
                                 </div>
                             </form>
                         @else
-                            <div style="margin-top:1rem;padding:.85rem 1rem;border-radius:14px;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.3);color:#fecaca">
+                            <div class="detail-unavailable-banner">
                                 <strong>Currently Unavailable for Direct Checkout:</strong> {{ $stockInfo['badge_label'] }}.
                             </div>
                         @endif
-                    </div>
 
-                    <div class="hero-actions" style="margin-top:1rem">
-                        <a class="pill pill-ghost" href="{{ $booking }}" data-variant-cta>{{ $cta }} <x-storefront.liquid-icon name="out"/></a>
-                        <a class="pill pill-ghost" href="{{ $contactUrl }}">Product question <x-storefront.liquid-icon name="next"/></a>
-                        @if(($activePartner ?? null) && in_array($activePartner->partner_type, ['dealer', 'distributor'], true))
-                            <a class="pill pill-ghost" href="{{ route('storefront.dealer.dashboard') }}">Wholesale Dealer Order <x-storefront.liquid-icon name="next"/></a>
-                        @endif
+                        <div class="detail-trust-strip">
+                            <span><x-storefront.liquid-icon name="shield"/> QA Released Stock</span>
+                            <span><x-storefront.liquid-icon name="truck"/> Fast Home &amp; Office Delivery</span>
+                            @if(($activePartner ?? null) && in_array($activePartner->partner_type, ['dealer', 'distributor'], true))
+                                <a href="{{ route('storefront.dealer.dashboard') }}" class="text-link" style="padding:0;font-size:12px">Wholesale Dealer Portal →</a>
+                            @endif
+                        </div>
                     </div>
                 </div>
 
@@ -134,16 +139,21 @@
                     <div class="detail-media-stage">
                         <div class="detail-media-halo" aria-hidden="true"></div>
                         <x-storefront.catalog-media :item="$cover" :label="$service->name" class="offer-media" width="960" height="640" />
+                        <span class="product-ground-shadow product-ground-shadow--detail" aria-hidden="true"></span>
                     </div>
                 @elseif ($concept)
-                    <div class="bottle" aria-hidden="true"><img src="{{ asset('liquid/'.$family.'.webp') }}" alt=""></div>
+                    <div class="bottle" aria-hidden="true">
+                        <img style="view-transition-name:bottle-{{ $service->slug }}" src="{{ asset('liquid/'.$family.'.webp') }}" alt="">
+                        <span class="product-ground-shadow product-ground-shadow--detail"></span>
+                    </div>
                 @endif
             </div>
         </section>
 
         <x-storefront.catalog-gallery :items="array_slice($service->mediaItems(), 1)" />
 
-        <section class="scene service-body" data-family="{{ $family }}" data-palette="paper" aria-label="Product details">
+        <section class="scene service-body editorial-section" data-family="{{ $family }}" data-palette="paper" aria-label="Product details">
+            <span class="editorial-bg-word" aria-hidden="true">CRAFT</span>
             <div class="container-page service-anatomy">
                 <div class="service-copy">
                     <p class="eyebrow"><x-storefront.liquid-icon :name="$family"/> Verified Specifications &amp; Profile</p>
@@ -160,6 +170,29 @@
                         <h2 class="chapter-title">Product overview</h2>
                         <div class="case-prose whitespace-pre-line">{{ $service->body ?: $service->summary }}</div>
                     @endif
+
+                    <div class="editorial-pack-matrix" aria-label="Packaging and volume formats">
+                        <div class="editorial-pack-col">
+                            <span class="mono">01 · SINGLE</span>
+                            <strong>1 × Bottle</strong>
+                            <span>Immediate chill &amp; on-the-go retail</span>
+                        </div>
+                        <div class="editorial-pack-col">
+                            <span class="mono">02 · CARTON</span>
+                            <strong>{{ $cartonUnits }} × Bottles</strong>
+                            <span>Pantry, office &amp; café counter stock</span>
+                        </div>
+                        <div class="editorial-pack-col">
+                            <span class="mono">03 · CASE</span>
+                            <strong>{{ $caseUnits }} × Bottles</strong>
+                            <span>Retail shelf &amp; 5% case advantage</span>
+                        </div>
+                        <div class="editorial-pack-col">
+                            <span class="mono">04 · PALLET</span>
+                            <strong>Wholesale</strong>
+                            <span>FEFO lot-traced regional distribution</span>
+                        </div>
+                    </div>
 
                     @if ($service->deliverables ?: $service->features)
                         <div class="spec-block">
@@ -232,7 +265,8 @@
         @endif
 
         @if(isset($relatedProducts) && $relatedProducts->isNotEmpty())
-            <section class="scene related-range" aria-labelledby="related-products-heading">
+            <section class="scene related-range editorial-section" aria-labelledby="related-products-heading">
+                <span class="editorial-bg-word" aria-hidden="true">RANGE</span>
                 <div class="container-page">
                     <header class="range-header">
                         <div>
@@ -241,13 +275,30 @@
                         </div>
                         <a class="pill pill-ghost" href="{{ route('storefront.products.index') }}">All products <x-storefront.liquid-icon name="next"/></a>
                     </header>
-                    <div class="gallery">
-                        @foreach($relatedProducts as $idx => $related)
-                            <x-storefront.liquid-product-card :product="$related" :category="$related->category" :index="$idx" />
-                        @endforeach
+                    <div class="editorial-canvas">
+                        <div class="gallery gallery--borderless">
+                            @foreach($relatedProducts as $idx => $related)
+                                <x-storefront.liquid-product-card :product="$related" :category="$related->category" :index="$idx" variant="compact" />
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             </section>
+        @endif
+
+        @if($stockInfo['is_purchasable'])
+            <div class="sticky-buy-bar" data-sticky-buy-bar hidden aria-label="Quick purchase bar">
+                <div class="container-page sticky-buy-inner">
+                    <div class="sticky-buy-info">
+                        <strong>{{ $service->name }}</strong>
+                        <span class="mono" data-sticky-price>BDT {{ number_format($baseRetail, 2) }}</span>
+                    </div>
+                    <div class="sticky-buy-actions">
+                        <a href="#detail-purchase-form" class="pill pill-sm pill-ghost">Options</a>
+                        <button type="submit" form="detail-purchase-form" class="pill pill-sm">Add to Cart <x-storefront.liquid-icon name="next"/></button>
+                    </div>
+                </div>
+            </div>
         @endif
 
         @include('storefront.partials.partner')

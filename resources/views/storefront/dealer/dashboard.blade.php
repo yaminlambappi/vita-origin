@@ -1,53 +1,64 @@
 @extends('storefront.layouts.app')
 @section('tone', 'ink')
-@section('room', 'inquiry')
+@section('room', 'dealer')
 
 @section('content')
-    <x-storefront.correspondence title="Wholesale Dealer &amp; Distributor Portal" eyebrow="Authorized Partner: {{ $partner->code }} · {{ $partner->name }}" lead="Browse wholesale price lists, place multi-product carton and case orders, review credit terms, and track shipments.">
-        @if (session('status'))
-            <div class="receipt-plate mb-4" role="status"><p>{{ session('status') }}</p></div>
-        @endif
-        @if ($errors->any())
-            <div class="notice-error mb-4" role="alert">{{ $errors->first() }}</div>
-        @endif
+    <section class="commerce-shell editorial-section" aria-labelledby="dealer-portal-title">
+        <span class="editorial-bg-word" aria-hidden="true">WHOLESALE</span>
+        <div class="container-page commerce-container">
+            <header class="commerce-page-header">
+                <div>
+                    <p class="eyebrow"><x-storefront.liquid-icon name="truck"/> Authorized Partner: {{ $partner->code }} · {{ $partner->name }}</p>
+                    <h1 id="dealer-portal-title">Wholesale Dealer &amp; Distributor Portal</h1>
+                    <p class="commerce-subtitle">Browse wholesale price lists, place multi-product carton and case orders, review credit terms, and track shipments.</p>
+                </div>
+                <div class="commerce-header-actions">
+                    <a href="{{ route('storefront.products.index') }}" class="pill pill-sm pill-ghost">Retail Catalogue</a>
+                </div>
+            </header>
 
-        <div class="receipt-plate mb-6" data-dealer-summary>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem">
-                <div>
-                    <p class="eyebrow" style="margin:0">Account Classification</p>
-                    <strong style="font-size:1.05rem">{{ strtoupper($partner->partner_type) }} ({{ strtoupper($partner->price_tier ?: 'wholesale') }})</strong>
-                    <div style="font-size:.8rem;opacity:.75">Territory: {{ $partner->territory ?: 'Bangladesh' }}</div>
-                </div>
-                <div>
-                    <p class="eyebrow" style="margin:0">Total Purchases</p>
-                    <strong class="mono" style="font-size:1.15rem;color:#9de1ff">BDT {{ number_format($metrics['total_purchases'], 2) }}</strong>
-                    <div style="font-size:.8rem;opacity:.75">Pending Orders: {{ $metrics['pending_orders'] }} · Active Deliveries: {{ $metrics['active_deliveries'] }}</div>
-                </div>
-                <div>
-                    <p class="eyebrow" style="margin:0">Outstanding Balance</p>
-                    <strong class="mono" style="font-size:1.15rem;color:#fcd34d">BDT {{ number_format($metrics['outstanding_balance'], 2) }}</strong>
-                    <div style="font-size:.8rem;opacity:.75">Terms: {{ $partner->payment_terms ?: 'Net 15' }} · MOQ: {{ $metrics['min_order_qty'] }} bottles</div>
-                </div>
-                <div>
-                    <p class="eyebrow" style="margin:0">Available Credit</p>
-                    <strong class="mono" style="font-size:1.15rem;color:#6ee7b7">BDT {{ number_format($metrics['available_credit'], 2) }}</strong>
-                    <div style="font-size:.8rem;opacity:.75">Approved Limit: BDT {{ number_format($metrics['credit_limit'], 2) }}</div>
-                </div>
+            @if (session('status'))
+                <div class="receipt-plate mb-4" role="status"><p style="margin:0">{{ session('status') }}</p></div>
+            @endif
+            @if ($errors->any())
+                <div class="notice-error mb-4" role="alert">{{ $errors->first() }}</div>
+            @endif
+
+        <div class="commerce-kpi-grid mb-6" data-dealer-summary>
+            <div class="commerce-kpi-card">
+                <p class="eyebrow">Account Classification</p>
+                <strong>{{ strtoupper($partner->partner_type) }} ({{ strtoupper($partner->price_tier ?: 'wholesale') }})</strong>
+                <span>Territory: {{ $partner->territory ?: 'Bangladesh' }}</span>
+            </div>
+            <div class="commerce-kpi-card">
+                <p class="eyebrow">Total Purchases</p>
+                <strong class="mono">BDT {{ number_format($metrics['total_purchases'], 2) }}</strong>
+                <span>Pending: {{ $metrics['pending_orders'] }} · Active Deliveries: {{ $metrics['active_deliveries'] }}</span>
+            </div>
+            <div class="commerce-kpi-card">
+                <p class="eyebrow">Outstanding Balance</p>
+                <strong class="mono">BDT {{ number_format($metrics['outstanding_balance'], 2) }}</strong>
+                <span>Terms: {{ $partner->payment_terms ?: 'Net 15' }} · MOQ: {{ $metrics['min_order_qty'] }} bottles</span>
+            </div>
+            <div class="commerce-kpi-card commerce-kpi-card--accent">
+                <p class="eyebrow">Available Credit</p>
+                <strong class="mono">BDT {{ number_format($metrics['available_credit'], 2) }}</strong>
+                <span>Approved Limit: BDT {{ number_format($metrics['credit_limit'], 2) }}</span>
             </div>
         </div>
 
         <div class="mb-6" id="wholesale-catalog">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem">
-                <h2 class="sheet-title" style="margin:0">01 · Wholesale Product Catalog &amp; Bulk Order Builder</h2>
-                <form method="GET" action="{{ route('storefront.dealer.dashboard') }}" style="display:flex;gap:.5rem;flex-wrap:wrap">
-                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Search SKU or product…" class="input" style="max-width:210px;padding:.4rem .75rem;font-size:.84rem">
-                    <select name="family" class="input" style="max-width:170px;padding:.4rem .75rem;font-size:.84rem">
+            <div class="commerce-section-head">
+                <h2 class="sheet-title">01 · Wholesale Product Catalog &amp; Bulk Order Builder</h2>
+                <form method="GET" action="{{ route('storefront.dealer.dashboard') }}" class="catalog-search-bar" style="margin-top:0">
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Search SKU or product…" class="input catalog-search-input">
+                    <select name="family" class="input catalog-sort-select">
                         <option value="">All Families</option>
                         <option value="water" @selected(request('family') === 'water')>Drinking Water</option>
                         <option value="electrolyte" @selected(request('family') === 'electrolyte')>Electrolyte Drinks</option>
                         <option value="juice" @selected(request('family') === 'juice')>Fruit Juices</option>
                     </select>
-                    <button type="submit" class="pill pill-ghost" style="padding:.4rem .8rem;font-size:.82rem">Filter</button>
+                    <button type="submit" class="pill pill-sm pill-ghost">Filter</button>
                 </form>
             </div>
 
@@ -55,22 +66,26 @@
                 @csrf
                 <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
 
-                <div style="display:grid;gap:.75rem;margin-bottom:1.25rem">
+                <div class="commerce-list">
                     @foreach ($catalogItems as $idx => $item)
-                        @php($st = $item->stock_info)
-                        <div style="padding:.9rem 1rem;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(157,225,255,.15);display:grid;grid-template-columns:1.5fr 1fr 140px 110px;gap:.85rem;align-items:center">
-                            <div>
+                        @php
+                            $st = $item->stock_info;
+                            $fam = in_array($item->product_family, ['water', 'electrolyte', 'juice'], true) ? $item->product_family : 'water';
+                        @endphp
+                        <div class="dealer-catalog-row" data-dealer-row data-unit-price="{{ (float) $item->b2b_unit_price }}" data-carton-units="{{ (int) ($item->units_per_carton ?: 12) }}" data-case-units="{{ (int) ($item->units_per_case ?: 24) }}">
+                            <img src="{{ asset('liquid/'.$fam.'.webp') }}" alt="" class="commerce-thumb" width="40" height="58">
+                            <div class="commerce-row-info">
                                 <input type="hidden" name="lines[{{ $idx }}][item_id]" value="{{ $item->id }}">
                                 <strong>{{ $item->name }}</strong>
-                                <div style="font-size:.78rem;opacity:.76">SKU: <code>{{ $item->sku }}</code> · {{ (int) ($item->volume_ml ?: 500) }} ml · {{ $st['badge_label'] }}</div>
+                                <span class="commerce-row-meta">SKU: <code>{{ $item->sku }}</code> · {{ (int) ($item->volume_ml ?: 500) }} ml · {{ $st['badge_label'] }}</span>
                             </div>
-                            <div style="font-size:.82rem">
-                                <div>Unit: <strong class="mono" style="color:#9de1ff">BDT {{ number_format((float) $item->b2b_unit_price, 2) }}</strong> <small style="opacity:.65">(Retail: {{ number_format((float) $item->retail_price, 2) }})</small></div>
-                                <div style="opacity:.8">Carton ({{ (int) ($item->units_per_carton ?: 12) }}×): BDT {{ number_format((float) $item->b2b_carton_price, 2) }} · Case ({{ (int) ($item->units_per_case ?: 24) }}×): BDT {{ number_format((float) $item->b2b_case_price, 2) }}</div>
+                            <div class="dealer-price-col">
+                                <div>Unit: <strong class="mono">BDT {{ number_format((float) $item->b2b_unit_price, 2) }}</strong> <small>(Retail: {{ number_format((float) $item->retail_price, 2) }})</small></div>
+                                <div class="commerce-row-meta">Carton ({{ (int) ($item->units_per_carton ?: 12) }}×): BDT {{ number_format((float) $item->b2b_carton_price, 2) }} · Case ({{ (int) ($item->units_per_case ?: 24) }}×): BDT {{ number_format((float) $item->b2b_case_price, 2) }}</div>
                             </div>
                             <div>
                                 <label class="sr-only" for="b2b_pack_{{ $item->id }}">Pack Format</label>
-                                <select id="b2b_pack_{{ $item->id }}" name="lines[{{ $idx }}][pack_unit]" class="input" style="padding:.4rem .6rem;font-size:.82rem">
+                                <select id="b2b_pack_{{ $item->id }}" name="lines[{{ $idx }}][pack_unit]" class="input product-select">
                                     <option value="case">Case ({{ (int) ($item->units_per_case ?: 24) }}×)</option>
                                     <option value="carton">Carton ({{ (int) ($item->units_per_carton ?: 12) }}×)</option>
                                     <option value="bottle">Single Bottle (1×)</option>
@@ -78,7 +93,7 @@
                             </div>
                             <div>
                                 <label class="sr-only" for="b2b_qty_{{ $item->id }}">Quantity</label>
-                                <input id="b2b_qty_{{ $item->id }}" type="number" name="lines[{{ $idx }}][quantity]" value="0" min="0" max="5000" class="input" style="padding:.4rem .6rem;font-size:.85rem;text-align:center" @disabled(! $st['is_purchasable'])>
+                                <input id="b2b_qty_{{ $item->id }}" type="number" name="lines[{{ $idx }}][quantity]" value="0" min="0" max="5000" class="input commerce-qty-field" @disabled(! $st['is_purchasable'])>
                             </div>
                         </div>
                     @endforeach
@@ -132,38 +147,39 @@
         <div class="mb-6">
             <h2 class="sheet-title">02 · Wholesale Orders, Deliveries &amp; Reordering ({{ $orders->total() }})</h2>
             @forelse ($orders as $order)
-                <div class="receipt-plate mb-3" style="padding:1rem">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem">
+                <div class="commerce-card mb-3">
+                    <div class="commerce-card-head">
                         <div>
                             <strong>{{ $order->number }}</strong> · {{ $order->order_date?->format('d M Y') }}
                             · Status: <strong>{{ ucfirst(str_replace('_', ' ', $order->status)) }}</strong>
                             · Payment: <strong>{{ ucfirst(str_replace('_', ' ', $order->payment_status)) }}</strong> ({{ strtoupper($order->payment_method) }})
                         </div>
-                        <div class="mono" style="font-weight:700;color:#9de1ff">BDT {{ number_format((float) $order->grand_total, 2) }}</div>
+                        <div class="commerce-highlight-total mono">BDT {{ number_format((float) $order->grand_total, 2) }}</div>
                     </div>
-                    <div style="font-size:.84rem;margin-top:.4rem;opacity:.85">
+                    <div class="commerce-meta-p">
                         @foreach ($order->lines as $l)
                             <span>{{ $l->item_name ?: $l->item?->name }}: {{ number_format((float) $l->qty_ordered, 0) }} bottles @ BDT {{ number_format((float) $l->unit_price, 2) }}</span>@if(! $loop->last) · @endif
                         @endforeach
                     </div>
-                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem">
-                        <a href="{{ route('storefront.orders.track', $order->tracking_token) }}" class="pill pill-ghost" style="padding:.3rem .75rem;font-size:.78rem">Track Delivery</a>
+                    <div class="commerce-card-foot">
+                        <a href="{{ route('storefront.orders.track', $order->tracking_token) }}" class="pill pill-sm pill-ghost">Track Delivery</a>
                         <form method="POST" action="{{ route('storefront.dealer.orders.reorder', $order) }}">
                             @csrf
-                            <button type="submit" class="pill" style="padding:.3rem .75rem;font-size:.78rem">Reorder</button>
+                            <button type="submit" class="pill pill-sm">Reorder</button>
                         </form>
                         @if (in_array($order->status, ['pending', 'draft', 'confirmed'], true))
                             <form method="POST" action="{{ route('storefront.dealer.orders.cancel', $order) }}">
                                 @csrf
-                                <button type="submit" class="pill pill-ghost" style="padding:.3rem .75rem;font-size:.78rem;color:#fca5a5">Cancel</button>
+                                <button type="submit" class="pill pill-sm pill-ghost" style="color:#b91c1c">Cancel</button>
                             </form>
                         @endif
                     </div>
                 </div>
             @empty
-                <div class="receipt-plate"><p>No wholesale orders placed yet.</p></div>
+                <div class="receipt-plate"><p style="margin:0">No wholesale orders placed yet.</p></div>
             @endforelse
             <div class="mt-3">{{ $orders->links() }}</div>
         </div>
-    </x-storefront.correspondence>
+        </div>
+    </section>
 @endsection

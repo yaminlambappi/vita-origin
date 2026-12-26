@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Returns & Refunds')
-@php $breadcrumb = [['title' => '03 — Order Management'], ['title' => 'Returns & Refunds']]; @endphp
+@php $breadcrumb = [['title' => 'Order Management'], ['title' => 'Returns & Refunds']]; @endphp
 @section('content')
     <div class="card">
         <div class="card-header"><h3 class="card-title">Sales Returns &amp; Refunds ({{ $returns->total() }})</h3></div>

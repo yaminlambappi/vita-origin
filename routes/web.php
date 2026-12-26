@@ -62,7 +62,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
         Route::get('recalls', [Operations\RecallController::class, 'index'])->name('recalls.index');
         Route::get('recalls/trace', [Operations\RecallController::class, 'show'])->name('recalls.show');
 
-        // 02 — Manage Website (Page-Specific CMS & Media Library)
+        // Manage Website (Page-Specific CMS & Media Library)
         Route::prefix('cms')->name('cms.')->group(function () {
             Route::get('home', [Content\WebsiteCmsController::class, 'editHome'])->name('home.edit');
             Route::put('home', [Content\WebsiteCmsController::class, 'updateHome'])->name('home.update');
@@ -107,7 +107,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
             Route::get('invoices', [Operations\ErpOrderController::class, 'invoices'])->name('invoices.index');
             Route::get('payments', [Operations\ErpOrderController::class, 'payments'])->name('payments.index');
             Route::get('returns', [Operations\ErpOrderController::class, 'returns'])->name('returns.index');
-            // 04 — Inventory Management
+            // Inventory Management
             Route::get('inventory/overview', [Operations\ErpInventoryController::class, 'overview'])->name('inventory.overview');
             Route::get('products', [Operations\ErpInventoryController::class, 'products'])->name('products.index');
             Route::get('products/create', [Operations\ErpInventoryController::class, 'createProduct'])->name('products.create');
@@ -129,7 +129,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
             Route::get('stock/movements', [Operations\ErpInventoryController::class, 'movements'])->name('stock.movements');
             Route::get('stock/low-stock', [Operations\ErpInventoryController::class, 'lowStock'])->name('stock.low-stock');
 
-            // 05 — Warehouse Management
+            // Warehouse Management
             Route::get('warehouses/overview', [Operations\ErpWarehouseController::class, 'overview'])->name('warehouses.overview');
             Route::get('warehouses', [Operations\ErpWarehouseController::class, 'warehouses'])->name('warehouses.index');
             Route::post('warehouses', [Operations\ErpWarehouseController::class, 'storeWarehouse'])->name('warehouses.store');
@@ -149,7 +149,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
             Route::post('warehouse-transfers/{transfer}/dispatch', [Operations\ErpWarehouseController::class, 'dispatchTransfer'])->name('warehouse-transfers.dispatch');
             Route::post('warehouse-transfers/{transfer}/receive', [Operations\ErpWarehouseController::class, 'receiveTransfer'])->name('warehouse-transfers.receive');
             Route::get('damaged-expired', [Operations\ErpWarehouseController::class, 'damagedExpired'])->name('damaged-expired.index');
-            // 06 — Production Management
+            // Production Management
             Route::get('production/overview', [Operations\ErpProductionController::class, 'overview'])->name('production.overview');
             Route::get('recipes', [Operations\ErpProductionController::class, 'recipes'])->name('recipes.index');
             Route::post('recipes', [Operations\ErpProductionController::class, 'storeRecipe'])->name('recipes.store');
@@ -164,7 +164,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
             Route::post('quality-control', [Operations\ErpProductionController::class, 'storeInspection'])->name('quality-control.store');
             Route::get('wastage', [Operations\ErpProductionController::class, 'wastage'])->name('wastage.index');
 
-            // 07 — Delivery Management
+            // Delivery Management
             Route::get('delivery/pending', [Operations\ErpDeliveryController::class, 'pendingDispatch'])->name('delivery.pending');
             Route::get('shipments', [Operations\ErpDeliveryController::class, 'shipments'])->name('shipments.index');
             Route::post('shipments/{shipment}/status', [Operations\ErpDeliveryController::class, 'updateShipmentStatus'])->name('shipments.status');
@@ -175,7 +175,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
             Route::post('delivery-zones', [Operations\ErpDeliveryController::class, 'storeZone'])->name('delivery-zones.store');
             Route::get('delivery/completed', [Operations\ErpDeliveryController::class, 'completed'])->name('delivery.completed');
             Route::get('delivery/failed', [Operations\ErpDeliveryController::class, 'failed'])->name('delivery.failed');
-            // 08 — Finance & Expenses
+            // Finance & Expenses
             Route::get('finance/overview', [Operations\ErpFinanceController::class, 'overview'])->name('finance.overview');
             Route::get('finance/revenue', [Operations\ErpFinanceController::class, 'revenue'])->name('finance.revenue');
             Route::get('finance/payments', [Operations\ErpFinanceController::class, 'payments'])->name('finance.payments');
@@ -189,7 +189,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
             Route::post('expense-categories', [Operations\ErpFinanceController::class, 'storeExpenseCategory'])->name('expense-categories.store');
             Route::get('finance/production-costs', [Operations\ErpFinanceController::class, 'productionCosts'])->name('finance.production-costs');
 
-            // 09 — Reports & Analytics
+            // Reports & Analytics
             Route::get('reports/summary', [Operations\ErpReportController::class, 'summary'])->name('reports.summary');
             Route::get('reports/sales', [Operations\ErpReportController::class, 'sales'])->name('reports.sales');
             Route::get('reports/orders', [Operations\ErpReportController::class, 'orders'])->name('reports.orders');
@@ -206,7 +206,7 @@ Route::prefix('admin')->middleware(['auth', 'noindex'])->group(function () {
             Route::get('reports/costs', [Operations\ErpReportController::class, 'costs'])->name('reports.costs');
             Route::get('reports/profitability', [Operations\ErpReportController::class, 'profitability'])->name('reports.profitability');
 
-            // 10 — Administration & Global Search
+            // Administration & Global Search
             Route::get('business-settings', [Operations\ErpAdminController::class, 'businessSettings'])->name('business-settings.edit');
             Route::put('business-settings', [Operations\ErpAdminController::class, 'updateBusinessSettings'])->name('business-settings.update');
             Route::get('notification-settings', [Operations\ErpAdminController::class, 'notificationSettings'])->name('notification-settings.edit');
@@ -245,8 +245,8 @@ Route::get('admin-console/{path?}', fn (?string $path = null) => redirect('/admi
 |--------------------------------------------------------------------------
 */
 
-// Legacy digital-commerce URLs (retired). Do NOT include /products — that is the Vita catalogue (§2.6).
-foreach (['categories/{path}', 'tags/{path}', 'collections/{path}', 'bundles', 'bundles/{path}', 'checkout/{path}', 'thank-you'] as $legacy) {
+// Legacy digital-commerce URLs (retired). Do NOT include /products or /checkout — those are active Vita-Origin commerce routes.
+foreach (['categories/{path}', 'tags/{path}', 'collections/{path}', 'bundles', 'bundles/{path}', 'thank-you'] as $legacy) {
     Route::get($legacy, fn () => redirect('/', 301))->where('path', '.*');
 }
 
@@ -278,12 +278,18 @@ Route::name('storefront.')->group(function () {
     Route::get('start', [Storefront\ProjectInquiryController::class, 'show'])->name('inquiry');
     Route::post('start', [Storefront\ProjectInquiryController::class, 'store'])->middleware('throttle:contact')->name('inquiry.store');
 
-    // Public Ordering, Dealership Application, B2B Wholesale Ordering & Order Tracking
+    // Public Ordering, Shopping Cart, Checkout, Order Confirmation, Dealership & Order Tracking
     Route::get('order', [Storefront\PublicOrderingController::class, 'cart'])->name('cart');
+    Route::get('cart', [Storefront\PublicOrderingController::class, 'cart'])->name('cart.view');
     Route::post('order/cart/add', [Storefront\PublicOrderingController::class, 'addToCart'])->name('cart.add');
     Route::post('order/cart/update', [Storefront\PublicOrderingController::class, 'updateCart'])->name('cart.update');
     Route::post('order/cart/remove', [Storefront\PublicOrderingController::class, 'removeFromCart'])->name('cart.remove');
+    Route::post('order/cart/clear', [Storefront\PublicOrderingController::class, 'clearCart'])->name('cart.clear');
+    Route::get('checkout', [Storefront\PublicOrderingController::class, 'checkout'])->name('checkout');
+    Route::get('order/checkout', [Storefront\PublicOrderingController::class, 'checkout'])->name('checkout.order');
     Route::post('order/checkout', [Storefront\PublicOrderingController::class, 'placeOrder'])->middleware('throttle:checkout')->name('checkout.store');
+    Route::post('checkout', [Storefront\PublicOrderingController::class, 'placeOrder'])->middleware('throttle:checkout')->name('checkout.submit');
+    Route::get('order/confirmation/{token}', [Storefront\PublicOrderingController::class, 'confirmation'])->name('orders.confirmation');
     Route::post('b2b/orders', [Storefront\PublicOrderingController::class, 'placeB2bOrder'])->name('b2b.orders.store');
     Route::get('dealership', [Storefront\DealerPortalController::class, 'dealershipLanding'])->name('dealership.index');
     Route::post('dealership/apply', [Storefront\PublicOrderingController::class, 'applyDealership'])->middleware('throttle:contact')->name('dealership.apply');

@@ -3,53 +3,105 @@
 
 @section('content')
     @if($chapters->isNotEmpty())
-        <div class="journey" data-journey>
+        @php
+            $pricingSvc = app(\App\Domain\Sales\PricingResolutionService::class);
+        @endphp
+        <section class="journey journey--quencher-hero" data-journey data-product="{{ $chapters->first()->services->first()->slug }}" aria-labelledby="quencher-hero-title">
             <div class="camera" aria-hidden="true"><canvas hidden></canvas></div>
-            @foreach($chapters as $i => $category)
-                @php
-                    $family = $category->slug;
-                    $chapter = $art[$family];
-                    $previous = $chapters[($i + count($chapters) - 1) % count($chapters)]->slug;
-                    $next = $chapters[($i + 1) % count($chapters)]->slug;
-                @endphp
-                <section class="chapter" id="{{ $family }}" data-family="{{ $family }}" data-product="{{ $category->services->first()->slug }}" aria-labelledby="{{ $family }}-title">
-                    <div class="swell" aria-hidden="true"></div>
-                    <div class="container-page composition">
-                        <div class="campaign">
-                            <p class="eyebrow"><x-storefront.liquid-icon name="waves"/> {{ $category->name }}</p>
-                            <h{{ $i ? 2 : 1 }} class="headline" id="{{ $family }}-title">{{ $chapter['first'] }}<br>{{ $chapter['second'] }} <em>{{ $chapter['accent'] }}</em></h{{ $i ? 2 : 1 }}>
-                            <p class="lead">{{ $chapter['body'] }}</p>
-                            <a class="pill" href="{{ route('storefront.products.index', ['family' => $family]) }}">Explore products <x-storefront.liquid-icon name="next"/></a>
-                        </div>
-                        <div class="bottle" aria-hidden="true">
-                            <img src="{{ asset('liquid/'.$family.'.webp') }}" alt="" fetchpriority="{{ $i ? 'low' : 'high' }}" loading="{{ $i ? 'lazy' : 'eager' }}">
-                        </div>
-                        <div class="controls">
-                            @if(count($chapters) > 1)
-                                <div class="pager">
-                                    <a class="circle" href="#{{ $previous }}" aria-label="Previous drink"><x-storefront.liquid-icon name="prev"/></a>
-                                    <a class="circle" href="#{{ $next }}" aria-label="Next drink"><x-storefront.liquid-icon name="next"/></a>
-                                    <span class="count">0{{ $i + 1 }} <span class="track" style="--progress:{{ ($i+1)*100/count($chapters) }}%"></span> 0{{ count($chapters) }}</span>
-                                </div>
-                            @endif
-                            <a href="#{{ $loop->last ? 'range' : $next }}" class="scroll"><x-storefront.liquid-icon name="scroll"/> Scroll to explore</a>
-                            <nav class="families" aria-label="Beverage selection">
-                                @foreach ($chapters as $choice)
-                                    <a href="#{{ $choice->slug }}" @if($family === $choice->slug)aria-current="true"@endif>
-                                        <x-storefront.liquid-icon :name="$choice->slug"/>{{ $art[$choice->slug]['label'] }}
-                                    </a>
-                                @endforeach
-                            </nav>
-                        </div>
-                    </div>
-                </section>
-            @endforeach
-        </div>
+
+            <div class="quencher-bg-type" aria-hidden="true">
+                <span>TASTE PURE</span>
+                <span>FEEL FRESH</span>
+            </div>
+
+            <div class="container-page quencher-hero-stage">
+                <header class="quencher-hero-header">
+                    <h1 id="quencher-hero-title">Products</h1>
+                    <p>{{ $chapters->count() }} {{ \Illuminate\Support\Str::plural('Item', $chapters->count()) }}</p>
+                </header>
+
+                <div class="quencher-hero-grid">
+                    @foreach($chapters as $i => $category)
+                        @php
+                            $family = $category->slug;
+                            $chapter = $art[$family];
+                            $leadProduct = $category->services->first();
+                            $erpItem = $pricingSvc->resolveItemForService($leadProduct);
+                            $retailPrice = (float) ($erpItem->retail_price > 0 ? $erpItem->retail_price : 20.00);
+                        @endphp
+                        <article class="chapter quencher-hero-item" id="{{ $family }}" data-family="{{ $family }}" data-product="{{ $leadProduct->slug }}" style="--angle: 0deg">
+                            <a href="{{ route('storefront.products.index', ['family' => $family]) }}" class="bottle quencher-bottle-stage" aria-label="Explore {{ $category->name }}">
+                                <span class="quencher-bottle-glow" aria-hidden="true"></span>
+                                <img src="{{ asset('liquid/'.$family.'.webp') }}" alt="{{ $leadProduct->name }}" fetchpriority="{{ $i ? 'low' : 'high' }}" loading="eager">
+                                <span class="quencher-floor-shadow" aria-hidden="true"></span>
+                            </a>
+
+                            <div class="quencher-item-meta">
+                                <h2 class="quencher-item-title">
+                                    <a href="{{ $leadProduct->url() }}" data-product-transition-link>{{ $leadProduct->name }}</a>
+                                </h2>
+                                <p class="quencher-item-price mono">BDT {{ number_format($retailPrice, 2) }}</p>
+
+                                <form method="POST" action="{{ route('storefront.cart.add') }}" class="quencher-item-actions">
+                                    @csrf
+                                    <input type="hidden" name="service_id" value="{{ $leadProduct->id }}">
+                                    <input type="hidden" name="item_id" value="{{ $erpItem->id }}">
+                                    <input type="hidden" name="pack_unit" value="bottle">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" name="buy_now" value="1" class="quencher-buy-btn">BUY NOW</button>
+                                    <button type="submit" class="sr-only">Add to Cart</button>
+                                </form>
+                                <span class="sr-only">{{ $chapter['first'] }} {{ $chapter['second'] }} {{ $chapter['accent'] }}</span>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
     @endif
 
-    {{-- 02. Explore Our Beverage Families --}}
+    {{-- 02. Featured Editorial Product Collection (Borderless Canvas) --}}
+    <section id="range" class="range-showcase editorial-section" data-home-showcase aria-labelledby="range-heading">
+        <div class="container-page range">
+            <header class="range-header" data-reveal>
+                <div>
+                    <p class="eyebrow"><x-storefront.liquid-icon name="waves"/> Discover Our Products</p>
+                    <h2 id="range-heading">Crafted across every <em>bottle.</em></h2>
+                </div>
+                @if($serviceCategories->count() > 1)
+                    <nav class="filters" aria-label="Filter showcase by beverage family" data-home-filters>
+                        <button type="button" class="filter-tab" data-home-filter="all" data-filter-word="REFRESH" aria-pressed="true" aria-current="true">
+                            <x-storefront.liquid-icon name="waves"/> All products
+                        </button>
+                        @foreach($serviceCategories as $category)
+                            <button type="button" class="filter-tab" data-home-filter="{{ $category->slug }}" data-family="{{ $category->slug }}" data-filter-word="{{ ['water'=>'PURE','electrolyte'=>'HYDRATE','juice'=>'FRESH'][$category->slug] ?? 'REFRESH' }}" aria-pressed="false">
+                                <x-storefront.liquid-icon :name="$category->slug"/> {{ $category->name }}
+                            </button>
+                        @endforeach
+                    </nav>
+                @else
+                    <p class="sr-only">All products</p>
+                @endif
+            </header>
+
+            <div class="range-stage" data-home-stage>
+                @include('storefront.partials.range', ['categories' => $serviceCategories])
+            </div>
+
+            @if($hasPublishedServices)
+                <div class="range-footer" data-reveal>
+                    <a class="pill" href="{{ route('storefront.products.index') }}" data-home-catalog-link>
+                        Full product catalogue <x-storefront.liquid-icon name="next"/>
+                    </a>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    {{-- 03. Explore Our Beverage Families --}}
     @if($serviceCategories->isNotEmpty())
-        <section id="families" class="families-showcase" aria-labelledby="families-heading">
+        <section id="families" class="families-showcase editorial-section" aria-labelledby="families-heading">
+            <span class="editorial-bg-word" aria-hidden="true">VITALITY</span>
             <div class="container-page">
                 <header class="section-editorial-head" data-reveal>
                     <p class="eyebrow"><x-storefront.liquid-icon name="waves"/> {{ $studio->hero_eyebrow ?: 'Explore Our Beverage Families' }}</p>
@@ -117,47 +169,10 @@
             <p class="lead">{{ $studio->hero_body }}</p>
         </section>
     @endif
-    {{-- 03. Discover Our Products --}}
-    <section id="range" class="range-showcase" data-home-showcase aria-labelledby="range-heading">
-        <div class="container-page range">
-            <header class="range-header" data-reveal>
-                <div>
-                    <p class="eyebrow"><x-storefront.liquid-icon name="waves"/> Discover Our Products</p>
-                    <h2 id="range-heading">Crafted across every <em>bottle.</em></h2>
-                </div>
-                @if($serviceCategories->count() > 1)
-                    <nav class="filters" aria-label="Filter showcase by beverage family" data-home-filters>
-                        <button type="button" class="filter-tab" data-home-filter="all" aria-pressed="true" aria-current="true">
-                            <x-storefront.liquid-icon name="waves"/> All products
-                        </button>
-                        @foreach($serviceCategories as $category)
-                            <button type="button" class="filter-tab" data-home-filter="{{ $category->slug }}" data-family="{{ $category->slug }}" aria-pressed="false">
-                                <x-storefront.liquid-icon :name="$category->slug"/> {{ $category->name }}
-                            </button>
-                        @endforeach
-                    </nav>
-                @else
-                    <p class="sr-only">All products</p>
-                @endif
-            </header>
-
-            <div class="range-stage" data-home-stage>
-                @include('storefront.partials.range', ['categories' => $serviceCategories])
-            </div>
-
-            @if($hasPublishedServices)
-                <div class="range-footer" data-reveal>
-                    <a class="pill" href="{{ route('storefront.products.index') }}" data-home-catalog-link>
-                        Full product catalogue <x-storefront.liquid-icon name="next"/>
-                    </a>
-                </div>
-            @endif
-        </div>
-    </section>
-
     {{-- 04. From Origin to Refreshment --}}
     @if($chapters->isNotEmpty())
-        <section id="origin" class="origin-story" aria-labelledby="origin-heading">
+        <section id="origin" class="origin-story editorial-section" aria-labelledby="origin-heading">
+            <span class="editorial-bg-word" aria-hidden="true">ORIGIN</span>
             <div class="container-page">
                 <div class="origin-grid">
                     <div class="origin-visual" data-reveal>

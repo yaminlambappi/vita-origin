@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Financial Overview')
-@php $breadcrumb = [['title' => '08 — Finance & Expenses'], ['title' => 'Financial Overview']]; @endphp
+@php $breadcrumb = [['title' => 'Finance & Expenses'], ['title' => 'Financial Overview']]; @endphp
 @section('content')
     <div class="row g-3 mb-4">
         <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Sales Revenue (BDT)</div><div class="fs-3 fw-bold text-primary">{{ number_format($salesRevenue, 2) }}</div></div></div></div>

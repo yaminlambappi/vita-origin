@@ -11,16 +11,29 @@
 
 </head>
 <body class="studio-access">
+    <span class="access-bg-word" aria-hidden="true">PURE ORIGIN</span>
     <header class="access-header">
-        <a class="access-brand" href="{{ url('/') }}"><img src="{{ \App\Settings\GeneralSettings::faviconUrl() }}" alt="" width="36" height="36">{{ config('app.name') }}</a>
-        <a class="access-back" href="{{ url('/') }}">View storefront</a>
+        <a class="access-back" href="{{ url('/products') }}">Products</a>
+        <a class="access-brand" href="{{ url('/') }}">
+            <img src="{{ \App\Settings\GeneralSettings::faviconUrl() }}" alt="" width="28" height="28">
+            <span class="access-brand-stack">
+                <small>VITA</small>
+                <strong>{{ config('app.name') }}</strong>
+            </span>
+        </a>
+        <a class="access-back access-pill" href="{{ url('/') }}">Storefront</a>
     </header>
     <main class="access-layout">
-        <div class="access-art" style="--splash:url('{{ asset('liquid/splash.webp') }}')" aria-hidden="true">
-            <img src="{{ asset('liquid/water.webp') }}" alt="">
+        <div class="access-art" aria-hidden="true">
+            <div class="access-trio">
+                <img src="{{ asset('liquid/water.webp') }}" alt="">
+                <img src="{{ asset('liquid/electrolyte.webp') }}" alt="">
+                <img src="{{ asset('liquid/juice.webp') }}" alt="">
+            </div>
+            <span class="access-floor-shadow"></span>
         </div>
         <div class="access-form">
-            <p class="access-kicker">Operations</p>
+            <p class="access-kicker">Vita-Origin Account &amp; Portal</p>
             @yield('content')
         </div>
     </main>

@@ -92,10 +92,11 @@ export function mount(host, canvas, context, fail) {
         camera.position.set(0.25 * Math.sin(step * 3), 0.12 * Math.sin(step), 5.2);
         camera.lookAt(0, 0, 0);
         const scale = (2 * camera.position.length() * Math.tan((camera.fov * Math.PI) / 360)) / height;
+        const isTrioHero = host.classList.contains('journey--quencher-hero');
         surface.visible = false;
         for (const { image, group, section } of entries) {
             const top = (section.getBoundingClientRect().top - bounds.top) / height;
-            if (section !== entries[0].section && top > 0 && top < 1) {
+            if (!isTrioHero && section !== entries[0].section && top > 0 && top < 1) {
                 surface.visible = true;
                 surface.userData.update(top, section.dataset.family === 'juice' ? 0xffb344 : 0x42e8ee, elapsed);
             }
@@ -103,12 +104,12 @@ export function mount(host, canvas, context, fail) {
             const rect = image.getBoundingClientRect();
             group.visible = rect.bottom > bounds.top - 60 && rect.top < bounds.bottom + 60;
             if (!group.visible) continue;
-            const travel = top;
+            const travel = isTrioHero ? step : top;
             const x = (rect.left + rect.width / 2 - bounds.left - width / 2) * scale;
             const y = (bounds.top + height / 2 - rect.top - rect.height / 2) * scale;
             group.position.set(x, y, -0.35 * Math.abs(travel));
             group.scale.setScalar(image.offsetHeight * scale * (1 - 0.1 * Math.abs(travel)));
-            const tilt = parseFloat(getComputedStyle(section).getPropertyValue('--angle'));
+            const tilt = parseFloat(getComputedStyle(section).getPropertyValue('--angle')) || 0;
             group.userData.animate(elapsed, travel, pointer, (tilt * Math.PI) / 180);
             section.classList.add('rendered');
         }

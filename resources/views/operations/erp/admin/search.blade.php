@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Global ERP Search')
-@php $breadcrumb = [['title' => '01 — Dashboard'], ['title' => 'Global Search']]; @endphp
+@php $breadcrumb = [['title' => 'Dashboard'], ['title' => 'Global Search']]; @endphp
 @section('content')
     <div class="card mb-4">
         <div class="card-header"><h3 class="card-title">Search Results for "{{ $q }}"</h3></div>

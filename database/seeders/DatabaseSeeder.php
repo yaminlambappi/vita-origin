@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
      * (superusers see everything).
      */
     private const MENUS = [
-        '01 — Dashboard' => [
+        'Dashboard' => [
             'route_name' => 'dashboard',
             'menu_icon' => 'dashboard',
             'menu_order' => 1,
@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
                 'Business Overview' => ['route_name' => 'dashboard', 'menu_order' => 1],
             ],
         ],
-        '02 — Manage Website' => [
+        'Manage Website' => [
             'menu_icon' => 'website',
             'menu_order' => 2,
             'roles' => ['admin'],
@@ -47,7 +47,7 @@ class DatabaseSeeder extends Seeder
                 'Global Website Settings' => ['route_name' => 'settings.edit', 'menu_order' => 12],
             ],
         ],
-        '03 — Order Management' => [
+        'Order Management' => [
             'menu_icon' => 'orders',
             'menu_order' => 3,
             'roles' => ['admin'],
@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
                 'Returns & Refunds' => ['route_name' => 'erp.returns.index', 'menu_order' => 9],
             ],
         ],
-        '04 — Inventory Management' => [
+        'Inventory Management' => [
             'menu_icon' => 'inventory',
             'menu_order' => 4,
             'roles' => ['admin'],
@@ -82,7 +82,7 @@ class DatabaseSeeder extends Seeder
                 'Low Stock Alerts' => ['route_name' => 'erp.stock.low-stock', 'menu_order' => 12],
             ],
         ],
-        '05 — Warehouse Management' => [
+        'Warehouse Management' => [
             'menu_icon' => 'warehouse',
             'menu_order' => 5,
             'roles' => ['admin'],
@@ -100,7 +100,7 @@ class DatabaseSeeder extends Seeder
                 'Damaged & Expired Stock' => ['route_name' => 'erp.damaged-expired.index', 'menu_order' => 11],
             ],
         ],
-        '06 — Production Management' => [
+        'Production Management' => [
             'menu_icon' => 'production',
             'menu_order' => 6,
             'roles' => ['admin'],
@@ -115,7 +115,7 @@ class DatabaseSeeder extends Seeder
                 'Wastage & Rejection' => ['route_name' => 'erp.wastage.index', 'menu_order' => 8],
             ],
         ],
-        '07 — Delivery Management' => [
+        'Delivery Management' => [
             'menu_icon' => 'delivery',
             'menu_order' => 7,
             'roles' => ['admin'],
@@ -129,7 +129,7 @@ class DatabaseSeeder extends Seeder
                 'Failed Deliveries' => ['route_name' => 'erp.delivery.failed', 'menu_order' => 7],
             ],
         ],
-        '08 — Finance & Expenses' => [
+        'Finance & Expenses' => [
             'menu_icon' => 'finance',
             'menu_order' => 8,
             'roles' => ['admin'],
@@ -144,7 +144,7 @@ class DatabaseSeeder extends Seeder
                 'Production Costs' => ['route_name' => 'erp.finance.production-costs', 'menu_order' => 8],
             ],
         ],
-        '09 — Reports & Analytics' => [
+        'Reports & Analytics' => [
             'menu_icon' => 'reports',
             'menu_order' => 9,
             'roles' => ['admin'],
@@ -166,7 +166,7 @@ class DatabaseSeeder extends Seeder
                 'Profitability Report' => ['route_name' => 'erp.reports.profitability', 'menu_order' => 15],
             ],
         ],
-        '10 — Administration' => [
+        'Administration' => [
             'menu_icon' => 'admin',
             'menu_order' => 10,
             'roles' => ['admin'],
@@ -245,6 +245,16 @@ class DatabaseSeeder extends Seeder
     private function syncMenus(): void
     {
         $roles = Role::pluck('id', 'slug');
+
+        foreach (Menu::query()->whereNull('parent_menu_id')->get() as $existingMenu) {
+            $cleanTitle = preg_replace('/^\d+\s*[—–-]\s*/u', '', (string) $existingMenu->title);
+            if ($cleanTitle !== $existingMenu->title && isset(self::MENUS[$cleanTitle])) {
+                if (! Menu::query()->whereNull('parent_menu_id')->where('title', $cleanTitle)->whereKeyNot($existingMenu->id)->exists()) {
+                    $existingMenu->update(['title' => $cleanTitle]);
+                }
+            }
+        }
+
         Menu::query()->whereNull('parent_menu_id')->whereNotIn('title', array_keys(self::MENUS))->update(['is_active' => 0]);
 
         foreach (self::MENUS as $title => $config) {

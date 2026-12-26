@@ -28,7 +28,20 @@ class StorefrontComposer
 
     public function compose(View $view): void
     {
-        $view->with($this->shared ??= $this->build());
+        $base = $this->shared ??= $this->build();
+        $rawCart = session('vita_cart', []);
+        $cartItemCount = collect($rawCart)->sum(fn ($row) => (int) ($row['pack_qty'] ?? $row['quantity'] ?? 0));
+        $cartSubtotal = collect($rawCart)->sum(fn ($row) => (float) ($row['line_total'] ?? 0));
+        $activePartner = auth()->check() && \Illuminate\Support\Facades\Schema::hasTable('partners')
+            ? \App\Models\Partner::query()->where('user_id', auth()->id())->where('is_active', true)->first()
+            : null;
+
+        $view->with(array_merge($base, [
+            'cartItemCount' => $cartItemCount,
+            'cartSubtotal' => round($cartSubtotal, 2),
+            'rawCartItems' => $rawCart,
+            'activePartner' => $activePartner,
+        ]));
         if ($view->getName() === 'storefront.partials.studio-essay') {
             $view->with('studioStudies', StudioStudy::published()->ordered()->get());
         }
@@ -78,6 +91,7 @@ class StorefrontComposer
 
         $rawCart = session('vita_cart', []);
         $cartItemCount = collect($rawCart)->sum(fn ($row) => (int) ($row['pack_qty'] ?? $row['quantity'] ?? 0));
+        $cartSubtotal = collect($rawCart)->sum(fn ($row) => (float) ($row['line_total'] ?? 0));
         $activePartner = auth()->check() && \Illuminate\Support\Facades\Schema::hasTable('partners')
             ? \App\Models\Partner::query()->where('user_id', auth()->id())->where('is_active', true)->first()
             : null;
@@ -86,6 +100,7 @@ class StorefrontComposer
             'store' => $store,
             'studio' => $studio,
             'cartItemCount' => $cartItemCount,
+            'cartSubtotal' => round($cartSubtotal, 2),
             'rawCartItems' => $rawCart,
             'activePartner' => $activePartner,
             'seoDefaults' => app(SeoSettings::class),

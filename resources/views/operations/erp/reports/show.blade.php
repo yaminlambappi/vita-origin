@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', $title)
-@php $breadcrumb = [['title' => '09 — Reports & Analytics'], ['title' => $title]]; @endphp
+@php $breadcrumb = [['title' => 'Reports & Analytics'], ['title' => $title]]; @endphp
 @section('actions')
     <div class="d-flex gap-2">
         <a href="{{ request()->fullUrlWithQuery(['export' => 'csv']) }}" class="btn btn-sm btn-light-primary"><i class="fa-solid fa-file-csv me-1"></i> CSV Export</a>

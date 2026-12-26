@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Notification Settings')
-@php $breadcrumb = [['title' => '10 — Administration'], ['title' => 'Notification Settings']]; @endphp
+@php $breadcrumb = [['title' => 'Administration'], ['title' => 'Notification Settings']]; @endphp
 @section('content')
     <x-alert />
     <div class="row g-4">

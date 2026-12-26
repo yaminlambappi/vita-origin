@@ -403,6 +403,68 @@ Test suite created and inquiry form integration complete. Product catalogue is n
 - `/home/yamin/Documents/vita-origin/DEPLOYMENT_RUNBOOK.md`
 - `/home/yamin/Documents/vita-origin/ADMIN_USER_GUIDE.md`
 
+---
+
+### 2026-12-25 · Total Animated Editorial Commerce Redesign (v7 — Minimal Interface, Maximum Product Presence) · complete
+
+**Status:** complete  
+**Specification:** AGENTS.md §29.4 (Animated Editorial Beverage Commerce System — Borderless Product Pedestals & Oversized Background Typography) and Total Animated Editorial Commerce Redesign Directive (§§1–21).
+
+**What changed:**
+1. **Borderless Editorial Product Pedestal System (`<x-storefront.liquid-product-card>` / `.product--borderless`):**
+   - Eliminated enclosed rectangular product cards in favor of open editorial product pedestals positioned directly within shared visual canvases (`.editorial-canvas`, `.gallery--borderless`).
+   - Each beverage bottle (`img.pack`) floats above a realistic grounding contact shadow (`.product-ground-shadow`) and family-tinted radial aura (`.waterline-orb`) in front of oversized editorial background typography (`.editorial-bg-word`: `PURE`, `HYDRATE`, `FRESH`, `REFRESH`, `VITALITY`, `ORIGIN`, `CRAFT`, `RANGE`, `STORY`, `PARTNER`, `DIRECT`).
+   - Centered compact product metadata (`500 ML · BDT 20.00 / bottle`), live pack-price switching (`Single (1×)`, `Carton (12×)`, `Case (24×)`), quantity input, `Add to Cart`, `Buy Now`, and `View product` link — displayed in 3 columns on desktop and 2 columns on mobile/tablet (`320px–1920px`).
+2. **Minimal Editorial Navigation (`.mast`) & Mobile Header Fix:**
+   - Replaced nested pill containers in `resources/views/storefront/partials/header.blade.php` and `resources/css/liquid.css` with a full-width hairline editorial bar, typographic links with animated underline indicators (`::after`), and compact `.mast-tool-link` actions (`Cart`, `Sign in` / `Account` / `Dealer Portal`), completely eliminating mobile header overlap across `320px–430px`.
+3. **Above-the-Fold Editorial Product Gallery (`/products` — `resources/views/storefront/services/index.blade.php` & `partials/range.blade.php`):**
+   - Redesigned `/products` with `.catalog-hero--minimal`, `.catalog-editorial-bar`, single-row scrollable mobile category tabs (`.filters--editorial`), and compact `.family-cluster-head--compact` headers so the shared borderless product canvas and oversized background typography are immediately visible above the fold on both desktop (`1440×900`, `1920×1080`) and mobile (`390×844`, `375×667`, `320×568`).
+4. **Immersive Editorial Product Detail Showcase (`/products/{slug}` — `resources/views/storefront/services/show.blade.php`):**
+   - Streamlined the above-the-fold `.detail--editorial` showcase so the product title, live price, bottle-size pills, packaging & quantity selector, `Add to Cart`, `Buy Now`, and prominent isolated bottle with oversized background typography fit above the fold at `1440×900`.
+   - Added the 4-column `.editorial-pack-matrix` (`01 · SINGLE`, `02 · CARTON`, `03 · CASE`, `04 · PALLET`), borderless related-products canvas, and `IntersectionObserver`-driven `.sticky-buy-bar`.
+5. **Single-Stage Interactive Homepage Opening Scene & Open Architectural Storytelling (`resources/views/storefront/home.blade.php`, `pages/about.blade.php`, `dealer/landing.blade.php`, `orders/cart.blade.php`):**
+   - Consolidated the 3 homepage beverage chapters (`Water`, `Electrolyte`, `Juice`) into a unified interactive stage (`.journey--editorial-stage`) with View Transitions API (`document.startViewTransition`) choreography.
+   - Replaced heavy rounded box cards across `#families`, `#origin`, `#moments`, `/about`, and `/dealership` with open hairline-divided architectural compositions, added the 4-step `.dealer-steps-strip` and 3-family `.dealer-portfolio-strip` on `/dealership`, and removed the duplicate quick-add form on `/order`.
+6. **Global Motion Architecture (`resources/js/liquid/index.js`):**
+   - Implemented `@view-transition { navigation: auto; }`, `view-transition-name: bottle-*` shared-element bottle morphing, scroll-linked `.editorial-bg-word` parallax (`--bg-word-shift`), bottle hover elevation + grounding shadow compression, and full `prefers-reduced-motion: reduce` support.
+
+**Commands run & Evidence:**
+| Command | Result |
+| --- | --- |
+| `npm run build` | Exit 0 — `liquid.css` **19.99 KB gzipped**, `access.css` **1.79 KB gzipped**, `index.js` **5.39 KB gzipped**, `stage.js` **124.78 KB gzipped** |
+| `./vendor/bin/pest` | Exit 0 — **103 passed (941 assertions)** |
+| Headless Chrome Viewport Captures (`DEBUGBAR_ENABLED=false`) | `docs/design/commerce-screenshots/v8-quencher-hero-*.{png,webp}` & `v9-01..11-*.{png,webp}` (`320×568` through `1920×1080`) |
+
+---
+
+### 2026-12-25 · Modern 5-Stage E-Commerce Purchasing Journey Restructuring (v10) · complete
+
+**Status:** complete  
+**Specification:** AGENTS.md §12, §15, §20, §29.3 (`Product Selection → Shopping Cart → Checkout → Order Confirmation → Order Tracking`).
+
+**Root Causes Identified & Fixed:**
+1. **Separated Shopping Cart (`/order`, `/cart`), Checkout (`/checkout`, `/order/checkout`), Order Confirmation (`/order/confirmation/{token}`), and Order Tracking (`/track-order/{token?}`):**
+   - Removed the combined cart+checkout single-page dump on `/order` and eliminated the raw ERP SKU `<select id="item_id">` quick-add dropdown (`01 · Add Beverage Products to Cart`).
+   - Added dedicated `PublicOrderingController@checkout` (`GET /checkout`, `GET /order/checkout`) with empty-cart guard and `PublicOrderingController@confirmation` (`GET /order/confirmation/{token}`).
+   - Wired `buy_now=1` on homepage, catalog cards, and product detail pages to redirect directly to `/checkout`.
+2. **Removed `<x-storefront.correspondence>` Wrapper Pollution from Customer & Dealer Commerce Flows:**
+   - Replaced `<x-storefront.correspondence>` on `/order`, `/checkout`, `/order/confirmation/{token}`, `/track-order`, `/account`, `/register`, and `/dealer/dashboard` with the dedicated `.commerce-shell` layout, removing unrelated "General Business Enquiries" / "Distributor & Wholesale Applications" cards and decorative factory imagery (`filling.webp`) from purchasing screens.
+3. **Fixed Carton Multiplier & Dynamic Header Badge Caching (`StorefrontComposer`, `PricingResolutionService`, `OperationsDemoSeeder`):**
+   - Fixed `StorefrontComposer@compose` so `cartItemCount`, `cartSubtotal`, `rawCartItems`, and `activePartner` are resolved fresh from the current session instead of being frozen in `$this->shared`.
+   - Fixed `units_per_carton` fallback (`> 1 ? $item->units_per_carton : 12`) and updated `OperationsDemoSeeder` to `updateOrCreate` with clean customer-facing product names.
+4. **Interactive Cart, Drawer & Checkout UX (`resources/js/liquid/index.js`, `resources/css/liquid.css`):**
+   - Added `<x-storefront.commerce-steps>` 5-stage progress bar, instant AJAX `- / +` quantity steppers and item removal on both `/order` and the slide-over Quick-Cart Drawer (`#vita-cart-drawer`), guest checkout banner, payment method radio cards (`COD`, `bKash`, `Nagad`, `Bank Transfer`), live delivery zone fee calculation in the sticky Order Summary, and a 4-stage fulfillment milestone timeline on `/track-order`.
+
+**Commands run & Evidence:**
+| Command | Result |
+| --- | --- |
+| `npm run build` | Exit 0 — `liquid.css` **21.92 KB gzipped**, `index.js` **7.94 KB gzipped** |
+| `./vendor/bin/pest tests/Feature/Storefront/B2cAndB2bCommerceJourneyTest.php tests/Feature/Admin/CompleteErpAcceptanceTest.php` | Exit 0 — **8 passed (318 assertions)** |
+| `./vendor/bin/pest` | Exit 0 — **103 passed (954 assertions)** |
+| Headless Chrome Desktop (`1440×1100`) & Mobile (`390×960`) Captures | `docs/design/commerce-screenshots/v10-01..05-{1440,390}.png` |
+
+
+
 
 
 

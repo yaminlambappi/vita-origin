@@ -1,7 +1,7 @@
 @extends('layouts.base')
 @section('title', 'Manage Website — About Page')
 @php
-    $breadcrumb = [['title' => '02 — Manage Website'], ['title' => 'About Page']];
+    $breadcrumb = [['title' => 'Manage Website'], ['title' => 'About Page']];
     $sec = $page->sections ?? [];
 @endphp
 @section('actions')

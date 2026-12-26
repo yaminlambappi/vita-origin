@@ -52,6 +52,7 @@ class LeftNav extends Component
         $preparedData = collect([]);
         foreach ($menus as $menu) {
             if (! $menu->parent_menu_id) {
+                $menu->title = preg_replace('/^\d+\s*[—–-]\s*/u', '', (string) $menu->title);
                 $preparedData->push($menu);
                 $menu->main_menu = true;
 

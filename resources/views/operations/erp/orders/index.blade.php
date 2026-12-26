@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', $heading ?? 'Orders')
-@php $breadcrumb = [['title' => '03 — Order Management'], ['title' => $heading ?? 'All Orders']]; @endphp
+@php $breadcrumb = [['title' => 'Order Management'], ['title' => $heading ?? 'All Orders']]; @endphp
 @section('actions')
     <a href="{{ route('erp.orders.create') }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus me-1"></i> Create Manual Order</a>
 @endsection

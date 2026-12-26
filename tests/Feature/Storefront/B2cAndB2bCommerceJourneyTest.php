@@ -33,18 +33,40 @@ it('completes the full B2C individual customer shopping, cart, guest checkout, c
     $ledger->post(['item_id' => $waterItem->id, 'lot_id' => $waterLot->id, 'warehouse_id' => $fgWh->id, 'uom_id' => $waterItem->base_uom_id, 'movement_type' => 'opening', 'stock_status' => StockStatus::RELEASED, 'quantity' => 200, 'idempotency_key' => 'b2c-w-200']);
     $ledger->post(['item_id' => $elecItem->id, 'lot_id' => $elecLot->id, 'warehouse_id' => $fgWh->id, 'uom_id' => $elecItem->base_uom_id, 'movement_type' => 'opening', 'stock_status' => StockStatus::RELEASED, 'quantity' => 100, 'idempotency_key' => 'b2c-e-100']);
 
-    $this->get('/')->assertOk()->assertSee('data-cart-drawer-toggle', false)->assertSee('Add to Cart')->assertSee('Buy Now');
-    $this->get(route('storefront.products.index', ['q' => 'Water', 'sort' => 'price_asc']))->assertOk()->assertSee('Drinking water')->assertSee('Add to Cart');
-    $this->get('/products/drinking-water')->assertOk()->assertSee('data-detail-purchase-form', false)->assertSee('Single Bottle')->assertSee('Carton')->assertSee('Case');
+    $this->get('/')->assertOk()->assertSee('data-cart-drawer-toggle', false)->assertSee('Add to Cart')->assertSee('Buy Now')->assertSee('product--borderless', false)->assertSee('editorial-bg-word', false)->assertSee('product-ground-shadow', false);
+    $this->get(route('storefront.products.index', ['q' => 'Water', 'sort' => 'price_asc']))->assertOk()->assertSee('Drinking water')->assertSee('Add to Cart')->assertSee('gallery--borderless', false);
+    $this->get('/products/drinking-water')->assertOk()->assertSee('data-detail-purchase-form', false)->assertSee('data-sticky-buy-bar', false)->assertSee('detail-commerce-card', false)->assertSee('editorial-bg-word--detail', false)->assertSee('Single Bottle')->assertSee('Carton')->assertSee('Case');
 
     $this->post(route('storefront.cart.add'), ['item_id' => $waterItem->id, 'pack_unit' => 'carton', 'variant_code' => '500ml', 'quantity' => 2])->assertRedirect(route('storefront.cart'));
     $this->post(route('storefront.cart.add'), ['item_id' => $elecItem->id, 'pack_unit' => 'bottle', 'quantity' => 6])->assertRedirect(route('storefront.cart'));
 
-    $this->get(route('storefront.cart'))->assertOk()->assertSee($waterItem->name)->assertSee($elecItem->name);
+    // Verify dedicated Shopping Cart page (/order & /cart) has NO SKU dropdowns, NO business enquiry cards, and NO embedded checkout form
+    $this->get(route('storefront.cart'))
+        ->assertOk()
+        ->assertSee($waterItem->name)
+        ->assertSee($elecItem->name)
+        ->assertSee('Proceed to Checkout')
+        ->assertDontSee('Product SKU')
+        ->assertDontSee('General Business Enquiries')
+        ->assertDontSee('Distributor & Wholesale Applications');
 
-    $this->post(route('storefront.cart.update'), [
+    $this->get(route('storefront.cart.view'))->assertOk()->assertSee($waterItem->name);
+
+    // Verify instant JSON quantity update & removal
+    $jsonUpdate = $this->postJson(route('storefront.cart.update'), [
         'quantities' => [$waterItem->id . ':carton:500ml' => 1, $elecItem->id . ':bottle' => 4],
-    ])->assertRedirect(route('storefront.cart'));
+    ])->assertOk()->assertJsonPath('ok', true)->assertJsonPath('cart_count', 5);
+    expect((float) $jsonUpdate->json('subtotal'))->toBe(420.0);
+
+    // Verify dedicated Checkout page (/checkout) renders cleanly with Guest Checkout support and sticky Order Summary
+    $this->get(route('storefront.checkout'))
+        ->assertOk()
+        ->assertSee('Checking out as a Guest')
+        ->assertSee('Contact Information')
+        ->assertSee('Delivery Address')
+        ->assertSee('Payment Method')
+        ->assertSee('Confirm & Place Order')
+        ->assertDontSee('General Business Enquiries');
 
     $idemKey = 'b2c-checkout-idem-001';
     $checkoutPayload = [
@@ -58,6 +80,7 @@ it('completes the full B2C individual customer shopping, cart, guest checkout, c
         'payment_method' => 'cod',
         'idempotency_key' => $idemKey,
     ];
+    $order = null;
     $this->post(route('storefront.checkout.store'), $checkoutPayload)->assertRedirect();
     $this->post(route('storefront.checkout.store'), $checkoutPayload)->assertRedirect();
     expect(SalesOrder::where('idempotency_key', $idemKey)->count())->toBe(1);
@@ -68,7 +91,38 @@ it('completes the full B2C individual customer shopping, cart, guest checkout, c
         ->and((float) $order->subtotal)->toBe(420.0)
         ->and((float) $ledger->available($waterItem->id, $fgWh->id, $waterLot->id))->toBe(188.0);
 
-    $this->get(route('storefront.orders.track', $order->tracking_token))->assertOk()->assertSee($order->number)->assertSee('Nusrat Jahan');
+    // Stage 4: Dedicated Order Confirmation page (/order/confirmation/{token})
+    $this->get(route('storefront.orders.confirmation', $order->tracking_token))
+        ->assertOk()
+        ->assertSee($order->number)
+        ->assertSee('Thank you')
+        ->assertSee('Nusrat Jahan')
+        ->assertSee('Track Live Order Status')
+        ->assertDontSee('General Business Enquiries');
+
+    // Stage 5: Dedicated Order Tracking page (/track-order/{token} and reference lookup)
+    $this->get(route('storefront.orders.track', $order->tracking_token))
+        ->assertOk()
+        ->assertSee($order->number)
+        ->assertSee('Nusrat Jahan')
+        ->assertSee('Confirmed & QA Lot Reserved')
+        ->assertDontSee('General Business Enquiries');
+
+    $this->get(route('storefront.orders.track', ['order_number' => $order->number, 'contact' => '01711223344']))
+        ->assertOk()
+        ->assertSee($order->number);
+
+    // Empty cart visiting /checkout redirects back to /order
+    $this->get(route('storefront.checkout'))->assertRedirect(route('storefront.cart'));
+
+    // Buy Now redirects directly to /checkout
+    $this->post(route('storefront.cart.add'), [
+        'item_id' => $waterItem->id,
+        'pack_unit' => 'bottle',
+        'quantity' => 2,
+        'buy_now' => 1,
+    ])->assertRedirect(route('storefront.checkout'));
+    $this->post(route('storefront.cart.clear'))->assertRedirect(route('storefront.cart'));
     $this->actingAs($admin)->get(route('erp.orders.customers'))->assertOk()->assertSee($order->number);
 
     $salesSvc = app(SalesOrderService::class);

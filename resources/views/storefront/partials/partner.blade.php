@@ -1,4 +1,5 @@
-<section class="invitation" id="partnerships" aria-labelledby="partner-heading">
+<section class="invitation editorial-section" id="partnerships" aria-labelledby="partner-heading">
+    <span class="editorial-bg-word" aria-hidden="true">PARTNER</span>
     <div class="invitation-wave" aria-hidden="true"></div>
     <div class="container-page invitation-stage">
         <div class="invitation-copy" data-reveal>

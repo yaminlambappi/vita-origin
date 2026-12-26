@@ -33,19 +33,20 @@ it('verifies all 10 sidebar menu groups, page-specific CMS editors, section orde
 
     $dash = $this->actingAs($admin)->get(route('dashboard'))->assertOk();
     foreach ([
-        '01 — Dashboard',
-        '02 — Manage Website',
-        '03 — Order Management',
-        '04 — Inventory Management',
-        '05 — Warehouse Management',
-        '06 — Production Management',
-        '07 — Delivery Management',
-        '08 — Finance & Expenses',
-        '09 — Reports & Analytics',
-        '10 — Administration',
+        'Dashboard',
+        'Manage Website',
+        'Order Management',
+        'Inventory Management',
+        'Warehouse Management',
+        'Production Management',
+        'Delivery Management',
+        'Finance & Expenses',
+        'Reports & Analytics',
+        'Administration',
     ] as $menuGroup) {
         $dash->assertSee($menuGroup);
     }
+    $dash->assertDontSee('01 — Dashboard');
 
     // Verify dedicated CMS editors and exact top-to-bottom section ordering on Home Page
     $homeCms = $this->actingAs($admin)->get(route('cms.home.edit'))->assertOk();

@@ -3,7 +3,7 @@
 @section('room', 'inquiry')
 
 @section('content')
-    <x-storefront.correspondence title="Become a Vita-Origin Dealer or Distributor" eyebrow="Wholesale &amp; Regional Distribution" lead="Apply for an authorized wholesale account or sign in to the Dealer Portal to place bulk carton and case orders.">
+    <x-storefront.correspondence title="Become a Vita-Origin Dealer or Distributor" eyebrow="Wholesale & Regional Distribution" lead="Apply for an authorized wholesale account or sign in to the Dealer Portal to place bulk carton and case orders." :project="true">
         @if (session('status'))
             <div class="receipt-plate mb-4" role="status"><p>{{ session('status') }}</p></div>
         @endif
@@ -11,16 +11,38 @@
             <div class="notice-error mb-4" role="alert">{{ $errors->first() }}</div>
         @endif
 
-        <div class="receipt-plate mb-6" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
-            <div>
-                <p class="eyebrow" style="margin:0">Existing Approved Dealers &amp; Distributors</p>
-                <p style="margin:.2rem 0 0">Already approved? Sign in to view wholesale price lists, carton/case conversions, credit limits, and place bulk orders.</p>
+        <div class="commerce-card mb-6">
+            <div class="commerce-card-head">
+                <div>
+                    <p class="eyebrow" style="margin-bottom:.25rem">Existing Approved Dealers &amp; Distributors</p>
+                    <p style="margin:0;color:var(--muted)">Already approved? Sign in to view wholesale price lists, carton/case conversions, credit limits, and place bulk orders.</p>
+                </div>
+                @auth
+                    <a href="{{ route('storefront.dealer.dashboard') }}" class="pill pill-sm">Open Dealer Portal <x-storefront.liquid-icon name="out"/></a>
+                @else
+                    <a href="{{ route('login') }}" class="pill pill-sm">Dealer Sign In <x-storefront.liquid-icon name="next"/></a>
+                @endauth
             </div>
-            @auth
-                <a href="{{ route('storefront.dealer.dashboard') }}" class="pill">Open Dealer Portal <x-storefront.liquid-icon name="out"/></a>
-            @else
-                <a href="{{ route('login') }}" class="pill">Dealer Sign In <x-storefront.liquid-icon name="next"/></a>
-            @endauth
+            <div class="dealer-steps-strip">
+                <div><strong>01 · Apply</strong><span>Submit trade &amp; territory details</span></div>
+                <div><strong>02 · Review</strong><span>Commercial &amp; credit verification</span></div>
+                <div><strong>03 · Activate</strong><span>One-time secure portal setup</span></div>
+                <div><strong>04 · Order</strong><span>Wholesale carton &amp; case supply</span></div>
+            </div>
+            <div class="dealer-portfolio-strip" aria-label="Wholesale beverage portfolio and MOQ">
+                <div class="dealer-portfolio-item">
+                    <img src="{{ asset('liquid/water.webp') }}" alt="" width="28" height="44">
+                    <div><strong>Drinking Water</strong><span>12× / 24× Cases · Retail &amp; HoReCa</span></div>
+                </div>
+                <div class="dealer-portfolio-item">
+                    <img src="{{ asset('liquid/electrolyte.webp') }}" alt="" width="28" height="44">
+                    <div><strong>Electrolyte Drinks</strong><span>Sport-Cap Trays · Active Channels</span></div>
+                </div>
+                <div class="dealer-portfolio-item">
+                    <img src="{{ asset('liquid/juice.webp') }}" alt="" width="28" height="44">
+                    <div><strong>Fruit Juice</strong><span>FEFO Managed · Café &amp; Grocery</span></div>
+                </div>
+            </div>
         </div>
 
         <form method="POST" action="{{ route('storefront.dealership.apply') }}" enctype="multipart/form-data" class="brief-form">

@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Production Overview')
-@php $breadcrumb = [['title' => '06 — Production Management'], ['title' => 'Production Overview']]; @endphp
+@php $breadcrumb = [['title' => 'Production Management'], ['title' => 'Production Overview']]; @endphp
 @section('content')
     <div class="row g-3 mb-4">
         <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Active Production Orders</div><div class="fs-3 fw-bold text-primary">{{ $activeOrders }}</div></div></div></div>

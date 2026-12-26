@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Delivery Tracking')
-@php $breadcrumb = [['title' => '07 — Delivery Management'], ['title' => 'Delivery Tracking']]; @endphp
+@php $breadcrumb = [['title' => 'Delivery Management'], ['title' => 'Delivery Tracking']]; @endphp
 @section('content')
     <div class="card">
         <div class="card-header"><h3 class="card-title">Active In-Transit &amp; Out-for-Delivery Shipments ({{ $shipments->total() }})</h3></div>

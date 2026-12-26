@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Stock Movement History')
-@php $breadcrumb = [['title' => '04 — Inventory Management'], ['title' => 'Stock Movement History']]; @endphp
+@php $breadcrumb = [['title' => 'Inventory Management'], ['title' => 'Stock Movement History']]; @endphp
 @section('content')
     <div class="card">
         <div class="card-header">

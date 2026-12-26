@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Production Planning')
-@php $breadcrumb = [['title' => '06 — Production Management'], ['title' => 'Production Planning']]; @endphp
+@php $breadcrumb = [['title' => 'Production Management'], ['title' => 'Production Planning']]; @endphp
 @section('content')
     <div class="card mb-4">
         <div class="card-header"><h3 class="card-title">MRP Material Requirement &amp; Shortage Calculator</h3></div>

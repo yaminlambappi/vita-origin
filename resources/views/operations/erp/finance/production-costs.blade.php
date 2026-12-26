@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Production Costs')
-@php $breadcrumb = [['title' => '08 — Finance & Expenses'], ['title' => 'Production Costs']]; @endphp
+@php $breadcrumb = [['title' => 'Finance & Expenses'], ['title' => 'Production Costs']]; @endphp
 @section('content')
     <div class="card">
         <div class="card-header"><h3 class="card-title">Batch Manufacturing &amp; Unit Cost Breakdown ({{ $workOrders->total() }})</h3></div>

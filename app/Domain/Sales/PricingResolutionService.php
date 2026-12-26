@@ -165,8 +165,8 @@ class PricingResolutionService
         $packUnit = in_array($packUnit, ['bottle', 'carton', 'case'], true) ? $packUnit : 'bottle';
         $packQty = max(1.0, $packQty);
 
-        $unitsPerCarton = max(1, (int) ($item->units_per_carton ?: 12));
-        $unitsPerCase = max(1, (int) ($item->units_per_case ?: 24));
+        $unitsPerCarton = (int) $item->units_per_carton > 1 ? (int) $item->units_per_carton : 12;
+        $unitsPerCase = (int) $item->units_per_case > 1 ? (int) $item->units_per_case : 24;
 
         $multiplier = match ($packUnit) {
             'carton' => $unitsPerCarton,

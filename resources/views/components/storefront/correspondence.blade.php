@@ -1,5 +1,6 @@
 @props(['title','eyebrow','lead','project'=>false])
-<section class="correspondence-room" data-family="{{ $project ? 'electrolyte' : 'water' }}" aria-labelledby="correspondence-title">
+<section class="correspondence-room editorial-section" data-family="{{ $project ? 'electrolyte' : 'water' }}" aria-labelledby="correspondence-title">
+    <span class="editorial-bg-word" aria-hidden="true">{{ $project ? 'PARTNER' : 'DIRECT' }}</span>
     <div class="swell" aria-hidden="true"></div>
     <div class="container-page correspondence-grid">
         <header class="correspondence-intro">

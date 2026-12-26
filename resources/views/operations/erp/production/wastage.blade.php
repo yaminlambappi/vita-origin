@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Wastage & Rejection')
-@php $breadcrumb = [['title' => '06 — Production Management'], ['title' => 'Wastage & Rejection']]; @endphp
+@php $breadcrumb = [['title' => 'Production Management'], ['title' => 'Wastage & Rejection']]; @endphp
 @section('content')
     <div class="card">
         <div class="card-header"><h3 class="card-title">Batch Yield, Wastage &amp; Rejection Analysis</h3></div>

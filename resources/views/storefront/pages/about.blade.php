@@ -15,7 +15,8 @@
     @endphp
 
     {{-- 01. Brand Identity & Purpose Hero --}}
-    <header class="about-hero" data-family="water" aria-labelledby="about-hero-title">
+    <header class="about-hero editorial-section" data-family="water" aria-labelledby="about-hero-title">
+        <span class="editorial-bg-word editorial-bg-word--hero" aria-hidden="true">STORY</span>
         <div class="swell" aria-hidden="true"></div>
         <div class="container-page about-hero-grid">
             <div class="about-hero-copy" data-reveal>

@@ -1,7 +1,7 @@
 @extends('layouts.base')
 @section('title', 'Manage Website — Dealership Page')
 @php
-    $breadcrumb = [['title' => '02 — Manage Website'], ['title' => 'Dealership Page']];
+    $breadcrumb = [['title' => 'Manage Website'], ['title' => 'Dealership Page']];
     $copy = $studio->page_copy ?? [];
     $steps = $studio->page_sections['dealership_onboarding'] ?? [
         ['title' => '01 · Territory & Channel Review', 'body' => 'Tell us about your distribution network, retail outlets, or hospitality operations and the beverage families you wish to stock.'],

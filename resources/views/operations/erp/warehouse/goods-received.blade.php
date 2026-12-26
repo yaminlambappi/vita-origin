@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Goods Received')
-@php $breadcrumb = [['title' => '05 — Warehouse Management'], ['title' => 'Goods Received']]; @endphp
+@php $breadcrumb = [['title' => 'Warehouse Management'], ['title' => 'Goods Received']]; @endphp
 @section('actions')
     <a href="{{ route('purchase-orders.index') }}" class="btn btn-sm btn-light-primary">Open Purchase Orders →</a>
 @endsection

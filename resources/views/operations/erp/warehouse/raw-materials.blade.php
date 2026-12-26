@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Raw Materials')
-@php $breadcrumb = [['title' => '05 — Warehouse Management'], ['title' => 'Raw Materials']]; @endphp
+@php $breadcrumb = [['title' => 'Warehouse Management'], ['title' => 'Raw Materials']]; @endphp
 @section('content')
     <x-alert />
     <div class="row g-4">

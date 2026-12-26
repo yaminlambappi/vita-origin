@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Order Payments')
-@php $breadcrumb = [['title' => '03 — Order Management'], ['title' => 'Payments']]; @endphp
+@php $breadcrumb = [['title' => 'Order Management'], ['title' => 'Payments']]; @endphp
 @section('content')
     <div class="card">
         <div class="card-header"><h3 class="card-title">Payment Receipts &amp; Transactions ({{ $payments->total() }})</h3></div>

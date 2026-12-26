@@ -34,17 +34,38 @@ class PublicOrderingController extends Controller
         private readonly \App\Domain\Sales\PricingResolutionService $pricing,
     ) {}
 
-    public function cart()
+    public function cart(Request $request)
     {
-        $cart = $this->resolvedCart($this->activePartner());
-        $zones = DeliveryZone::query()->where('is_active', true)->orderBy('name')->get();
-        $products = Item::query()->where('item_type', 'finished')->where('is_sellable', true)->where('is_active', true)->orderBy('name')->get();
-        $seo = Seo::make('Shopping Cart & Checkout | Vita-Origin', 'Review your beverage selection and complete checkout.')->noindex(true);
+        $cart = $this->resolvedCart(null);
+        $zones = DeliveryZone::query()->where('is_active', true)->orderBy('delivery_charge')->orderBy('name')->get();
+        if ($request->expectsJson()) {
+            return $this->cartJsonResponse($cart, $zones, 'Shopping cart loaded.');
+        }
 
-        return view('storefront.orders.cart', compact('cart', 'zones', 'products', 'seo'));
+        $featuredServices = Service::published()->with('category')->orderBy('sort_order')->take(3)->get();
+        $seo = Seo::make('Shopping Cart | Vita-Origin', 'Review your beverage selection, adjust pack quantities, and proceed to checkout.')->noindex(true);
+
+        return view('storefront.orders.cart', compact('cart', 'zones', 'featuredServices', 'seo'));
     }
 
-    public function addToCart(Request $request): RedirectResponse
+    public function checkout(Request $request)
+    {
+        $cart = $this->resolvedCart(null);
+        if (empty($cart['items'])) {
+            return redirect()->route('storefront.cart')
+                ->with('status', 'Your shopping cart is empty. Select beverages from our catalogue before checking out.');
+        }
+
+        $zones = DeliveryZone::query()->where('is_active', true)->orderBy('delivery_charge')->orderBy('name')->get();
+        $savedPartner = auth()->check()
+            ? Partner::query()->where('user_id', auth()->id())->first()
+            : null;
+        $seo = Seo::make('Checkout | Vita-Origin', 'Enter your delivery address and select a payment method to complete your beverage order.')->noindex(true);
+
+        return view('storefront.orders.checkout', compact('cart', 'zones', 'savedPartner', 'seo'));
+    }
+
+    public function addToCart(Request $request)
     {
         $data = $request->validate([
             'item_id' => ['nullable', 'exists:items,id'],
@@ -52,6 +73,7 @@ class PublicOrderingController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:100000'],
             'pack_unit' => ['nullable', 'in:bottle,carton,case'],
             'variant_code' => ['nullable', 'string', 'max:32'],
+            'buy_now' => ['nullable'],
         ]);
 
         $item = null;
@@ -73,7 +95,7 @@ class PublicOrderingController extends Controller
 
         $packUnit = $data['pack_unit'] ?? 'bottle';
         $variantCode = $data['variant_code'] ?? null;
-        $lineCalc = $this->pricing->resolveLinePrice($item, $packUnit, (float) $data['quantity'], $this->activePartner(), $variantCode);
+        $lineCalc = $this->pricing->resolveLinePrice($item, $packUnit, (float) $data['quantity'], null, $variantCode);
 
         $rawCart = session('vita_cart', []);
         $key = $item->id . ':' . $packUnit . ($variantCode ? ':' . $variantCode : '');
@@ -84,33 +106,78 @@ class PublicOrderingController extends Controller
             throw ValidationException::withMessages(['quantity' => "Only {$stockInfo['available_qty']} released bottles of {$item->name} are currently available."]);
         }
 
+        $recalc = $this->pricing->resolveLinePrice($item, $packUnit, (float) $nextPackQty, null, $variantCode);
         $rawCart[$key] = [
             'item_id' => $item->id,
             'item_name' => $item->name,
+            'product_family' => in_array($item->product_family, ['water', 'electrolyte', 'juice'], true) ? $item->product_family : 'water',
             'pack_unit' => $packUnit,
             'variant_code' => $variantCode,
             'pack_qty' => $nextPackQty,
             'base_qty' => $nextBaseQty,
+            'unit_price' => $recalc['unit_price'],
+            'pack_price' => $recalc['pack_price'],
+            'line_total' => $recalc['line_total'],
         ];
         $this->saveSessionCart($rawCart);
 
-        return redirect()->route('storefront.cart')
-            ->with('status', $item->name . ' (' . strtoupper($packUnit) . ') added to your cart.');
+        $statusMsg = $item->name . ' (' . strtoupper($packUnit) . ') added to your cart.';
+
+        if ($request->boolean('buy_now')) {
+            if ($request->expectsJson()) {
+                $zones = DeliveryZone::query()->where('is_active', true)->orderBy('delivery_charge')->get();
+
+                return $this->cartJsonResponse($this->resolvedCart(null), $zones, $statusMsg, route('storefront.checkout'));
+            }
+
+            return redirect()->route('storefront.checkout')->with('status', $statusMsg);
+        }
+
+        if ($request->expectsJson()) {
+            $zones = DeliveryZone::query()->where('is_active', true)->orderBy('delivery_charge')->get();
+
+            return $this->cartJsonResponse($this->resolvedCart(null), $zones, $statusMsg);
+        }
+
+        return redirect()->route('storefront.cart')->with('status', $statusMsg);
     }
 
-    public function removeFromCart(Request $request): RedirectResponse
+    public function removeFromCart(Request $request)
     {
         $key = (string) $request->input('cart_key', '');
         $rawCart = session('vita_cart', []);
         unset($rawCart[$key]);
         $this->saveSessionCart($rawCart);
 
+        if ($request->expectsJson()) {
+            $zones = DeliveryZone::query()->where('is_active', true)->orderBy('delivery_charge')->get();
+
+            return $this->cartJsonResponse($this->resolvedCart(null), $zones, 'Item removed from your cart.');
+        }
+
         return redirect()->route('storefront.cart')->with('status', 'Item removed from your cart.');
     }
 
-    public function updateCart(Request $request): RedirectResponse
+    public function clearCart(Request $request)
+    {
+        $this->saveSessionCart([]);
+
+        if ($request->expectsJson()) {
+            $zones = DeliveryZone::query()->where('is_active', true)->orderBy('delivery_charge')->get();
+
+            return $this->cartJsonResponse($this->resolvedCart(null), $zones, 'Your shopping cart has been cleared.');
+        }
+
+        return redirect()->route('storefront.cart')->with('status', 'Your shopping cart has been cleared.');
+    }
+
+    public function updateCart(Request $request)
     {
         $quantities = $request->input('quantities', []);
+        if ($request->filled('cart_key') && $request->has('quantity')) {
+            $quantities[(string) $request->input('cart_key')] = $request->input('quantity');
+        }
+
         $rawCart = session('vita_cart', []);
         foreach ($quantities as $key => $qty) {
             if (! isset($rawCart[$key])) {
@@ -121,16 +188,39 @@ class PublicOrderingController extends Controller
                 unset($rawCart[$key]);
             } else {
                 $item = Item::query()->find($rawCart[$key]['item_id']);
-                $mult = match ($rawCart[$key]['pack_unit'] ?? 'bottle') {
-                    'carton' => max(1, (int) ($item?->units_per_carton ?? 1)),
-                    'case' => max(1, (int) ($item?->units_per_case ?? 24)),
+                if (! $item) {
+                    unset($rawCart[$key]);
+
+                    continue;
+                }
+                $packUnit = $rawCart[$key]['pack_unit'] ?? 'bottle';
+                $variantCode = $rawCart[$key]['variant_code'] ?? null;
+                $mult = match ($packUnit) {
+                    'carton' => (int) $item->units_per_carton > 1 ? (int) $item->units_per_carton : 12,
+                    'case' => (int) $item->units_per_case > 1 ? (int) $item->units_per_case : 24,
                     default => 1,
                 };
+                $stockInfo = $this->pricing->availableStockForItem($item);
+                if ($stockInfo['has_tracked_stock'] && ($q * $mult) > $stockInfo['available_qty']) {
+                    $maxPacks = max(1, (int) floor($stockInfo['available_qty'] / $mult));
+                    $q = min($q, $maxPacks);
+                }
+
+                $recalc = $this->pricing->resolveLinePrice($item, $packUnit, (float) $q, null, $variantCode);
                 $rawCart[$key]['pack_qty'] = $q;
                 $rawCart[$key]['base_qty'] = $q * $mult;
+                $rawCart[$key]['unit_price'] = $recalc['unit_price'];
+                $rawCart[$key]['pack_price'] = $recalc['pack_price'];
+                $rawCart[$key]['line_total'] = $recalc['line_total'];
             }
         }
         $this->saveSessionCart($rawCart);
+
+        if ($request->expectsJson()) {
+            $zones = DeliveryZone::query()->where('is_active', true)->orderBy('delivery_charge')->get();
+
+            return $this->cartJsonResponse($this->resolvedCart(null), $zones, 'Cart quantities updated.');
+        }
 
         return redirect()->route('storefront.cart')->with('status', 'Cart updated.');
     }
@@ -157,7 +247,7 @@ class PublicOrderingController extends Controller
         if (! empty($data['idempotency_key'])) {
             $existing = SalesOrder::query()->where('idempotency_key', $data['idempotency_key'])->first();
             if ($existing) {
-                return redirect()->route('storefront.orders.track', ['token' => $existing->tracking_token])
+                return redirect()->route('storefront.orders.confirmation', ['token' => $existing->tracking_token])
                     ->with('status', "Order {$existing->number} received!");
             }
         }
@@ -184,8 +274,22 @@ class PublicOrderingController extends Controller
         $order = $this->persistSalesOrder($partner, $cart, 'customer_web', $data);
         $this->saveSessionCart([]);
 
-        return redirect()->route('storefront.orders.track', ['token' => $order->tracking_token])
+        return redirect()->route('storefront.orders.confirmation', ['token' => $order->tracking_token])
             ->with('status', "Order {$order->number} received!");
+    }
+
+    public function confirmation(Request $request, string $token)
+    {
+        $order = SalesOrder::query()
+            ->with(['lines.item', 'deliveryZone', 'shipments', 'invoices'])
+            ->where('tracking_token', $token)
+            ->firstOrFail();
+
+        $this->enforceOrderVisibility($order);
+
+        $seo = Seo::make("Order Confirmed ({$order->number}) | Vita-Origin", 'Your Vita-Origin beverage order has been confirmed.')->noindex(true);
+
+        return view('storefront.orders.confirmation', compact('order', 'seo'));
     }
 
     public function placeB2bOrder(Request $request): RedirectResponse
@@ -348,33 +452,117 @@ class PublicOrderingController extends Controller
     public function trackOrder(Request $request, ?string $token = null)
     {
         $order = null;
+        $lookupAttempted = false;
+
         if ($token) {
-            $order = SalesOrder::query()->with(['lines.item', 'shipments', 'invoices'])->where('tracking_token', $token)->firstOrFail();
-        } elseif ($request->filled('order_number') && $request->filled('contact')) {
-            $contact = strtolower(trim((string) $request->input('contact')));
             $order = SalesOrder::query()
-                ->with(['lines.item', 'shipments', 'invoices'])
-                ->where('number', trim((string) $request->input('order_number')))
-                ->where(function ($q) use ($contact) {
+                ->with(['lines.item', 'deliveryZone', 'shipments', 'invoices'])
+                ->where('tracking_token', $token)
+                ->firstOrFail();
+        } elseif ($request->filled('order_number') && $request->filled('contact')) {
+            $lookupAttempted = true;
+            $orderNumber = strtoupper(trim((string) $request->input('order_number')));
+            $contact = strtolower(trim((string) $request->input('contact')));
+            $contactDigits = preg_replace('/\D+/', '', $contact);
+
+            $order = SalesOrder::query()
+                ->with(['lines.item', 'deliveryZone', 'shipments', 'invoices'])
+                ->whereRaw('UPPER(number) = ?', [$orderNumber])
+                ->where(function ($q) use ($contact, $contactDigits) {
                     $q->whereRaw('LOWER(customer_email) = ?', [$contact])
                         ->orWhere('customer_phone', $contact);
+                    if (strlen($contactDigits) >= 7) {
+                        $q->orWhere('customer_phone', 'like', '%' . substr($contactDigits, -10));
+                    }
                 })
                 ->first();
         }
 
-        if ($order && auth()->check()) {
-            $user = auth()->user();
-            $roleSlug = session('role')?->slug ?? (($user->getAttributes()['primary_role_id'] ?? null) ? $user->role?->slug : null);
-            $isStaff = $user->is_superuser || $user->can_access_admin_panel || in_array($roleSlug, ['admin', 'super_administrator', 'business_owner', 'order_manager'], true);
-            $ownPartner = $this->activePartner();
-            if (! $isStaff && $ownPartner && $order->customer_id && (int) $order->customer_id !== (int) $ownPartner->id) {
-                abort(403, 'Account isolation policy: you cannot view orders belonging to another partner account.');
-            }
+        if ($order) {
+            $this->enforceOrderVisibility($order);
         }
 
-        $seo = Seo::make('Order Tracking | Vita-Origin', 'Track your beverage order status.')->noindex(true);
+        $seo = Seo::make('Order Tracking | Vita-Origin', 'Track your beverage order status, quality-released lot allocation, and delivery progress.')->noindex(true);
 
-        return view('storefront.orders.track', compact('order', 'seo'));
+        return view('storefront.orders.track', compact('order', 'lookupAttempted', 'seo'));
+    }
+
+    private function enforceOrderVisibility(SalesOrder $order): void
+    {
+        if (! auth()->check()) {
+            return;
+        }
+        $user = auth()->user();
+        $roleSlug = session('role')?->slug ?? (($user->getAttributes()['primary_role_id'] ?? null) ? $user->role?->slug : null);
+        $isStaff = $user->is_superuser || $user->can_access_admin_panel || in_array($roleSlug, ['admin', 'super_administrator', 'business_owner', 'order_manager'], true);
+        $ownPartner = $this->activePartner();
+        if (! $isStaff && $ownPartner && $order->customer_id && (int) $order->customer_id !== (int) $ownPartner->id) {
+            abort(403, 'Account isolation policy: you cannot view orders belonging to another partner account.');
+        }
+    }
+
+    private function cartJsonResponse(array $cart, $zones, string $message, ?string $redirectUrl = null): \Illuminate\Http\JsonResponse
+    {
+        $defaultZone = $zones->first();
+        $estDelivery = $defaultZone ? (float) $defaultZone->delivery_charge : 80.0;
+        $freeMin = $defaultZone && $defaultZone->free_delivery_min_amount ? (float) $defaultZone->free_delivery_min_amount : 0.0;
+        if ($freeMin > 0 && $cart['subtotal'] >= $freeMin) {
+            $estDelivery = 0.0;
+        }
+        if (empty($cart['items'])) {
+            $estDelivery = 0.0;
+        }
+
+        $totalPacks = collect($cart['items'])->sum(fn ($l) => (int) $l['pack_qty']);
+        $totalBottles = collect($cart['items'])->sum(fn ($l) => (int) $l['base_qty']);
+        $estTotal = round($cart['subtotal'] + $cart['tax_total'] + $estDelivery, 2);
+
+        $serializedItems = collect($cart['items'])->map(function (array $line) {
+            $fam = in_array($line['item']->product_family, ['water', 'electrolyte', 'juice'], true) ? $line['item']->product_family : 'water';
+            $mult = max(1, (int) round($line['base_qty'] / max(1, $line['pack_qty'])));
+
+            return [
+                'key' => $line['key'],
+                'item_id' => $line['item']->id,
+                'name' => $line['item']->name,
+                'family' => $fam,
+                'thumb' => asset('liquid/' . $fam . '.webp'),
+                'pack_unit' => $line['pack_unit'],
+                'pack_label' => ucfirst($line['pack_unit']) . ($mult > 1 ? " ({$mult}×)" : ''),
+                'variant_code' => $line['variant_code'] ?: ((int) ($line['item']->volume_ml ?: 500) . 'ml'),
+                'pack_qty' => (int) $line['pack_qty'],
+                'base_qty' => (int) $line['base_qty'],
+                'unit_price' => round((float) $line['unit_price'], 2),
+                'unit_price_fmt' => number_format((float) $line['unit_price'], 2),
+                'pack_price' => round((float) $line['unit_price'] * $mult, 2),
+                'pack_price_fmt' => number_format((float) $line['unit_price'] * $mult, 2),
+                'line_total' => round((float) $line['line_total'], 2),
+                'line_total_fmt' => number_format((float) $line['line_total'], 2),
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'ok' => true,
+            'message' => $message,
+            'redirect_url' => $redirectUrl,
+            'cart_count' => $totalPacks,
+            'total_bottles' => $totalBottles,
+            'subtotal' => $cart['subtotal'],
+            'subtotal_fmt' => number_format($cart['subtotal'], 2),
+            'discount_total' => $cart['discount_total'],
+            'discount_total_fmt' => number_format($cart['discount_total'], 2),
+            'tax_total' => $cart['tax_total'],
+            'tax_total_fmt' => number_format($cart['tax_total'], 2),
+            'est_delivery' => $estDelivery,
+            'est_delivery_fmt' => $estDelivery > 0 ? 'BDT ' . number_format($estDelivery, 2) : 'FREE',
+            'free_delivery_min' => $freeMin,
+            'free_delivery_remaining' => $freeMin > 0 ? max(0.0, round($freeMin - $cart['subtotal'], 2)) : 0.0,
+            'est_total' => $estTotal,
+            'est_total_fmt' => number_format($estTotal, 2),
+            'items' => $serializedItems,
+            'cart_url' => route('storefront.cart'),
+            'checkout_url' => route('storefront.checkout'),
+        ]);
     }
 
     private function persistSalesOrder(Partner $partner, array $cart, string $channel, array $data): SalesOrder

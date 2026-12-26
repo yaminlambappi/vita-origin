@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Order ' . $order->number)
-@php $breadcrumb = [['title' => '03 — Order Management', 'url' => route('erp.orders.index')], ['title' => $order->number]]; @endphp
+@php $breadcrumb = [['title' => 'Order Management', 'url' => route('erp.orders.index')], ['title' => $order->number]]; @endphp
 @section('content')
     <x-alert />
     <div class="row g-4">

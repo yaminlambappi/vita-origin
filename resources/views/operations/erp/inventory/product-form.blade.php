@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', $product->exists ? 'Edit Product' : 'Add Product')
-@php $breadcrumb = [['title' => '04 — Inventory Management'], ['title' => $product->exists ? 'Edit Product' : 'Add Product']]; @endphp
+@php $breadcrumb = [['title' => 'Inventory Management'], ['title' => $product->exists ? 'Edit Product' : 'Add Product']]; @endphp
 @section('content')
     <x-alert />
     <div class="card">

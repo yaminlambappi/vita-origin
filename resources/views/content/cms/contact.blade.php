@@ -1,7 +1,7 @@
 @extends('layouts.base')
 @section('title', 'Manage Website — Contact Page')
 @php
-    $breadcrumb = [['title' => '02 — Manage Website'], ['title' => 'Contact Page']];
+    $breadcrumb = [['title' => 'Manage Website'], ['title' => 'Contact Page']];
     $copy = $studio->page_copy ?? [];
 @endphp
 @section('actions')

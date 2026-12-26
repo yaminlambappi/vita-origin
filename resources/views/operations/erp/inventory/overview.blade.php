@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Inventory Overview')
-@php $breadcrumb = [['title' => '04 — Inventory Management'], ['title' => 'Inventory Overview']]; @endphp
+@php $breadcrumb = [['title' => 'Inventory Management'], ['title' => 'Inventory Overview']]; @endphp
 @section('actions')
     <div class="d-flex gap-2">
         <a href="{{ route('erp.products.create') }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus me-1"></i> Add Product</a>

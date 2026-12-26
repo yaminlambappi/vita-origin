@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Warehouse Overview')
-@php $breadcrumb = [['title' => '05 — Warehouse Management'], ['title' => 'Warehouse Overview']]; @endphp
+@php $breadcrumb = [['title' => 'Warehouse Management'], ['title' => 'Warehouse Overview']]; @endphp
 @section('content')
     <div class="row g-3 mb-4">
         <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Active Warehouses</div><div class="fs-3 fw-bold text-primary">{{ $warehouses->count() }}</div></div></div></div>

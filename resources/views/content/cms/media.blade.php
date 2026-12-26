@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Manage Website — Media Library')
-@php $breadcrumb = [['title' => '02 — Manage Website'], ['title' => 'Media Library']]; @endphp
+@php $breadcrumb = [['title' => 'Manage Website'], ['title' => 'Media Library']]; @endphp
 @section('content')
     <x-alert />
     <div class="row g-4">

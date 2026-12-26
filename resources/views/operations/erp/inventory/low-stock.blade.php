@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Low Stock Alerts')
-@php $breadcrumb = [['title' => '04 — Inventory Management'], ['title' => 'Low Stock Alerts']]; @endphp
+@php $breadcrumb = [['title' => 'Inventory Management'], ['title' => 'Low Stock Alerts']]; @endphp
 @section('content')
     <div class="card">
         <div class="card-header"><h3 class="card-title">Low Stock &amp; Replenishment Alerts ({{ $items->count() }})</h3></div>

@@ -1,7 +1,7 @@
 @extends('layouts.base')
 @section('title', 'Manage Website — Navigation Management')
 @php
-    $breadcrumb = [['title' => '02 — Manage Website'], ['title' => 'Navigation Management']];
+    $breadcrumb = [['title' => 'Manage Website'], ['title' => 'Navigation Management']];
     $links = $studio->page_sections['primary_links'] ?? [
         ['title' => 'Home', 'url' => '/'],
         ['title' => 'Products', 'url' => '/products'],

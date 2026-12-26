@@ -1,7 +1,7 @@
 @extends('layouts.base')
 @section('title', 'Manage Website — Footer Management')
 @php
-    $breadcrumb = [['title' => '02 — Manage Website'], ['title' => 'Footer Management']];
+    $breadcrumb = [['title' => 'Manage Website'], ['title' => 'Footer Management']];
     $footerLinks = $studio->page_sections['footer_links'] ?? [
         ['title' => 'Home', 'url' => '/'],
         ['title' => 'Products', 'url' => '/products'],

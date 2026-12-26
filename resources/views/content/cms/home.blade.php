@@ -1,7 +1,7 @@
 @extends('layouts.base')
 @section('title', 'Manage Website — Home Page')
 @php
-    $breadcrumb = [['title' => '02 — Manage Website'], ['title' => 'Home Page']];
+    $breadcrumb = [['title' => 'Manage Website'], ['title' => 'Home Page']];
     $chaptersConfig = $studio->page_sections['home_chapters'] ?? [];
     $pillars = $studio->page_sections['origin_pillars'] ?? [
         ['title' => 'Qualified Inputs & Receiving', 'body' => 'Source water, electrolytes, fruit ingredients, and packaging enter through controlled receiving and quarantine verification before line issue.'],

@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Activity & Audit Logs')
-@php $breadcrumb = [['title' => '10 — Administration'], ['title' => 'Activity & Audit Logs']]; @endphp
+@php $breadcrumb = [['title' => 'Administration'], ['title' => 'Activity & Audit Logs']]; @endphp
 @section('content')
     <div class="card">
         <div class="card-header">

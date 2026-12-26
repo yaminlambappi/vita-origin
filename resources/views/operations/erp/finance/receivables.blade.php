@@ -1,6 +1,6 @@
 @extends('layouts.base')
 @section('title', 'Accounts Receivable')
-@php $breadcrumb = [['title' => '08 — Finance & Expenses'], ['title' => 'Accounts Receivable']]; @endphp
+@php $breadcrumb = [['title' => 'Finance & Expenses'], ['title' => 'Accounts Receivable']]; @endphp
 @section('content')
     <div class="row g-4">
         <div class="col-xl-7">
