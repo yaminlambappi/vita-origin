@@ -17,7 +17,6 @@
         <a class="access-brand" href="{{ url('/') }}">
             <img src="{{ \App\Settings\GeneralSettings::faviconUrl() }}" alt="" width="28" height="28">
             <span class="access-brand-stack">
-                <small>VITA</small>
                 <strong>{{ config('app.name') }}</strong>
             </span>
         </a>

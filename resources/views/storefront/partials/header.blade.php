@@ -23,7 +23,6 @@
         <a class="wordmark wordmark--stacked" href="{{ route('storefront.home') }}">
             <img src="{{ $logoUrl ?? asset('img/logo.svg') }}" alt="" width="28" height="34">
             <span class="wordmark-stack">
-                <span class="wordmark-top">Vita</span>
                 <span class="wordmark-bottom">{{ $store->brand_name }}</span>
             </span>
         </a>
