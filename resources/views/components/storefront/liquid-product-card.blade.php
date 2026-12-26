@@ -67,16 +67,16 @@
 
                 <div class="product-pack-pills" role="group" aria-label="Select pack format for {{ $product->name }}">
                     <button type="button" class="product-pack-pill is-active" data-card-pack-pill="bottle" aria-pressed="true">
-                        <span>Single</span>
-                        <small>1×</small>
+                        <span class="product-pack-name">Single</span>
+                        <small class="product-pack-mult">1×</small>
                     </button>
                     <button type="button" class="product-pack-pill" data-card-pack-pill="carton" aria-pressed="false">
-                        <span>Carton</span>
-                        <small>{{ $cartonUnits }}×</small>
+                        <span class="product-pack-name">Carton</span>
+                        <small class="product-pack-mult">{{ $cartonUnits }}×</small>
                     </button>
                     <button type="button" class="product-pack-pill" data-card-pack-pill="case" aria-pressed="false">
-                        <span>Case</span>
-                        <small>{{ $caseUnits }}×</small>
+                        <span class="product-pack-name">Case</span>
+                        <small class="product-pack-mult">{{ $caseUnits }}×</small>
                     </button>
                 </div>
 
@@ -94,12 +94,18 @@
                     </div>
 
                     <button type="submit" class="pill pill-sm product-add-btn" data-add-to-cart-btn>
+                        <svg class="product-btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M5.5 6.5h11l-1.1 8.2a1.5 1.5 0 0 1-1.49 1.3H8.09a1.5 1.5 0 0 1-1.49-1.3L5.5 6.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M8 6.5V5a2.5 2.5 0 0 1 5 0v1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
                         <span data-add-label>Add to Cart</span>
                     </button>
                 </div>
 
                 <div class="product-shop-actions">
-                    <button type="submit" name="buy_now" value="1" class="pill pill-sm pill-ghost product-buy-btn">Buy Now</button>
+                    <button type="submit" name="buy_now" value="1" class="pill pill-sm product-buy-btn">
+                        <span>Buy Now</span>
+                    </button>
                     <a href="{{ $product->url() }}" class="product-cta" data-product-transition-link>View product <x-storefront.liquid-icon name="out"/></a>
                 </div>
             </form>
