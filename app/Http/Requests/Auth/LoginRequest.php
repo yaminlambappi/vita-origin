@@ -43,7 +43,7 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $login = (string) $this->input('userid');
+        $login = trim((string) $this->input('userid'));
         $password = (string) $this->input('password');
         $remember = $this->boolean('remember');
 

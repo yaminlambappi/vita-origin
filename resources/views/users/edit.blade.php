@@ -62,6 +62,12 @@
 
     
                                 <x-form-group>
+                                    <x-form-label for="password">New Password <small>(Leave blank to keep current)</small></x-form-label>
+                                    <input type="password" name="password" id="password" class="form-control" placeholder="Enter new password" autocomplete="new-password" />
+                                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                                </x-form-group>
+
+                                <x-form-group>
                                     <x-form-label for="photo">Photo</x-form-label>
                                     <input type="file" name="photo" id="photo" class="form-control" accept="image/*" />
                                     @if($user->photo)

@@ -99,6 +99,14 @@
                                     <x-input-error :messages="$errors->get('primary_role_id')" class="mt-2" />
                                 </x-form-group>
                             </div>
+
+                            <div class="col-md-6">
+                                <x-form-group>
+                                    <x-form-label for="password">Password <small>(Optional — defaults to USER_DEFAULT_PASSWORD)</small></x-form-label>
+                                    <input type="password" name="password" id="password" class="form-control" placeholder="Leave blank to use default password" autocomplete="new-password" />
+                                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                                </x-form-group>
+                            </div>
                         </div>
 
                         <div class="mt-4 border-top pt-5">

@@ -9,6 +9,7 @@
 @endphp
 
 @section('content')
+    <x-alert />
     <div class="row">
         <div class="col-md-12">
             <div class="mb-2">

@@ -81,17 +81,24 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'designation' => ['required', 'string', 'max:200'],
             'userid' => ['required', 'string', 'max:40', 'unique:users,userid'],
-            'phone' => ['required', 'regex:/^01[0-9]{9}$/'],
+            'phone' => ['required', 'string', 'max:30'],
             'primary_role_id' => ['required', 'integer', 'exists:roles,id'],
-            'dob' => ['required', 'date', 'before:today'],
+            'dob' => ['nullable', 'date', 'before:today'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'gender' => ['required', 'integer', 'in:1,2,3'],
+            'password' => ['nullable', 'string', 'min:4'],
         ], [
             'primary_role_id.required' => 'The `User role` field is required.',
         ]);
 
         try {
-            $validated['password'] = Hash::make(config('app.user_default_password'));
+            $plainPassword = filled($validated['password'] ?? null)
+                ? (string) $validated['password']
+                : (string) config('app.user_default_password', 'password');
+
+            $validated['password'] = Hash::make($plainPassword);
+            $validated['is_active'] = 1;
+            $validated['can_access_admin_panel'] = 1;
             $validated['updated_by'] = auth()->id();
 
             DB::transaction(function () use ($validated) {
@@ -129,15 +136,22 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'designation' => ['required', 'string', 'max:200'],
-            'phone' => ['nullable', 'regex:/^01[0-9]{9}$/'],
+            'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'dob' => ['required', 'date', 'before:today'],
+            'dob' => ['nullable', 'date', 'before:today'],
             'photo' => ['nullable', 'image', 'max:2048'],
+            'password' => ['nullable', 'string', 'min:4'],
         ]);
 
         try {
             if ($request->hasFile('photo')) {
                 $validated['photo'] = $this->fileUploadService->upload('photo', 'user');
+            }
+
+            if (filled($validated['password'] ?? null)) {
+                $validated['password'] = Hash::make((string) $validated['password']);
+            } else {
+                unset($validated['password']);
             }
 
             $validated['updated_by'] = auth()->id();
