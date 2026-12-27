@@ -259,6 +259,9 @@ foreach (['categories/{path}', 'tags/{path}', 'collections/{path}', 'bundles', '
 Route::name('storefront.')->group(function () {
     Route::get('/', [Storefront\HomeController::class, 'index'])->name('home');
 
+    Route::get('home/bottle/{mediaAsset:uuid}', [Storefront\HomeController::class, 'heroImage'])
+        ->whereUuid('mediaAsset')->middleware('signed:relative')->name('hero-image');
+
     Route::get('studio/mark/{version}.png', Storefront\StudioMarkController::class)
         ->where('version', '[0-9a-f]{64}')->name('mark');
 

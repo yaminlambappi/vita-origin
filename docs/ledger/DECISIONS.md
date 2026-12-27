@@ -177,3 +177,7 @@ ADR-style. Status values: `assumed` \| `proposed` \| `confirmed` \| `superseded`
 - **Strict Lot, Expiry & QA Controls:** Finished batches enter `quarantine` upon production output and require `InspectionService` / `LotReleaseService` QA release before allocation. `SalesOrderService::confirmAndReserve` and `dispatch` strictly reject expired or non-released lots.
 
 
+
+## D-015 — Home hero bottle artwork (assumed, 2026-12-27)
+
+The three home hero slots belong to the beverage families. Editors can change campaign artwork without changing inventory or catalogue images. Use transparent PNG or WebP cutouts because the liquid renderer reads the alpha channel for the 3D silhouette. Keep previous uploads protected for revision recovery. Client approval of actual artwork remains outstanding.

@@ -40,7 +40,6 @@
                 @endif
                 <img src="" alt="Staged preview" class="img-fluid d-none" style="max-height:160px;object-fit:contain" data-media-staged-img>
                 <video src="" controls muted playsinline class="w-100 h-100 d-none" style="max-height:160px;object-fit:contain" data-media-staged-video></video>
-                <span class="badge bg-primary position-absolute top-0 start-0 m-2 d-none" data-media-staged-badge>Instant Preview (Unsaved)</span>
             </div>
         </div>
 
@@ -53,7 +52,8 @@
                    data-instant-media-input>
 
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                <span class="text-muted fs-8" data-media-file-meta>
+                <span class="badge badge-light-warning d-none" data-media-staged-badge>Unsaved preview</span>
+                <span class="text-muted fs-8 text-break" data-media-file-meta>
                     @if ($currentUrl)
                         Current asset active · Choose a file to preview replacement
                     @else
@@ -74,7 +74,10 @@
                            name="{{ $altName }}"
                            value="{{ old($altName, $altValue) }}"
                            maxlength="255"
-                           placeholder="Describe this image for screen readers and search engines">
+                           placeholder="Describe the image">
+                    @error($altName)
+                        <div class="text-danger fs-8 mt-1">{{ $message }}</div>
+                    @enderror
                 </div>
             @endif
 

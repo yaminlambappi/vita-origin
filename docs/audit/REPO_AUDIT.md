@@ -188,3 +188,7 @@ This audit starts a clean Phase 0 completion path without discarding the existin
 | Legacy Pest suites fail after cleanup | Rewrite/retire studio tests; keep Operations suite green |
 | Ops migration order quirks | Document; add regression migrate:fresh evidence |
 | No git history from LamLab original | Baseline tag is the recoverable restore point for this copy only |
+
+## 2026-12-27 · Home hero inspection
+
+At bdc1e4c, the CMS showed three fixed thumbnails. The home Blade view loaded the matching bundled WebP files directly. The liquid renderer reads the same image for its silhouette and texture. Inventory uploads are separate. The existing CMS update route is permission checked and records revisions. Testing uses a separate socket-only MySQL instance, private temporary storage and array mail.

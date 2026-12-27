@@ -7,6 +7,11 @@ use App\Settings\GeneralSettings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property array|null $page_copy
+ * @property array|null $page_sections
+ * @property string|null $hero_video_path
+ */
 class StudioSetting extends Model
 {
     public const KNOWLEDGE_FIELDS = [

@@ -271,9 +271,13 @@
                 bdg = w.querySelector('[data-media-staged-badge]'),
                 meta = w.querySelector('[data-media-file-meta]'),
                 can = w.querySelector('[data-media-cancel-replace]'),
+                remove = w.querySelector('[data-media-remove-toggle]'),
                 defMeta = meta ? meta.textContent.trim() : '';
             if (!inp) return;
+            let previewUrl;
             function reset() {
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
                 inp.value = '';
                 if (sImg) { sImg.src = ''; sImg.classList.add('d-none'); }
                 if (sVid) { sVid.src = ''; sVid.classList.add('d-none'); }
@@ -286,25 +290,30 @@
             inp.addEventListener('change', function () {
                 const f = inp.files && inp.files[0];
                 if (!f) return reset();
-                const u = URL.createObjectURL(f);
+                if (remove) remove.checked = false;
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                previewUrl = URL.createObjectURL(f);
                 if (ex) ex.classList.add('d-none');
                 if (emp) emp.classList.add('d-none');
                 if (bdg) bdg.classList.remove('d-none');
                 if (can) can.classList.remove('d-none');
                 if (f.type.startsWith('video/')) {
                     if (sImg) sImg.classList.add('d-none');
-                    if (sVid) { sVid.src = u; sVid.classList.remove('d-none'); }
+                    if (sVid) { sVid.src = previewUrl; sVid.classList.remove('d-none'); }
                     if (meta) meta.textContent = f.name + ' (' + fmtSize(f.size) + ')';
                 } else if (sImg) {
                     if (sVid) sVid.classList.add('d-none');
                     sImg.onload = function () {
                         if (meta) meta.textContent = f.name + ' · ' + fmtSize(f.size) + ' · ' + sImg.naturalWidth + '×' + sImg.naturalHeight + ' px';
                     };
-                    sImg.src = u;
+                    sImg.src = previewUrl;
                     sImg.classList.remove('d-none');
                 }
             });
             if (can) can.addEventListener('click', reset);
+            if (remove) remove.addEventListener('change', function () {
+                if (remove.checked) reset();
+            });
         });
 
         document.querySelectorAll('input[type="file"]:not([data-instant-media-input]):not([data-media-file-input])').forEach(function (inp) {

@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Models\MediaAsset;
 use App\Models\ServiceCategory;
 use App\Models\StudioSetting;
+use App\Services\Content\HomeHeroImages;
 use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
 use App\Support\Seo;
+use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
@@ -19,6 +22,7 @@ class HomeController extends Controller
             ->with(['services' => fn ($query) => $query->published()->orderBy('sort_order')])
             ->get()
             ->filter(fn ($category) => $category->services->isNotEmpty());
+        $heroImages = HomeHeroImages::resolve($studio->page_sections['home_hero_images'] ?? []);
         $art = require base_path('client/vita-origin/design/chapters.php');
         if (! empty($studio->page_sections['home_chapters']) && is_array($studio->page_sections['home_chapters'])) {
             foreach ($studio->page_sections['home_chapters'] as $family => $overrides) {
@@ -53,7 +57,16 @@ class HomeController extends Controller
                 'publisher' => ['@type' => 'Organization', 'name' => $store->brand_name, 'url' => route('storefront.home')],
             ]);
 
-        return view('storefront.home', compact('studio', 'seo', 'serviceCategories', 'art', 'chapters'));
+        return view('storefront.home', compact('heroImages', 'studio', 'seo', 'serviceCategories', 'art', 'chapters'));
+    }
+
+    public function heroImage(MediaAsset $mediaAsset)
+    {
+        abort_unless($mediaAsset->disk === 'assets' && str_starts_with($mediaAsset->path, 'cms-media/hero/'), 404);
+        $disk = Storage::disk('assets');
+        abort_unless($disk->exists($mediaAsset->path), 404);
+
+        return $disk->response($mediaAsset->path, null, ['Cache-Control' => 'private, max-age=3600']);
     }
 
     public function preview()

@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\StudioSetting;
+use App\Services\Content\HomeHeroImages;
 use App\Settings\GeneralSettings;
 use App\Settings\IntegrationSettings;
 use App\Settings\SeoSettings;
@@ -22,21 +23,36 @@ use Illuminate\Support\Str;
 
 class WebsiteCmsController extends Controller
 {
-    public function editHome()
+    private function latestHomeDraft(): ?CmsPageRevision
+    {
+        $latest = CmsPageRevision::query()->where('page_key', 'home')->latest('id')->first();
+
+        return $latest?->status === 'draft' && $latest->created_by === auth()->id() ? $latest : null;
+    }
+
+    public function editHome(Request $request)
     {
         $studio = StudioSetting::publicSettings();
         $store = app(GeneralSettings::class);
         $seo = app(SeoSettings::class);
         $categories = ServiceCategory::query()->orderBy('sort_order')->get();
         $art = require base_path('client/vita-origin/design/chapters.php');
-        $revisions = CmsPageRevision::query()->where('page_key', 'home')->latest()->limit(10)->get();
+        $draft = $this->latestHomeDraft();
+        $editingDraft = $draft && $request->boolean('draft');
+        if ($editingDraft) {
+            $studio->fill($draft->payload);
+        }
 
-        return view('content.cms.home', compact('studio', 'store', 'seo', 'categories', 'art', 'revisions'));
+        $heroImages = HomeHeroImages::resolve($studio->page_sections['home_hero_images'] ?? []);
+
+        return view('content.cms.home', compact('heroImages', 'studio', 'store', 'seo', 'categories', 'art', 'draft', 'editingDraft'));
     }
 
-    public function updateHome(Request $request): RedirectResponse
+    public function updateHome(Request $request, HomeHeroImages $heroImages): RedirectResponse
     {
         $data = $request->validate([
+            ...HomeHeroImages::rules(),
+            'draft_id' => ['sometimes', 'integer', 'min:1'],
             'hero_eyebrow' => ['nullable', 'string', 'max:160'],
             'hero_title' => ['required', 'string', 'max:255'],
             'hero_body' => ['required', 'string', 'max:2000'],
@@ -49,7 +65,7 @@ class WebsiteCmsController extends Controller
             'page_copy' => ['nullable', 'array'],
             'chapters' => ['nullable', 'array'],
             'origin_pillars' => ['nullable', 'array'],
-            'publish_action' => ['nullable', 'string'],
+            'publish_action' => ['nullable', 'in:draft,publish'],
             'filling_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'delivery_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'og_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
@@ -57,65 +73,77 @@ class WebsiteCmsController extends Controller
 
         $isDraft = ($data['publish_action'] ?? 'publish') === 'draft';
 
-        DB::transaction(function () use ($request, $data, $isDraft) {
-            $studio = StudioSetting::query()->first() ?? new StudioSetting;
-            $copy = array_replace($studio->page_copy ?? [], $data['page_copy'] ?? []);
-            $sections = $studio->page_sections ?? [];
+        try {
+            DB::transaction(function () use ($request, $data, $isDraft, $heroImages) {
+                $studio = StudioSetting::query()->lockForUpdate()->first() ?? new StudioSetting;
+                $copy = array_replace($studio->page_copy ?? [], $data['page_copy'] ?? []);
+                $sections = $studio->page_sections ?? [];
+                $images = $sections['home_hero_images'] ?? [];
+                if (isset($data['draft_id'])) {
+                    $draft = $this->latestHomeDraft();
+                    abort_unless($draft && $draft->id === (int) $data['draft_id'], 409, 'This draft has changed. Reload the home page editor.');
+                    $images = $draft->payload['page_sections']['home_hero_images'] ?? $images;
+                }
+                $sections['home_hero_images'] = $heroImages->update($images, $data);
 
-            if (! empty($data['chapters'])) {
-                $sections['home_chapters'] = $data['chapters'];
-            }
-            if (! empty($data['origin_pillars'])) {
-                $sections['origin_pillars'] = array_values($data['origin_pillars']);
-            }
+                if (! empty($data['chapters'])) {
+                    $sections['home_chapters'] = $data['chapters'];
+                }
+                if (! empty($data['origin_pillars'])) {
+                    $sections['origin_pillars'] = array_values($data['origin_pillars']);
+                }
 
-            if ($request->hasFile('filling_image')) {
-                $asset = $this->storeMediaAsset($request->file('filling_image'), 'page', 'Home Origin Illustration', $request->input('filling_image_alt'), ['page' => 'home']);
-                $copy['home_filling_image'] = $asset->url();
-            }
-            if ($request->hasFile('delivery_image')) {
-                $asset = $this->storeMediaAsset($request->file('delivery_image'), 'page', 'Home Delivery Illustration', $request->input('delivery_image_alt'), ['page' => 'home']);
-                $copy['home_delivery_image'] = $asset->url();
-            }
-            if ($request->hasFile('og_image')) {
-                $asset = $this->storeMediaAsset($request->file('og_image'), 'page', 'Home OG Image', $request->input('og_image_alt'), ['page' => 'home']);
-                $seoSettings = app(SeoSettings::class);
-                $seoSettings->og_image_path = $asset->path;
-                $seoSettings->save();
-            }
+                if ($request->hasFile('filling_image')) {
+                    $asset = $this->storeMediaAsset($request->file('filling_image'), 'page', 'Home Origin Illustration', $request->input('filling_image_alt'), ['page' => 'home']);
+                    $copy['home_filling_image'] = $asset->url();
+                }
+                if ($request->hasFile('delivery_image')) {
+                    $asset = $this->storeMediaAsset($request->file('delivery_image'), 'page', 'Home Delivery Illustration', $request->input('delivery_image_alt'), ['page' => 'home']);
+                    $copy['home_delivery_image'] = $asset->url();
+                }
+                if ($request->hasFile('og_image')) {
+                    $asset = $this->storeMediaAsset($request->file('og_image'), 'page', 'Home OG Image', $request->input('og_image_alt'), ['page' => 'home']);
+                    $seoSettings = app(SeoSettings::class);
+                    $seoSettings->og_image_path = $asset->path;
+                    $seoSettings->save();
+                }
 
-            $payload = [
-                'hero_eyebrow' => $data['hero_eyebrow'] ?? $studio->hero_eyebrow,
-                'hero_title' => $data['hero_title'],
-                'hero_body' => $data['hero_body'],
-                'intro' => $data['intro'],
-                'cta_title' => $data['cta_title'],
-                'cta_body' => $data['cta_body'],
-                'cta_label' => $data['cta_label'],
-                'seo_title' => $data['seo_title'] ?? $studio->seo_title,
-                'seo_description' => $data['seo_description'] ?? $studio->seo_description,
-                'page_copy' => $copy,
-                'page_sections' => $sections,
-                'managed_by' => 'admin',
-            ];
+                $payload = [
+                    'hero_eyebrow' => $data['hero_eyebrow'] ?? $studio->hero_eyebrow,
+                    'hero_title' => $data['hero_title'],
+                    'hero_body' => $data['hero_body'],
+                    'intro' => $data['intro'],
+                    'cta_title' => $data['cta_title'],
+                    'cta_body' => $data['cta_body'],
+                    'cta_label' => $data['cta_label'],
+                    'seo_title' => $data['seo_title'] ?? $studio->seo_title,
+                    'seo_description' => $data['seo_description'] ?? $studio->seo_description,
+                    'page_copy' => $copy,
+                    'page_sections' => $sections,
+                    'managed_by' => 'admin',
+                ];
 
-            if (! $isDraft) {
-                $studio->fill($payload)->save();
-            }
+                if (! $isDraft) {
+                    $studio->fill($payload)->save();
+                }
 
-            CmsPageRevision::query()->create([
-                'page_key' => 'home',
-                'payload' => $payload,
-                'status' => $isDraft ? 'draft' : 'published',
-                'created_by' => auth()->id(),
-                'published_at' => $isDraft ? null : now(),
-            ]);
-        });
+                CmsPageRevision::query()->create([
+                    'page_key' => 'home',
+                    'payload' => $payload,
+                    'status' => $isDraft ? 'draft' : 'published',
+                    'created_by' => auth()->id(),
+                    'published_at' => $isDraft ? null : now(),
+                ]);
+            });
+        } catch (\Throwable $e) {
+            $heroImages->discardUploads();
+            throw $e;
+        }
 
         $this->flushCaches();
         flash()->success($isDraft ? 'Home page draft saved.' : 'Home page published.');
 
-        return back();
+        return $isDraft ? redirect()->route('cms.home.edit', ['draft' => 1]) : redirect()->route('cms.home.edit');
     }
 
     public function editAbout()
@@ -474,6 +502,7 @@ class WebsiteCmsController extends Controller
         ]);
 
         if ($request->hasFile('replacement_file')) {
+            abort_if($mediaAsset->disk === 'assets', 403, 'Replace hero images in the Home Page editor.');
             $file = $request->file('replacement_file');
             $path = $file->store('cms-media/' . $data['category'], 'public');
             $mediaAsset->file_name = $file->getClientOriginalName();
@@ -548,19 +577,7 @@ class WebsiteCmsController extends Controller
     {
         $path = $file->store('cms-media/' . $category, 'public');
 
-        return MediaAsset::query()->create([
-            'uuid' => (string) Str::uuid(),
-            'title' => $title,
-            'alt_text' => $altText ?: $title,
-            'file_name' => $file->getClientOriginalName(),
-            'disk' => 'public',
-            'path' => $path,
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
-            'category' => $category,
-            'usage_map' => $usage,
-            'uploaded_by' => auth()->id(),
-        ]);
+        return MediaAsset::registerUpload($file, 'public', $path, $category, $title, $altText, $usage);
     }
 
     private function syncInitialMediaLibrary(): void

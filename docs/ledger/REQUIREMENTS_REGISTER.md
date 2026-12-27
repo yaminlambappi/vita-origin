@@ -26,5 +26,6 @@
 | REQ-017 | Immutable stock ledger + concurrent reservation safety | Inventory | assumed | LamLab | Tests for double allocation | ProcurementStockLedgerTest | 2026-12-20 |
 | REQ-018 | §2.6 beverage vocabulary on all public surfaces | Storefront | assumed | LamLab | No agency terms / admin placeholders on rendered pages | LanguageAuditTest | 2026-12-20 |
 | REQ-019 | DEMO public product summaries (neutral, no claims) | Storefront | client-data-required | Client | Replace DEMO catalogue copy at onboarding | vita-origin-catalog.php | 2026-12-20 |
+| REQ-020 | Change individual home hero bottles from Section 01 | 5.1/5.2 CMS | assumed | LamLab | Preview, publish, retain and reset each image independently | HomeHeroImagesTest, implementation ledger | 2026-12-27 |
 
 _Supersedes flat `docs/REQUIREMENTS_REGISTER.md` (redirect stub retained)._

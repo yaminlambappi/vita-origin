@@ -22,26 +22,46 @@
     <form method="POST" action="{{ route('cms.home.update') }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
+        @if ($editingDraft)
+            <input type="hidden" name="draft_id" value="{{ $draft->id }}">
+            <div class="alert alert-warning">Editing your saved draft. Preview Home Page shows the published version.
+                <a href="{{ route('cms.home.edit') }}">Edit published version</a>
+            </div>
+        @elseif ($draft)
+            <div class="alert alert-info"><a href="{{ route('cms.home.edit', ['draft' => 1]) }}">Resume your saved draft</a></div>
+        @endif
 
         {{-- Section 01: 3D Liquid Hero Journey & Beverage Chapters --}}
         <div class="card mb-4" data-cms-section="01-hero-journey">
             <div class="card-header">
                 <div>
                     <h3 class="card-title mb-1">01 · Hero Section &amp; 3D Beverage Chapters</h3>
-                    <div class="text-muted fs-7">Matches the top scroll-driven 3D beverage chapters (Water, Electrolyte, Juice).</div>
+                    <div class="text-muted fs-7">Use one upright bottle per image with a transparent background. PNG or WebP, up to 8 MB and 4096 px per side. Removing a custom image restores the original bottle when published.</div>
                 </div>
                 <span class="badge badge-light-primary">Frontend Section 01</span>
             </div>
             <div class="card-body">
                 <div class="row g-3">
                     @foreach ($art as $family => $defaults)
-                        @php($ch = $chaptersConfig[$family] ?? $defaults)
+                        @php
+                            $ch = $chaptersConfig[$family] ?? $defaults;
+                            $imageField = "hero_{$family}_image";
+                        @endphp
                         <div class="col-xl-4">
                             <div class="border rounded p-3 h-100">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="badge badge-light-info text-uppercase">{{ $family }}</span>
-                                    <img src="{{ asset('liquid/' . $family . '.webp') }}" alt="{{ $family }}" style="height: 32px; object-fit: contain">
                                 </div>
+                                <x-admin.media-upload
+                                    :name="$imageField"
+                                    label="Hero bottle image"
+                                    :current-url="$heroImages[$family]['url'] ?? asset('liquid/'.$family.'.webp')"
+                                    :alt-name="$imageField.'_alt'"
+                                    :alt-value="$heroImages[$family]['alt'] ?? ''"
+                                    :remove-name="isset($studio->page_sections['home_hero_images'][$family]) ? 'remove_'.$imageField : null"
+                                    accept="image/png,image/webp"
+                                    dimensions="1400 px tall"
+                                />
                                 <div class="mb-2">
                                     <label class="form-label fs-8">Nav Label</label>
                                     <input type="text" class="form-control form-control-sm" name="chapters[{{ $family }}][label]" value="{{ old("chapters.{$family}.label", $ch['label'] ?? $defaults['label']) }}">

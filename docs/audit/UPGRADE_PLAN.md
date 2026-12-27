@@ -2,9 +2,11 @@
 
 **Purpose:** Track framework, dependency, and infrastructure upgrade paths (AGENTS §2.5).
 
-**Status:** No critical upgrades required for Phase 0
+**Status:** Dependency review required before release
 
-**Last reviewed:** 2026-12-20
+2026-12-27 · The existing Composer lockfile returned 192 advisories across 37 packages. npm reported 18 vulnerabilities, including 3 critical. Both audits include development dependencies. These results supersede the historical baseline labels below. No dependency changed for the home hero editor. LamLab engineering should triage runtime exposure first, move affected locked packages to compatible patched releases in separate commits, check framework, upload validation and asset build compatibility, then repeat audits, the full suite and visual checks. Revert an unsuccessful upgrade with its matching lockfile and rebuild the previous release.
+
+**Last reviewed:** 2026-12-27
 
 ---
 

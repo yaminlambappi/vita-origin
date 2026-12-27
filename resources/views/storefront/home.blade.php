@@ -32,7 +32,7 @@
                         <article class="chapter quencher-hero-item" id="{{ $family }}" data-family="{{ $family }}" data-product="{{ $leadProduct->slug }}" style="--angle: 0deg">
                             <a href="{{ route('storefront.products.index', ['family' => $family]) }}" class="bottle quencher-bottle-stage" aria-label="Explore {{ $category->name }}">
                                 <span class="quencher-bottle-glow" aria-hidden="true"></span>
-                                <img src="{{ asset('liquid/'.$family.'.webp') }}" alt="{{ $leadProduct->name }}" fetchpriority="{{ $i ? 'low' : 'high' }}" loading="eager">
+                                <img src="{{ $heroImages[$family]['url'] ?? asset('liquid/'.$family.'.webp') }}" alt="{{ $heroImages[$family]['alt'] ?? $leadProduct->name }}" fetchpriority="{{ $i ? 'low' : 'high' }}" loading="eager">
                                 <span class="quencher-floor-shadow" aria-hidden="true"></span>
                             </a>
 
