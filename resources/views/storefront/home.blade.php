@@ -32,7 +32,7 @@
                         <article class="chapter quencher-hero-item" id="{{ $family }}" data-family="{{ $family }}" data-product="{{ $leadProduct->slug }}" style="--angle: 0deg">
                             <a href="{{ route('storefront.products.index', ['family' => $family]) }}" class="bottle quencher-bottle-stage" aria-label="Explore {{ $category->name }}">
                                 <span class="quencher-bottle-glow" aria-hidden="true"></span>
-                                <img src="{{ $heroImages[$family]['url'] ?? asset('liquid/'.$family.'.webp') }}" alt="{{ $heroImages[$family]['alt'] ?? $leadProduct->name }}" fetchpriority="{{ $i ? 'low' : 'high' }}" loading="eager">
+                                <img src="{{ $bottleUrl($family) }}" alt="{{ $heroImages[$family]['alt'] ?? $leadProduct->name }}" fetchpriority="{{ $i ? 'low' : 'high' }}" loading="eager">
                                 <span class="quencher-floor-shadow" aria-hidden="true"></span>
                             </a>
 
@@ -123,7 +123,7 @@
                                 'juice' => ['kicker' => 'Warm · Vibrant · Orchard Press', 'em' => 'character.'],
                             ][$slug] ?? ['kicker' => $category->name, 'em' => 'range.'];
                             $leadProduct = $category->services->first();
-                            $leadImage = $leadProduct?->imageUrl() ?: (in_array($slug, ['water','electrolyte','juice'], true) ? asset('liquid/'.$slug.'.webp') : null);
+                            $leadImage = $heroImages[$slug]['url'] ?? ($leadProduct?->imageUrl() ?: (isset($art[$slug]) ? $bottleUrl($slug) : null));
                         @endphp
                         <article class="family-portal" data-family="{{ $slug }}" data-reveal data-tilt-card style="--portal-index:{{ $index }}">
                             <div class="family-portal-swell" aria-hidden="true"></div>
@@ -271,7 +271,7 @@
                                 <span class="moment-number">0{{ $index + 1 }}</span>
                             </div>
                             <div class="moment-panel-bottle-wrap" aria-hidden="true">
-                                <img src="{{ asset('liquid/'.$slug.'.webp') }}" alt="" loading="lazy" class="moment-panel-bottle">
+                                <img src="{{ $bottleUrl($slug) }}" alt="" loading="lazy" class="moment-panel-bottle">
                             </div>
                             <div class="moment-panel-body">
                                 <h3>{{ $occasion['title'] }} <em>{{ $occasion['italic'] }}</em></h3>

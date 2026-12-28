@@ -80,3 +80,38 @@ it('rejects unauthorized hero uploads before writing any file', function () {
     ])->assertUnauthorized();
     expect(Storage::disk('assets')->allFiles())->toBeEmpty();
 });
+
+it('uses the published family bottle across visitor pages, product fallbacks and cart updates', function () {
+    $this->actingAs(superAdmin())->put($this->saveHome, $this->payload + [
+        'hero_water_image' => UploadedFile::fake()->image('new-bottle.png', 300, 800),
+        'hero_water_image_alt' => 'Blue cap bottle',
+    ])->assertSessionHasNoErrors();
+    $water = MediaAsset::where('file_name', 'new-bottle.png')->firstOrFail();
+    $this->put($this->saveHome, $this->payload + [
+        'hero_water_image' => UploadedFile::fake()->image('draft-bottle.png'),
+        'publish_action' => 'draft',
+    ])->assertSessionHasNoErrors();
+    $draft = MediaAsset::where('file_name', 'draft-bottle.png')->firstOrFail();
+    auth()->logout();
+
+    $product = \App\Models\Service::where('slug', 'drinking-water')->firstOrFail();
+    $product->update(['image_path' => 'liquid/water.webp', 'media_gallery' => null]);
+    foreach (['/', '/about', '/products', $product->url(), '/dealership', '/login'] as $url) {
+        $this->get($url)->assertOk()->assertSee($water->url())
+            ->assertDontSee('liquid/water.webp')->assertDontSee($draft->uuid);
+    }
+    $this->get('/')->assertSee('liquid/electrolyte.webp')->assertSee('liquid/juice.webp');
+
+    $this->postJson(route('storefront.cart.add'), [
+        'item_id' => \App\Models\Item::where('sku', 'FG-WATER-500')->firstOrFail()->id,
+        'quantity' => 1,
+    ])->assertOk()->assertJsonPath('items.0.thumb', $water->url());
+    foreach (['/order', '/checkout'] as $url) {
+        $this->get($url)->assertOk()->assertSee($water->url())->assertDontSee('liquid/water.webp');
+    }
+
+    $product->update(['image_path' => 'services/individual.png']);
+    foreach (['/products', $product->url()] as $url) {
+        $this->get($url)->assertOk()->assertSee('/storage/services/individual.png')->assertSee($water->url());
+    }
+});

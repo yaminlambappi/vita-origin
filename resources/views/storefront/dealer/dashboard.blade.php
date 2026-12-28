@@ -73,7 +73,7 @@
                             $fam = in_array($item->product_family, ['water', 'electrolyte', 'juice'], true) ? $item->product_family : 'water';
                         @endphp
                         <div class="dealer-catalog-row" data-dealer-row data-unit-price="{{ (float) $item->b2b_unit_price }}" data-carton-units="{{ (int) ($item->units_per_carton ?: 12) }}" data-case-units="{{ (int) ($item->units_per_case ?: 24) }}">
-                            <img src="{{ asset('liquid/'.$fam.'.webp') }}" alt="" class="commerce-thumb" width="40" height="58">
+                            <img src="{{ $bottleUrl($fam) }}" alt="" class="commerce-thumb" width="40" height="58">
                             <div class="commerce-row-info">
                                 <input type="hidden" name="lines[{{ $idx }}][item_id]" value="{{ $item->id }}">
                                 <strong>{{ $item->name }}</strong>

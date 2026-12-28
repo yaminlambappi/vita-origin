@@ -31,15 +31,15 @@
             </div>
             <div class="dealer-portfolio-strip" aria-label="Wholesale beverage portfolio and MOQ">
                 <div class="dealer-portfolio-item">
-                    <img src="{{ asset('liquid/water.webp') }}" alt="" width="28" height="44">
+                    <img src="{{ $bottleUrl('water') }}" alt="" width="28" height="44">
                     <div><strong>Drinking Water</strong><span>12× / 24× Cases · Retail &amp; HoReCa</span></div>
                 </div>
                 <div class="dealer-portfolio-item">
-                    <img src="{{ asset('liquid/electrolyte.webp') }}" alt="" width="28" height="44">
+                    <img src="{{ $bottleUrl('electrolyte') }}" alt="" width="28" height="44">
                     <div><strong>Electrolyte Drinks</strong><span>Sport-Cap Trays · Active Channels</span></div>
                 </div>
                 <div class="dealer-portfolio-item">
-                    <img src="{{ asset('liquid/juice.webp') }}" alt="" width="28" height="44">
+                    <img src="{{ $bottleUrl('juice') }}" alt="" width="28" height="44">
                     <div><strong>Fruit Juice</strong><span>FEFO Managed · Café &amp; Grocery</span></div>
                 </div>
             </div>

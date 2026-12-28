@@ -18,6 +18,7 @@ use App\Models\Service;
 use App\Models\Site;
 use App\Models\UnitOfMeasure;
 use App\Models\Warehouse;
+use App\Services\Content\HomeHeroImages;
 use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -526,7 +527,7 @@ class PublicOrderingController extends Controller
                 'item_id' => $line['item']->id,
                 'name' => $line['item']->name,
                 'family' => $fam,
-                'thumb' => asset('liquid/' . $fam . '.webp'),
+                'thumb' => HomeHeroImages::url($fam),
                 'pack_unit' => $line['pack_unit'],
                 'pack_label' => ucfirst($line['pack_unit']) . ($mult > 1 ? " ({$mult}×)" : ''),
                 'variant_code' => $line['variant_code'] ?: ((int) ($line['item']->volume_ml ?: 500) . 'ml'),

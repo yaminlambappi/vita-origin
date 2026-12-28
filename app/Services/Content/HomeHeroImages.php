@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Content;
 
 use App\Models\MediaAsset;
+use App\Models\StudioSetting;
 use Illuminate\Support\Facades\Storage;
 
 final class HomeHeroImages
@@ -22,6 +23,23 @@ final class HomeHeroImages
         }
 
         return $rules;
+    }
+
+    // Keep signed URLs on this request only. The editor resolves drafts separately.
+    public static function published(?StudioSetting $studio = null): array
+    {
+        $attributes = request()->attributes;
+        if (! $attributes->has(self::class)) {
+            $studio ??= StudioSetting::publicSettings();
+            $attributes->set(self::class, self::resolve($studio->page_sections['home_hero_images'] ?? []));
+        }
+
+        return $attributes->get(self::class);
+    }
+
+    public static function url(string $family): string
+    {
+        return self::published()[$family]['url'] ?? asset('liquid/' . $family . '.webp');
     }
 
     public static function resolve(array $images): array

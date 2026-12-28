@@ -24,7 +24,7 @@
                     <div class="col-md-3"><label class="form-label required">Distributor Price</label><input type="number" step="0.01" name="distributor_price" value="{{ old('distributor_price', $product->distributor_price ?: 14) }}" class="form-control" required></div>
                     <div class="col-md-3"><label class="form-label required">Cost Price</label><input type="number" step="0.01" name="cost_price" value="{{ old('cost_price', $product->cost_price ?: 10) }}" class="form-control" required></div>
                 </div>
-                <x-admin.media-upload name="image" label="Product Bottle Image" :current-url="$product->image_path ? Storage::disk('public')->url($product->image_path) : asset('liquid/' . ($product->product_family ?: 'water') . '.webp')" dimensions="800 × 1000 px" />
+                <x-admin.media-upload name="image" label="Product Bottle Image" :current-url="$product->image_path ? Storage::disk('public')->url($product->image_path) : \App\Services\Content\HomeHeroImages::url($product->product_family ?: 'water')" dimensions="800 × 1000 px" />
                 <button type="submit" class="btn btn-primary">{{ $product->exists ? 'Update Product' : 'Create Product' }}</button>
             </form>
         </div>

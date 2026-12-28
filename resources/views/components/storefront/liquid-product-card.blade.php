@@ -22,7 +22,7 @@
         @if($cover)
             <x-storefront.catalog-media :item="$cover" :label="$product->name" :controls="false" class="pack"/>
         @elseif(in_array($family, ['water','electrolyte','juice'], true))
-            <img loading="lazy" class="pack" style="view-transition-name:bottle-{{ $product->slug }}" src="{{ asset('liquid/'.$family.'.webp') }}" alt="{{ $product->name }} bottle">
+            <img loading="lazy" class="pack" style="view-transition-name:bottle-{{ $product->slug }}" src="{{ $bottleUrl($family) }}" alt="{{ $product->name }} bottle">
         @else
             <div class="waterline-monogram" aria-hidden="true">
                 <x-storefront.liquid-icon :name="$family" />

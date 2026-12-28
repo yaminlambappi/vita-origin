@@ -49,7 +49,7 @@
                 <div class="catalog-hero-bottles catalog-hero-bottles--compact" aria-hidden="true" data-catalog-bottles>
                     @foreach($categories as $cat)
                         @if(in_array($cat->slug, ['water', 'electrolyte', 'juice'], true))
-                            <img src="{{ asset('liquid/'.$cat->slug.'.webp') }}" alt="" loading="eager" data-hero-bottle="{{ $cat->slug }}" class="catalog-trio-bottle {{ (!$selection || $selection->slug === $cat->slug) ? 'is-active' : 'is-muted' }}">
+                            <img src="{{ $bottleUrl($cat->slug) }}" alt="" loading="eager" data-hero-bottle="{{ $cat->slug }}" class="catalog-trio-bottle {{ (!$selection || $selection->slug === $cat->slug) ? 'is-active' : 'is-muted' }}">
                         @endif
                     @endforeach
                 </div>

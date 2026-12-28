@@ -10,6 +10,7 @@ use App\Models\ServiceCategory;
 use App\Models\StudioOffer;
 use App\Models\StudioSetting;
 use App\Models\StudioStudy;
+use App\Services\Content\HomeHeroImages;
 use App\Settings\GeneralSettings;
 use App\Settings\IntegrationSettings;
 use App\Settings\SeoSettings;
@@ -99,6 +100,7 @@ class StorefrontComposer
         return [
             'store' => $store,
             'studio' => $studio,
+            'bottleUrl' => HomeHeroImages::url(...),
             'cartItemCount' => $cartItemCount,
             'cartSubtotal' => round($cartSubtotal, 2),
             'rawCartItems' => $rawCart,

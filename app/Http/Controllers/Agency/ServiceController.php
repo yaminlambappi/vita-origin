@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ServiceRequest;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Services\Content\HomeHeroImages;
 use App\Support\CatalogMedia;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class ServiceController extends Controller
         if ($request->wantsJson()) {
             return DataTables::eloquent(Service::query()->with('category:id,name,slug'))
                 ->addColumn('service', function (Service $service) {
-                    $thumb = $service->imageUrl() ?: asset('liquid/' . $service->familySlug() . '.webp');
+                    $thumb = $service->imageUrl() ?: HomeHeroImages::url($service->familySlug());
 
                     return '<div class="d-flex align-items-center gap-3">'
                         . '<img src="' . e($thumb) . '" alt="" class="rounded" style="width:44px;height:44px;object-fit:contain;background:#0b1e32;padding:4px;border:1px solid #25435c;" onerror="this.src=\'/img/logo.svg\'">'

@@ -22,7 +22,7 @@ class HomeController extends Controller
             ->with(['services' => fn ($query) => $query->published()->orderBy('sort_order')])
             ->get()
             ->filter(fn ($category) => $category->services->isNotEmpty());
-        $heroImages = HomeHeroImages::resolve($studio->page_sections['home_hero_images'] ?? []);
+        $heroImages = HomeHeroImages::published($studio);
         $art = require base_path('client/vita-origin/design/chapters.php');
         if (! empty($studio->page_sections['home_chapters']) && is_array($studio->page_sections['home_chapters'])) {
             foreach ($studio->page_sections['home_chapters'] as $family => $overrides) {

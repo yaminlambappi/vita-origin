@@ -35,9 +35,9 @@
 
             <div class="about-hero-stage" aria-hidden="true" data-reveal>
                 <div class="about-trio-composition">
-                    <img src="{{ asset('liquid/water.webp') }}" alt="" class="about-bottle about-bottle-water" loading="eager">
-                    <img src="{{ asset('liquid/electrolyte.webp') }}" alt="" class="about-bottle about-bottle-electrolyte" loading="lazy">
-                    <img src="{{ asset('liquid/juice.webp') }}" alt="" class="about-bottle about-bottle-juice" loading="lazy">
+                    <img src="{{ $bottleUrl('water') }}" alt="" class="about-bottle about-bottle-water" loading="eager">
+                    <img src="{{ $bottleUrl('electrolyte') }}" alt="" class="about-bottle about-bottle-electrolyte" loading="lazy">
+                    <img src="{{ $bottleUrl('juice') }}" alt="" class="about-bottle about-bottle-juice" loading="lazy">
                 </div>
             </div>
         </div>
@@ -96,7 +96,7 @@
                             </div>
                             @if(in_array($slug, ['water','electrolyte','juice'], true))
                                 <div class="moment-panel-bottle-wrap" aria-hidden="true">
-                                    <img src="{{ asset('liquid/'.$slug.'.webp') }}" alt="" loading="lazy" class="moment-panel-bottle">
+                                    <img src="{{ $bottleUrl($slug) }}" alt="" loading="lazy" class="moment-panel-bottle">
                                 </div>
                             @endif
                             <div class="moment-panel-body">

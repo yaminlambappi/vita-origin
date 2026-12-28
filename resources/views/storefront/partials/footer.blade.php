@@ -65,7 +65,7 @@
                         <a href="{{ route('storefront.products.index', ['family' => 'water']) }}" class="shore-vessel shore-vessel--water" data-finale-vessel="water" aria-label="Explore packaged drinking water">
                             <span class="shore-vessel-halo" aria-hidden="true"></span>
                             <span class="shore-vessel-splash" aria-hidden="true"></span>
-                            <img src="{{ asset('liquid/water.webp') }}" alt="Packaged drinking water bottle" loading="lazy" width="360" height="720" class="shore-bottle-img">
+                            <img src="{{ $bottleUrl('water') }}" alt="Packaged drinking water bottle" loading="lazy" width="360" height="720" class="shore-bottle-img">
                             <span class="shore-vessel-tag"><x-storefront.liquid-icon name="water"/><span>Drinking Water</span></span>
                         </a>
                         @endif
@@ -74,7 +74,7 @@
                         <a href="{{ route('storefront.products.index', ['family' => 'electrolyte']) }}" class="shore-vessel shore-vessel--electrolyte" data-finale-vessel="electrolyte" aria-label="Explore electrolyte drinks">
                             <span class="shore-vessel-halo" aria-hidden="true"></span>
                             <span class="shore-vessel-splash" aria-hidden="true"></span>
-                            <img src="{{ asset('liquid/electrolyte.webp') }}" alt="Electrolyte sports drink bottle" loading="lazy" width="380" height="760" class="shore-bottle-img">
+                            <img src="{{ $bottleUrl('electrolyte') }}" alt="Electrolyte sports drink bottle" loading="lazy" width="380" height="760" class="shore-bottle-img">
                             <span class="shore-vessel-tag"><x-storefront.liquid-icon name="electrolyte"/><span>Electrolytes</span></span>
                         </a>
                         @endif
@@ -83,7 +83,7 @@
                         <a href="{{ route('storefront.products.index', ['family' => 'juice']) }}" class="shore-vessel shore-vessel--juice" data-finale-vessel="juice" aria-label="Explore fruit juice range">
                             <span class="shore-vessel-halo" aria-hidden="true"></span>
                             <span class="shore-vessel-splash" aria-hidden="true"></span>
-                            <img src="{{ asset('liquid/juice.webp') }}" alt="Pressed fruit juice bottle" loading="lazy" width="360" height="720" class="shore-bottle-img">
+                            <img src="{{ $bottleUrl('juice') }}" alt="Pressed fruit juice bottle" loading="lazy" width="360" height="720" class="shore-bottle-img">
                             <span class="shore-vessel-tag"><x-storefront.liquid-icon name="juice"/><span>Fruit Juice</span></span>
                         </a>
                         @endif

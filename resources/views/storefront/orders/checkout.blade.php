@@ -173,7 +173,7 @@
                                     $vLabel = $line['variant_code'] ?: ((int) ($line['item']->volume_ml ?: 500) . 'ml');
                                 @endphp
                                 <li class="checkout-mini-item">
-                                    <img src="{{ asset('liquid/'.$fam.'.webp') }}" alt="" width="34" height="48" class="commerce-thumb">
+                                    <img src="{{ $bottleUrl($fam) }}" alt="" width="34" height="48" class="commerce-thumb">
                                     <div class="checkout-mini-info">
                                         <strong>{{ $line['item']->name }}</strong>
                                         <span>{{ ucfirst($line['pack_unit']) }} ({{ $vLabel }}) × {{ (int) $line['pack_qty'] }} · {{ (int) $line['base_qty'] }} bottles</span>

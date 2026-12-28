@@ -74,7 +74,7 @@
                                     $packPrice = round((float) $line['unit_price'] * $mult, 2);
                                 @endphp
                                 <article class="commerce-row cart-line-card" data-cart-row="{{ $key }}">
-                                    <img src="{{ asset('liquid/'.$fam.'.webp') }}" alt="{{ $line['item']->name }}" class="commerce-thumb" width="48" height="68">
+                                    <img src="{{ $bottleUrl($fam) }}" alt="{{ $line['item']->name }}" class="commerce-thumb" width="48" height="68">
                                     <div class="commerce-row-info">
                                         <div class="cart-line-title-row">
                                             <strong>{{ $line['item']->name }}</strong>

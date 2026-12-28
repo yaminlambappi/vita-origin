@@ -22,7 +22,7 @@
                     <div class="col-md-6"><label class="form-label">Primary Enquiry CTA Label</label><input type="text" name="page_copy[services_cta]" class="form-control" value="{{ old('page_copy.services_cta', $copy['services_cta'] ?? 'Request a price list') }}"></div>
                     <div class="col-12"><label class="form-label">Catalogue Lead Copy</label><textarea name="page_copy[services_lead]" rows="2" class="form-control">{{ old('page_copy.services_lead', $copy['services_lead'] ?? 'Explore our packaged drinking water, electrolyte drinks, and fruit juices.') }}</textarea></div>
                 </div>
-                <x-admin.media-upload name="directory_image" label="Catalogue Hero Artwork" :current-url="$copy['services_directory_image'] ?? asset('liquid/water.webp')" alt-name="directory_image_alt" dimensions="1200 × 800 px" />
+                <x-admin.media-upload name="directory_image" label="Catalogue Hero Artwork" :current-url="$copy['services_directory_image'] ?? \App\Services\Content\HomeHeroImages::url('water')" alt-name="directory_image_alt" dimensions="1200 × 800 px" />
             </div>
         </div>
         <div class="card mb-4">

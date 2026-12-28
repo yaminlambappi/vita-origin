@@ -181,3 +181,7 @@ ADR-style. Status values: `assumed` \| `proposed` \| `confirmed` \| `superseded`
 ## D-015 — Home hero bottle artwork (assumed, 2026-12-27)
 
 The three home hero slots belong to the beverage families. Editors can change campaign artwork without changing inventory or catalogue images. Use transparent PNG or WebP cutouts because the liquid renderer reads the alpha channel for the 3D silhouette. Keep previous uploads protected for revision recovery. Client approval of actual artwork remains outstanding.
+
+## D-016 — Shared beverage family images (assumed, 2026-12-27)
+
+The requested sitewide propagation supersedes the hero-only display rule in D-015. A published Section 01 image supplies every generic presentation of that family. A specific product gallery still belongs to that product. Reuse existing signed images within a request and leave original files available as fallbacks.

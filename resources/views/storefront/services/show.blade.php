@@ -143,7 +143,7 @@
                     </div>
                 @elseif ($concept)
                     <div class="bottle" aria-hidden="true">
-                        <img style="view-transition-name:bottle-{{ $service->slug }}" src="{{ asset('liquid/'.$family.'.webp') }}" alt="">
+                        <img style="view-transition-name:bottle-{{ $service->slug }}" src="{{ $bottleUrl($family) }}" alt="">
                         <span class="product-ground-shadow product-ground-shadow--detail"></span>
                     </div>
                 @endif

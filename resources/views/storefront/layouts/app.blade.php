@@ -40,7 +40,7 @@
                             $dLineTotal = (float) ($cRow['line_total'] ?? 0);
                         @endphp
                         <li class="quencher-drawer-item" data-drawer-item="{{ $cKey }}">
-                            <img src="{{ asset('liquid/'.$dFam.'.webp') }}" alt="" width="34" height="50" class="commerce-thumb">
+                            <img src="{{ $bottleUrl($dFam) }}" alt="" width="34" height="50" class="commerce-thumb">
                             <div class="quencher-drawer-item-info">
                                 <strong>{{ $cRow['item_name'] ?? ('Item #' . ($cRow['item_id'] ?? '')) }}</strong>
                                 <small>{{ strtoupper($cRow['pack_unit'] ?? 'bottle') }} ({{ $cRow['variant_code'] ?? '500ml' }})</small>

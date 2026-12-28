@@ -25,9 +25,9 @@
     <main class="access-layout">
         <div class="access-art" aria-hidden="true">
             <div class="access-trio">
-                <img src="{{ asset('liquid/water.webp') }}" alt="">
-                <img src="{{ asset('liquid/electrolyte.webp') }}" alt="">
-                <img src="{{ asset('liquid/juice.webp') }}" alt="">
+                <img src="{{ \App\Services\Content\HomeHeroImages::url('water') }}" alt="">
+                <img src="{{ \App\Services\Content\HomeHeroImages::url('electrolyte') }}" alt="">
+                <img src="{{ \App\Services\Content\HomeHeroImages::url('juice') }}" alt="">
             </div>
             <span class="access-floor-shadow"></span>
         </div>

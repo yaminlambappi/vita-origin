@@ -76,7 +76,7 @@
                             $lineTotal = (float) ($line->line_total ?: ((float) $line->qty_ordered * (float) $line->unit_price));
                         @endphp
                         <div class="commerce-row">
-                            <img src="{{ asset('liquid/'.$fam.'.webp') }}" alt="" width="40" height="58" class="commerce-thumb">
+                            <img src="{{ $bottleUrl($fam) }}" alt="" width="40" height="58" class="commerce-thumb">
                             <div class="commerce-row-info">
                                 <strong>{{ $line->item_name ?: $line->item?->name }}</strong>
                                 <span class="commerce-row-meta">

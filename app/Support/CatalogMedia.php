@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Services\Content\HomeHeroImages;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -41,6 +42,10 @@ class CatalogMedia
         }
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
             return $path;
+        }
+        // Legacy covers can reference a bundled family bottle directly.
+        if (preg_match('~^liquid/(water|electrolyte|juice)\.webp$~', $path, $match)) {
+            return HomeHeroImages::url($match[1]);
         }
         if (str_starts_with($path, 'liquid/') || str_starts_with($path, 'img/')) {
             return '/' . $path;

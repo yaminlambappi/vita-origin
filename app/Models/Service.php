@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Content\HomeHeroImages;
 use App\Support\CatalogMedia;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -103,7 +104,7 @@ class Service extends Model
 
         $family = $this->category?->slug ?: $this->icon;
         if (in_array($family, ['water', 'electrolyte', 'juice'], true)) {
-            return asset('liquid/' . $family . '.webp');
+            return HomeHeroImages::url($family);
         }
 
         return null;

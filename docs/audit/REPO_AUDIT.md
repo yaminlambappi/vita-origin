@@ -192,3 +192,6 @@ This audit starts a clean Phase 0 completion path without discarding the existin
 ## 2026-12-27 · Home hero inspection
 
 At bdc1e4c, the CMS showed three fixed thumbnails. The home Blade view loaded the matching bundled WebP files directly. The liquid renderer reads the same image for its silhouette and texture. Inventory uploads are separate. The existing CMS update route is permission checked and records revisions. Testing uses a separate socket-only MySQL instance, private temporary storage and array mail.
+
+### 2026-12-27 · Bottle reuse
+At 93ecb2c the hero alone resolved the published upload. Moments, the footer, catalogue, customer and dealer screens, login and cart JSON built direct WebP URLs. Product gallery paths can also contain a bundled image. Preserve library originals and resolve family defaults at display time.

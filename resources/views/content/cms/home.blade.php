@@ -36,7 +36,7 @@
             <div class="card-header">
                 <div>
                     <h3 class="card-title mb-1">01 · Hero Section &amp; 3D Beverage Chapters</h3>
-                    <div class="text-muted fs-7">Use one upright bottle per image with a transparent background. PNG or WebP, up to 8 MB and 4096 px per side. Removing a custom image restores the original bottle when published.</div>
+                    <div class="text-muted fs-7">Publishing updates this bottle across the website. Individual product photos stay separate. Use one upright bottle per image with a transparent background. PNG or WebP, up to 8 MB and 4096 px per side. Removing a custom image restores the original bottle when published.</div>
                 </div>
                 <span class="badge badge-light-primary">Frontend Section 01</span>
             </div>
