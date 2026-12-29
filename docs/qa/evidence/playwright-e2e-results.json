@@ -1,0 +1,155 @@
+{
+  "timestamp": "2026-12-29T14:59:58Z",
+  "baseUrl": "http://127.0.0.1:8199",
+  "viewportsTested": [
+    {
+      "viewport": "360x800",
+      "status": 200,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "390x844",
+      "status": 200,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "768x1024",
+      "status": 200,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1024x768",
+      "status": 200,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1366x768",
+      "status": 200,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1440x900",
+      "status": 200,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1920x1080",
+      "status": 200,
+      "horizontalOverflow": false
+    }
+  ],
+  "pagesTested": [
+    {
+      "route": "/",
+      "status": 200,
+      "title": "Vita-Origin \u2014 beverages \u2014 Vita-Origin"
+    },
+    {
+      "route": "/products",
+      "status": 200,
+      "title": "Products \u2014 Vita-Origin"
+    },
+    {
+      "route": "/products/drinking-water",
+      "status": 200,
+      "title": "Drinking water | Vita-Origin \u2014 Vita-Origin"
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "title": "About Vita-Origin \u2014 Vita-Origin"
+    },
+    {
+      "route": "/faq",
+      "status": 200,
+      "title": "Frequently asked questions \u2014 Vita-Origin"
+    },
+    {
+      "route": "/contact",
+      "status": 200,
+      "title": "Contact \u2014 Vita-Origin"
+    },
+    {
+      "route": "/dealership",
+      "status": 200,
+      "title": "Become a Dealer or Distributor | Vita-Origin \u2014 Vita-Origin"
+    },
+    {
+      "route": "/order",
+      "status": 200,
+      "title": "Shopping Cart | Vita-Origin \u2014 Vita-Origin"
+    },
+    {
+      "route": "/track-order",
+      "status": 200,
+      "title": "Order Tracking | Vita-Origin \u2014 Vita-Origin"
+    },
+    {
+      "route": "/login",
+      "status": 200,
+      "title": "Login | Vita-Origin"
+    },
+    {
+      "route": "/register",
+      "status": 200,
+      "title": "Create Customer Account | Vita-Origin \u2014 Vita-Origin"
+    },
+    {
+      "route": "/admin/dashboard",
+      "status": 200,
+      "title": "Dashboard | Vita-Origin"
+    },
+    {
+      "route": "/admin/cms/home",
+      "status": 200,
+      "title": "Manage Website \u2014 Home Page | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/orders",
+      "status": 200,
+      "title": "All Orders | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/inventory/overview",
+      "status": 200,
+      "title": "Inventory Overview | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/warehouses/overview",
+      "status": 200,
+      "title": "Warehouse Overview | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/production/overview",
+      "status": 200,
+      "title": "Production Overview | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/recipes",
+      "status": 200,
+      "title": "Product Recipes / Bill of Materials | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/delivery/pending",
+      "status": 200,
+      "title": "Pending Dispatch | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/finance/overview",
+      "status": 200,
+      "title": "Financial Overview | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/reports/profitability",
+      "status": 200,
+      "title": "22 \u00b7 Gross & Operating Profitability Report | Vita-Origin"
+    },
+    {
+      "route": "/admin/erp/business-settings",
+      "status": 200,
+      "title": "Business Settings | Vita-Origin"
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": []
+}

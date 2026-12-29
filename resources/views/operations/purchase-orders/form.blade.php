@@ -39,7 +39,7 @@
                 <div class="table-responsive">
                     <table class="table align-middle" id="po-lines">
                         <thead><tr><th>Item</th><th>UOM</th><th>Qty</th><th>Unit price</th></tr></thead>
-                        <tbody>
+                        <tbody id="po-lines-tbody">
                             <tr>
                                 <td>
                                     <select name="lines[0][item_id]" class="form-select" required>
@@ -61,7 +61,7 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="text-muted fs-7 mb-0">Additional lines can be added in a later iteration; draft POs support multi-line via API/domain service today.</p>
+                <button type="button" class="btn btn-sm btn-light-primary mt-2" onclick="const tb=document.getElementById('po-lines-tbody'); const idx=tb.children.length; const row=tb.children[0].cloneNode(true); row.querySelectorAll('select,input').forEach(el => { el.name = el.name.replace(/\[\d+\]/, '['+idx+']'); }); tb.appendChild(row);">+ Add Purchase Order Line</button>
             </div>
         </div>
         <div class="card-footer d-flex justify-content-end gap-3">

@@ -11,7 +11,7 @@ class SalesOrderLine extends Model
         'sales_order_id', 'item_id', 'uom_id', 'line_no', 'item_name',
         'sku_snapshot', 'packaging_snapshot', 'qty_ordered', 'qty_reserved',
         'qty_dispatched', 'qty_delivered', 'qty_returned', 'unit_price',
-        'discount_amount', 'tax_rate', 'tax_amount', 'line_total',
+        'unit_cost_snapshot', 'discount_amount', 'tax_rate', 'tax_amount', 'line_total',
     ];
 
     protected function casts(): array
@@ -23,6 +23,7 @@ class SalesOrderLine extends Model
             'qty_delivered' => 'decimal:6',
             'qty_returned' => 'decimal:6',
             'unit_price' => 'decimal:6',
+            'unit_cost_snapshot' => 'decimal:4',
             'discount_amount' => 'decimal:2',
             'tax_rate' => 'decimal:4',
             'tax_amount' => 'decimal:2',

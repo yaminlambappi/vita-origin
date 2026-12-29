@@ -9,9 +9,16 @@
                 <div class="card-header"><h3 class="card-title">Issue Raw Material to Batch</h3></div>
                 <div class="card-body">
                     @if ($openOrders->isNotEmpty() && $rawLots->isNotEmpty())
-                        <form method="POST" action="{{ route('erp.production-orders.consume', $openOrders->first()) }}">
+                        <form method="POST" action="{{ route('erp.production-orders.consume', $openOrders->first()) }}" id="consume-material-form">
                             @csrf
-                            <div class="mb-2"><label class="form-label">Work Order: <strong>{{ $openOrders->first()->number }}</strong></label></div>
+                            <div class="mb-2">
+                                <label class="form-label required">Work Order</label>
+                                <select name="work_order_id" class="form-select form-select-sm" onchange="document.getElementById('consume-material-form').action = this.selectedOptions[0].dataset.action">
+                                    @foreach ($openOrders as $openWo)
+                                        <option value="{{ $openWo->id }}" data-action="{{ route('erp.production-orders.consume', $openWo) }}">{{ $openWo->number }} (Plan: {{ (int) $openWo->planned_qty }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
                             <div class="mb-2"><label class="form-label required">Released Raw Material Lot</label>
                                 <select name="lot_id" class="form-select form-select-sm" required onchange="document.getElementById('cons_item_id').value = this.selectedOptions[0].dataset.item">
                                     @foreach ($rawLots as $l)

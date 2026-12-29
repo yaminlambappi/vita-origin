@@ -3,10 +3,10 @@
 @php $breadcrumb = [['title' => 'Finance & Expenses'], ['title' => 'Financial Overview']]; @endphp
 @section('content')
     <div class="row g-3 mb-4">
-        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Sales Revenue (BDT)</div><div class="fs-3 fw-bold text-primary">{{ number_format($salesRevenue, 2) }}</div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Accounts Receivable (BDT)</div><div class="fs-3 fw-bold text-warning">{{ number_format($receivables, 2) }}</div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Operational Expenses (BDT)</div><div class="fs-3 fw-bold text-danger">{{ number_format($operationalExpenses, 2) }}</div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Est. Operating Profit (BDT)</div><div class="fs-3 fw-bold text-success">{{ number_format($operatingProfit, 2) }}</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Net Sales Revenue (BDT)</div><div class="fs-3 fw-bold text-primary">{{ number_format($salesRevenue, 2) }}</div><div class="text-muted fs-8">COGS: BDT {{ number_format($cogs ?? 0, 2) }} · Gross Profit: BDT {{ number_format($grossProfit ?? 0, 2) }}</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Accounts Receivable / Payable</div><div class="fs-4 fw-bold text-warning">AR: {{ number_format($receivables, 2) }}</div><div class="text-muted fs-8">AP: BDT {{ number_format($payables ?? 0, 2) }}</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Operating Expenses &amp; Cash</div><div class="fs-4 fw-bold text-danger">Exp: {{ number_format($operationalExpenses, 2) }}</div><div class="text-muted fs-8">Closing Cash: BDT {{ number_format($closingCash ?? 0, 2) }}</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body p-3"><div class="text-muted fs-8">Est. Operating Profit (BDT)</div><div class="fs-3 fw-bold text-success">{{ number_format($operatingProfit, 2) }}</div><div class="text-muted fs-8">Inventory Val: BDT {{ number_format($inventoryValuation ?? 0, 2) }}</div></div></div></div>
     </div>
 
     <div class="card">

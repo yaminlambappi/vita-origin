@@ -64,19 +64,35 @@ class PurchaseOrderService
                 'idempotency_key' => $data['idempotency_key'] ?? null,
             ]);
 
+            $poSubtotal = '0.00';
+            $poTaxTotal = '0.00';
+
             foreach (array_values($data['lines']) as $index => $line) {
+                $qtyOrd = $this->decimal($line['qty_ordered']);
+                $uPrice = $this->decimal($line['unit_price'] ?? 0);
+                $tRate = $this->decimal($line['tax_rate'] ?? 0, 4);
+                $lineSub = bcmul($qtyOrd, $uPrice, 2);
+                $lineTax = bcmul($lineSub, bcdiv($tRate, '100', 6), 2);
+                $poSubtotal = bcadd($poSubtotal, $lineSub, 2);
+                $poTaxTotal = bcadd($poTaxTotal, $lineTax, 2);
+
                 PurchaseOrderLine::query()->create([
                     'purchase_order_id' => $po->id,
                     'item_id' => $line['item_id'],
                     'uom_id' => $line['uom_id'],
                     'line_no' => $index + 1,
-                    'qty_ordered' => $this->decimal($line['qty_ordered']),
+                    'qty_ordered' => $qtyOrd,
                     'qty_received' => '0.000000',
-                    'unit_price' => $this->decimal($line['unit_price'] ?? 0),
-                    'tax_rate' => $this->decimal($line['tax_rate'] ?? 0, 4),
+                    'unit_price' => $uPrice,
+                    'tax_rate' => $tRate,
                     'description' => $line['description'] ?? null,
                 ]);
             }
+
+            $po->subtotal = $poSubtotal;
+            $po->tax_total = $poTaxTotal;
+            $po->grand_total = bcadd($poSubtotal, $poTaxTotal, 2);
+            $po->save();
 
             return $po->load('lines');
         });
@@ -190,7 +206,11 @@ class PurchaseOrderService
                     throw new RuntimeException("Received quantity exceeds remaining ordered quantity for line {$line->line_no}.");
                 }
 
-                $item = Item::query()->findOrFail($line->item_id);
+                $item = Item::query()->whereKey($line->item_id)->lockForUpdate()->firstOrFail();
+                $preReceiptOnHand = (float) \App\Models\StockBalance::query()
+                    ->where('item_id', $item->id)
+                    ->whereIn('stock_status', [StockStatus::RELEASED, StockStatus::QUARANTINE, StockStatus::IN_TRANSIT])
+                    ->sum('on_hand');
                 $lotNumber = $incoming['lot_number'] ?? ($item->track_lots ? $receipt->number . '-L' . $line->line_no : null);
 
                 $receiptLine = GoodsReceiptLine::query()->create([
@@ -241,6 +261,19 @@ class PurchaseOrderService
 
                 $line->qty_received = bcadd($line->qty_received, $qty, 6);
                 $line->save();
+
+                if ((float) $line->unit_price > 0) {
+                    $incomingCost = (float) $line->unit_price;
+                    $receivedQty = (float) $qty;
+                    $oldCost = (float) ($item->cost_price ?? 0);
+                    if ($preReceiptOnHand <= 0.0001 || $oldCost <= 0.0001) {
+                        $item->cost_price = number_format($incomingCost, 2, '.', '');
+                    } else {
+                        $weighted = (($preReceiptOnHand * $oldCost) + ($receivedQty * $incomingCost)) / ($preReceiptOnHand + $receivedQty);
+                        $item->cost_price = number_format($weighted, 2, '.', '');
+                    }
+                    $item->save();
+                }
             }
 
             $po->load('lines');

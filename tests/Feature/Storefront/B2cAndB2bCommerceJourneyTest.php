@@ -287,4 +287,3 @@ it('enforces customer account isolation, suspended dealer blocking, and prevents
         'lines' => [['item_id' => $waterItem->id, 'pack_unit' => 'case', 'quantity' => 1]],
     ])->assertForbidden();
 });
-

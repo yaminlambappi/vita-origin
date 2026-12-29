@@ -161,6 +161,7 @@ class ErpOrderController extends Controller
                     'sku_snapshot' => $lp['item']->sku,
                     'qty_ordered' => number_format($lp['qty'], 6, '.', ''),
                     'unit_price' => number_format($lp['price'], 6, '.', ''),
+                    'unit_cost_snapshot' => (float) ($lp['item']->cost_price ?? 0) > 0 ? number_format((float) $lp['item']->cost_price, 4, '.', '') : null,
                     'line_total' => number_format($lp['lineTotal'], 2, '.', ''),
                 ]);
             }

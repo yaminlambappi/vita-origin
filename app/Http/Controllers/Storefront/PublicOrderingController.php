@@ -16,7 +16,6 @@ use App\Models\SalesOrder;
 use App\Models\SalesOrderLine;
 use App\Models\Service;
 use App\Models\Site;
-use App\Models\UnitOfMeasure;
 use App\Models\Warehouse;
 use App\Services\Content\HomeHeroImages;
 use App\Support\Seo;
@@ -631,6 +630,7 @@ class PublicOrderingController extends Controller
                     'packaging_snapshot' => $line['pack_unit'] . (! empty($line['variant_code']) ? ' (' . $line['variant_code'] . ')' : ''),
                     'qty_ordered' => number_format($line['base_qty'], 6, '.', ''),
                     'unit_price' => number_format($line['unit_price'], 6, '.', ''),
+                    'unit_cost_snapshot' => (float) ($line['item']->cost_price ?? 0) > 0 ? number_format((float) $line['item']->cost_price, 4, '.', '') : null,
                     'discount_amount' => number_format($line['discount_amount'] ?? 0, 2, '.', ''),
                     'tax_rate' => number_format($line['tax_rate'], 4, '.', ''),
                     'tax_amount' => number_format($line['tax_amount'], 2, '.', ''),

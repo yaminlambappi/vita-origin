@@ -55,7 +55,7 @@ class PartnerController extends Controller
         $data = $request->validate([
             'code' => ['required', 'string', 'max:32', Rule::unique('partners', 'code')->ignore($partner->id)],
             'name' => ['required', 'string', 'max:255'],
-            'partner_type' => ['required', Rule::in(['supplier', 'customer', 'distributor', 'carrier'])],
+            'partner_type' => ['required', Rule::in(['supplier', 'customer', 'dealer', 'distributor', 'carrier'])],
             'email' => ['nullable', 'email'],
             'phone' => ['nullable', 'string', 'max:50'],
             'tax_id' => ['nullable', 'string', 'max:64'],

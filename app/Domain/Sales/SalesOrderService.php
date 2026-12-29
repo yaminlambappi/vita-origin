@@ -67,16 +67,34 @@ class SalesOrderService
                 'idempotency_key' => $data['idempotency_key'] ?? null,
             ]);
 
+            $orderSubtotal = '0.00';
             foreach (array_values($data['lines']) as $i => $line) {
+                $item = Item::query()->find($line['item_id']);
+                $qtyOrd = $this->decimal($line['qty_ordered']);
+                $uPrice = $this->decimal($line['unit_price'] ?? 0);
+                $lineTotal = bcmul($qtyOrd, $uPrice, 2);
+                $orderSubtotal = bcadd($orderSubtotal, $lineTotal, 2);
+                $costSnap = $item && (float) $item->cost_price > 0
+                    ? number_format((float) $item->cost_price, 4, '.', '')
+                    : null;
+
                 SalesOrderLine::query()->create([
                     'sales_order_id' => $order->id,
                     'item_id' => $line['item_id'],
                     'uom_id' => $line['uom_id'],
                     'line_no' => $i + 1,
-                    'qty_ordered' => $this->decimal($line['qty_ordered']),
-                    'unit_price' => $this->decimal($line['unit_price'] ?? 0),
+                    'item_name' => $item?->name,
+                    'sku_snapshot' => $item?->sku,
+                    'qty_ordered' => $qtyOrd,
+                    'unit_price' => $uPrice,
+                    'unit_cost_snapshot' => $costSnap,
+                    'line_total' => $lineTotal,
                 ]);
             }
+
+            $order->subtotal = $orderSubtotal;
+            $order->grand_total = $orderSubtotal;
+            $order->save();
 
             return $order->load('lines');
         });
@@ -166,6 +184,16 @@ class SalesOrderService
 
                 $line->qty_reserved = '0.000000';
                 $line->save();
+            }
+
+            $hadInvoice = SalesInvoice::query()->where('sales_order_id', $locked->id)->where('status', 'posted')->exists();
+            if (! $hadInvoice && $locked->customer_id && $locked->payment_method === 'credit_terms' && in_array($locked->order_channel, ['dealer', 'distributor'], true)) {
+                $partner = \App\Models\Partner::query()->whereKey($locked->customer_id)->lockForUpdate()->first();
+                if ($partner) {
+                    $nextOut = bcsub((string) $partner->outstanding_balance, (string) $locked->grand_total, 2);
+                    $partner->outstanding_balance = bccomp($nextOut, '0', 2) > 0 ? $nextOut : '0.00';
+                    $partner->save();
+                }
             }
 
             $locked->status = 'cancelled';
@@ -294,6 +322,14 @@ class SalesOrderService
                     'quantity' => $qty,
                 ]);
 
+                $woOutput = \App\Models\WorkOrderOutput::query()->with('workOrder')->where('lot_id', $lot->id)->latest('id')->first();
+                $batchUnitCost = $woOutput?->workOrder && (float) $woOutput->workOrder->unit_production_cost > 0
+                    ? (float) $woOutput->workOrder->unit_production_cost
+                    : (float) ($item->cost_price ?? 0);
+                if ($batchUnitCost > 0) {
+                    $line->unit_cost_snapshot = number_format($batchUnitCost, 4, '.', '');
+                }
+
                 $line->qty_dispatched = bcadd((string) $line->qty_dispatched, $qty, 6);
                 $line->save();
             }
@@ -318,17 +354,49 @@ class SalesOrderService
 
         return DB::transaction(function () use ($order, $userId, $idempotencyKey) {
             $locked = SalesOrder::query()->with('lines')->whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if (! in_array($locked->status, ['dispatched', 'partially_dispatched', 'closed'], true)) {
+            if (! in_array($locked->status, ['dispatched', 'partially_dispatched', 'delivered', 'completed', 'closed'], true)) {
                 throw new RuntimeException('Invoice requires dispatched quantities.');
             }
 
+            $existingInvoices = SalesInvoice::query()
+                ->with('lines')
+                ->where('sales_order_id', $locked->id)
+                ->where('status', 'posted')
+                ->lockForUpdate()
+                ->get();
+
+            $invoicedByItem = [];
+            foreach ($existingInvoices as $extInv) {
+                foreach ($extInv->lines as $extLine) {
+                    $invoicedByItem[$extLine->item_id] = bcadd($invoicedByItem[$extLine->item_id] ?? '0.000000', (string) $extLine->quantity, 6);
+                }
+            }
+
             $subtotal = '0.00';
+            $billableLines = [];
             foreach ($locked->lines as $line) {
-                if (bccomp((string) $line->qty_dispatched, '0', 6) <= 0) {
+                $alreadyInvoiced = $invoicedByItem[$line->item_id] ?? '0.000000';
+                $billableQty = bcsub((string) $line->qty_dispatched, $alreadyInvoiced, 6);
+                if (bccomp($billableQty, '0', 6) <= 0) {
                     continue;
                 }
-                $lineTotal = bcmul((string) $line->qty_dispatched, (string) $line->unit_price, 2);
+                $lineTotal = bcmul($billableQty, (string) $line->unit_price, 2);
                 $subtotal = bcadd($subtotal, $lineTotal, 2);
+                $billableLines[] = ['line' => $line, 'qty' => $billableQty, 'line_total' => $lineTotal];
+                $invoicedByItem[$line->item_id] = bcadd($alreadyInvoiced, $billableQty, 6);
+            }
+
+            if (empty($billableLines)) {
+                throw new RuntimeException('All dispatched quantities for this order have already been invoiced.');
+            }
+
+            $isFirstInvoice = $existingInvoices->isEmpty();
+            $discountTotal = $isFirstInvoice ? number_format((float) ($locked->discount_total ?? 0), 2, '.', '') : '0.00';
+            $taxTotal = $isFirstInvoice ? number_format((float) ($locked->tax_total ?? 0), 2, '.', '') : '0.00';
+            $deliveryCharge = $isFirstInvoice ? number_format((float) ($locked->delivery_charge ?? 0), 2, '.', '') : '0.00';
+            $grandTotal = bcadd(bcadd(bcsub($subtotal, $discountTotal, 2), $taxTotal, 2), $deliveryCharge, 2);
+            if (bccomp($grandTotal, '0', 2) < 0) {
+                $grandTotal = '0.00';
             }
 
             $invoice = SalesInvoice::query()->create([
@@ -339,35 +407,38 @@ class SalesOrderService
                 'payment_status' => 'unpaid',
                 'currency_code' => $locked->currency_code,
                 'subtotal' => $subtotal,
-                'tax_total' => '0.00', // tax rules blocked until client confirmation
-                'grand_total' => $subtotal,
+                'discount_total' => $discountTotal,
+                'tax_total' => $taxTotal,
+                'delivery_charge' => $deliveryCharge,
+                'grand_total' => $grandTotal,
                 'paid_amount' => '0.00',
-                'balance_due' => $subtotal,
+                'balance_due' => $grandTotal,
                 'invoice_date' => now()->toDateString(),
                 'created_by' => $userId,
                 'idempotency_key' => $idempotencyKey,
             ]);
 
-            if ($locked->customer_id) {
+            $preChargedAtB2bOrder = $locked->payment_method === 'credit_terms'
+                && in_array($locked->order_channel, ['dealer', 'distributor'], true);
+
+            if ($locked->customer_id && ! $preChargedAtB2bOrder) {
                 $partner = \App\Models\Partner::query()->whereKey($locked->customer_id)->lockForUpdate()->first();
                 if ($partner) {
-                    $partner->outstanding_balance = bcadd((string) $partner->outstanding_balance, $subtotal, 2);
+                    $partner->outstanding_balance = bcadd((string) $partner->outstanding_balance, $grandTotal, 2);
                     $partner->save();
                 }
             }
 
-            foreach ($locked->lines as $line) {
-                if (bccomp((string) $line->qty_dispatched, '0', 6) <= 0) {
-                    continue;
-                }
+            foreach ($billableLines as $bl) {
+                $line = $bl['line'];
                 $item = Item::query()->find($line->item_id);
                 SalesInvoiceLine::query()->create([
                     'sales_invoice_id' => $invoice->id,
                     'item_id' => $line->item_id,
                     'description' => $item?->name,
-                    'quantity' => $line->qty_dispatched,
+                    'quantity' => $bl['qty'],
                     'unit_price' => $line->unit_price,
-                    'line_total' => bcmul((string) $line->qty_dispatched, (string) $line->unit_price, 2),
+                    'line_total' => $bl['line_total'],
                 ]);
             }
 
@@ -483,6 +554,20 @@ class SalesOrderService
                 $orderLine = $locked->lines->firstWhere('id', (int) ($lineInput['sales_order_line_id'] ?? 0))
                     ?? $locked->lines->firstWhere('item_id', (int) $lineInput['item_id']);
                 $qty = $this->decimal($lineInput['qty_returned']);
+                if (bccomp($qty, '0', 6) <= 0) {
+                    throw new InvalidArgumentException('Return quantity must be positive.');
+                }
+
+                if ($orderLine) {
+                    $maxEligible = bccomp((string) $orderLine->qty_dispatched, '0', 6) > 0
+                        ? (string) $orderLine->qty_dispatched
+                        : (string) $orderLine->qty_ordered;
+                    $remainingReturnable = bcsub($maxEligible, (string) $orderLine->qty_returned, 6);
+                    if (bccomp($qty, $remainingReturnable, 6) > 0) {
+                        throw new RuntimeException('Return quantity cannot exceed remaining fulfilled/ordered quantity.');
+                    }
+                }
+
                 $condition = $lineInput['condition'] ?? 'good';
                 $unitPrice = (string) ($lineInput['unit_price'] ?? $orderLine?->unit_price ?? '0.00');
                 $lineTotal = bcmul($qty, $unitPrice, 2);
@@ -497,6 +582,9 @@ class SalesOrderService
 
                 $item = Item::query()->findOrFail($lineInput['item_id']);
                 $uomId = $orderLine?->uom_id ?? $item->base_uom_id;
+                $costSnap = $orderLine && (float) ($orderLine->unit_cost_snapshot ?? 0) > 0
+                    ? (string) $orderLine->unit_cost_snapshot
+                    : number_format((float) ($item->cost_price ?? 0), 4, '.', '');
 
                 SalesReturnLine::query()->create([
                     'sales_return_id' => $returnDoc->id,
@@ -508,6 +596,7 @@ class SalesOrderService
                     'qty_restocked' => $isRestockable ? $qty : '0.000000',
                     'qty_written_off' => $isRestockable ? '0.000000' : $qty,
                     'unit_price' => $unitPrice,
+                    'unit_cost_snapshot' => $costSnap,
                     'line_total' => $lineTotal,
                     'condition' => $condition,
                 ]);
@@ -538,21 +627,55 @@ class SalesOrderService
 
             $allReturned = $locked->lines->every(fn (SalesOrderLine $l) => bccomp((string) $l->qty_returned, (string) $l->qty_dispatched, 6) >= 0 && bccomp((string) $l->qty_dispatched, '0', 6) > 0);
             $locked->status = $allReturned ? 'returned' : 'partially_returned';
-            if (($data['resolution_type'] ?? 'credit_note') === 'refund') {
+            $isRefund = ($data['resolution_type'] ?? 'credit_note') === 'refund';
+
+            if ($isRefund) {
                 $locked->payment_status = $allReturned ? 'refunded' : 'partially_refunded';
+                $refundCashAmt = min((float) $totalReturnAmount, (float) $locked->paid_total);
+                $unpaidCreditReduction = max(0.0, (float) $totalReturnAmount - $refundCashAmt);
+
+                if ($refundCashAmt > 0) {
+                    \App\Models\PaymentTransaction::query()->create([
+                        'number' => $this->numbers->next('payment', 'REF'),
+                        'transaction_type' => 'customer_refund',
+                        'partner_id' => $locked->customer_id,
+                        'sales_order_id' => $locked->id,
+                        'sales_invoice_id' => $invoice?->id,
+                        'sales_return_id' => $returnDoc->id,
+                        'amount' => number_format($refundCashAmt, 2, '.', ''),
+                        'currency_code' => $locked->currency_code ?: 'BDT',
+                        'payment_method' => $locked->payment_method ?: 'cash',
+                        'payment_date' => $data['return_date'] ?? now()->toDateString(),
+                        'status' => 'completed',
+                        'notes' => 'Refund for return ' . $returnDoc->number,
+                        'recorded_by' => $data['user_id'] ?? null,
+                    ]);
+                    $locked->paid_total = number_format(max(0.0, (float) $locked->paid_total - $refundCashAmt), 2, '.', '');
+                    if ($invoice) {
+                        $invoice->paid_amount = number_format(max(0.0, (float) $invoice->paid_amount - $refundCashAmt), 2, '.', '');
+                    }
+                }
+                $arReduction = number_format($unpaidCreditReduction, 2, '.', '');
+            } else {
+                $arReduction = $totalReturnAmount;
             }
             $locked->save();
 
             if ($invoice) {
-                $nextDue = bcsub((string) $invoice->balance_due, $totalReturnAmount, 2);
+                $nextDue = bcsub((string) $invoice->balance_due, $arReduction, 2);
                 $invoice->balance_due = bccomp($nextDue, '0', 2) > 0 ? $nextDue : '0.00';
+                if ($isRefund) {
+                    $invoice->payment_status = $allReturned ? 'refunded' : 'partially_refunded';
+                } elseif (bccomp($invoice->balance_due, '0', 2) <= 0 && bccomp((string) $invoice->paid_amount, '0', 2) > 0) {
+                    $invoice->payment_status = 'paid';
+                }
                 $invoice->save();
             }
 
-            if ($locked->customer_id) {
+            if ($locked->customer_id && bccomp($arReduction, '0', 2) > 0) {
                 $partner = \App\Models\Partner::query()->whereKey($locked->customer_id)->lockForUpdate()->first();
                 if ($partner) {
-                    $nextOut = bcsub((string) $partner->outstanding_balance, $totalReturnAmount, 2);
+                    $nextOut = bcsub((string) $partner->outstanding_balance, $arReduction, 2);
                     $partner->outstanding_balance = bccomp($nextOut, '0', 2) > 0 ? $nextOut : '0.00';
                     $partner->save();
                 }

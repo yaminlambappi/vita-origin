@@ -159,7 +159,6 @@ class PricingResolutionService
         ];
     }
 
-
     public function resolveLinePrice(Item $item, string $packUnit = 'bottle', float $packQty = 1, ?Partner $partner = null, ?string $variantCode = null): array
     {
         $packUnit = in_array($packUnit, ['bottle', 'carton', 'case'], true) ? $packUnit : 'bottle';

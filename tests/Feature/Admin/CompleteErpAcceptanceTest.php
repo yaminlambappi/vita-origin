@@ -22,7 +22,6 @@ use App\Models\Warehouse;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\OperationsDemoSeeder;
 use Database\Seeders\OperationsRolesSeeder;
-use Database\Seeders\VitaOriginCatalogSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -640,5 +639,3 @@ it('executes full realistic business simulation Scenarios A–I, financial & inv
         ->get(route('erp.recipes.index'))
         ->assertForbidden();
 });
-
-

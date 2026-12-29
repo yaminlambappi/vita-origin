@@ -37,6 +37,7 @@ class ErpAdminController extends Controller
             'default_distributor_credit_limit' => BusinessConfiguration::getValue('default_distributor_credit_limit', 500000),
             'expiry_alert_days' => BusinessConfiguration::getValue('expiry_alert_days', 30),
             'stock_reservation_hours' => BusinessConfiguration::getValue('stock_reservation_hours', 48),
+            'opening_cash' => BusinessConfiguration::getValue('opening_cash', 0),
             'default_warehouse_id' => BusinessConfiguration::getValue('default_warehouse_id', $warehouses->first()?->id),
         ];
 
@@ -61,6 +62,7 @@ class ErpAdminController extends Controller
             'default_distributor_credit_limit' => ['required', 'numeric', 'min:0'],
             'expiry_alert_days' => ['required', 'integer', 'min:1'],
             'stock_reservation_hours' => ['required', 'integer', 'min:1'],
+            'opening_cash' => ['nullable', 'numeric', 'min:0'],
             'default_warehouse_id' => ['nullable', 'exists:warehouses,id'],
         ]);
 

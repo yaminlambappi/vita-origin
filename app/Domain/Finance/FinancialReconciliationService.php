@@ -3,6 +3,7 @@
 namespace App\Domain\Finance;
 
 use App\Domain\Inventory\StockStatus;
+use App\Models\BusinessConfiguration;
 use App\Models\OperationalExpense;
 use App\Models\Partner;
 use App\Models\PaymentTransaction;
@@ -45,6 +46,8 @@ class FinancialReconciliationService
         $damagedExpiredPhysical = '0.000000';
         $inTransitPhysical = '0.000000';
         $inventoryValuation = '0.00';
+        $finishedGoodsValuation = '0.00';
+        $rawMaterialsValuation = '0.00';
 
         foreach ($balances as $b) {
             $onHand = (string) $b->on_hand;
@@ -64,7 +67,13 @@ class FinancialReconciliationService
 
             if (in_array($b->stock_status, [StockStatus::RELEASED, StockStatus::QUARANTINE, StockStatus::IN_TRANSIT], true) && bccomp($onHand, '0', 6) > 0) {
                 $unitCost = number_format((float) ($b->item?->cost_price ?? 0), 4, '.', '');
-                $inventoryValuation = bcadd($inventoryValuation, bcmul($onHand, $unitCost, 2), 2);
+                $layerVal = bcmul($onHand, $unitCost, 2);
+                $inventoryValuation = bcadd($inventoryValuation, $layerVal, 2);
+                if (in_array($b->item?->item_type, ['finished', 'wip'], true)) {
+                    $finishedGoodsValuation = bcadd($finishedGoodsValuation, $layerVal, 2);
+                } else {
+                    $rawMaterialsValuation = bcadd($rawMaterialsValuation, $layerVal, 2);
+                }
             }
         }
 
@@ -82,6 +91,8 @@ class FinancialReconciliationService
             'quarantine_stock' => (float) $quarantinePhysical,
             'damaged_expired_stock' => (float) $damagedExpiredPhysical,
             'in_transit_stock' => (float) $inTransitPhysical,
+            'finished_goods_valuation' => (float) $finishedGoodsValuation,
+            'raw_materials_valuation' => (float) $rawMaterialsValuation,
             'inventory_valuation' => (float) $inventoryValuation,
             'reconciliation_variance' => (float) $variance,
             'is_reconciled' => bccomp($variance, '0', 4) === 0 && bccomp($activeReservations, $projectedReserved, 4) === 0,
@@ -90,21 +101,74 @@ class FinancialReconciliationService
 
     public function reconcileFinancials(?string $fromDate = null, ?string $toDate = null): array
     {
-        $invoicesQ = SalesInvoice::query()->where('status', 'posted')
+        $invoicesQ = SalesInvoice::query()
+            ->with('lines')
+            ->where('status', 'posted')
             ->when($fromDate, fn ($q) => $q->whereDate('invoice_date', '>=', $fromDate))
             ->when($toDate, fn ($q) => $q->whereDate('invoice_date', '<=', $toDate));
 
-        $invoicedOrderIds = (clone $invoicesQ)->pluck('sales_order_id')->filter()->all();
-        $invoicedGross = number_format((float) $invoicesQ->sum('grand_total'), 2, '.', '');
+        $postedInvoices = $invoicesQ->get();
+        $invoicedGross = number_format((float) $postedInvoices->sum('grand_total'), 2, '.', '');
 
-        $uninvoicedOrdersGross = number_format((float) SalesOrder::query()
-            ->whereNotIn('status', ['cancelled', 'draft'])
-            ->when(! empty($invoicedOrderIds), fn ($q) => $q->whereNotIn('id', $invoicedOrderIds))
+        $allPostedInvoices = SalesInvoice::query()->with('lines')->where('status', 'posted')->get();
+        $invoicedQtyByOrderAndItem = [];
+        $ordersWithInvoices = [];
+        foreach ($allPostedInvoices as $inv) {
+            if ($inv->sales_order_id) {
+                $ordersWithInvoices[$inv->sales_order_id] = true;
+                foreach ($inv->lines as $iLine) {
+                    $key = $inv->sales_order_id . ':' . $iLine->item_id;
+                    $invoicedQtyByOrderAndItem[$key] = bcadd($invoicedQtyByOrderAndItem[$key] ?? '0.000000', (string) $iLine->quantity, 6);
+                }
+            }
+        }
+
+        $ordersInPeriod = SalesOrder::query()
+            ->with('lines')
+            ->whereNotIn('status', ['cancelled', 'draft', 'returned_to_warehouse'])
             ->when($fromDate, fn ($q) => $q->whereDate('order_date', '>=', $fromDate))
             ->when($toDate, fn ($q) => $q->whereDate('order_date', '<=', $toDate))
-            ->sum('grand_total'), 2, '.', '');
+            ->get();
 
-        $grossSalesRevenue = bcadd($invoicedGross, $uninvoicedOrdersGross, 2);
+        $fulfilledUninvoicedGross = '0.00';
+        $unfulfilledOrderPipeline = '0.00';
+
+        foreach ($ordersInPeriod as $order) {
+            $hasAnyInvoice = isset($ordersWithInvoices[$order->id]);
+            $orderDispatchedUninvoicedSub = '0.00';
+            $orderAllLinesDispatched = $order->lines->isNotEmpty();
+
+            foreach ($order->lines as $line) {
+                $key = $order->id . ':' . $line->item_id;
+                $invoicedQty = $invoicedQtyByOrderAndItem[$key] ?? '0.000000';
+                $dispatchedQty = (string) $line->qty_dispatched;
+                $orderedQty = (string) $line->qty_ordered;
+
+                if (bccomp($dispatchedQty, $orderedQty, 6) < 0) {
+                    $orderAllLinesDispatched = false;
+                }
+
+                $uninvoicedDispatchedQty = bcsub($dispatchedQty, $invoicedQty, 6);
+                if (bccomp($uninvoicedDispatchedQty, '0', 6) > 0) {
+                    $lineRev = bcmul($uninvoicedDispatchedQty, (string) $line->unit_price, 2);
+                    $orderDispatchedUninvoicedSub = bcadd($orderDispatchedUninvoicedSub, $lineRev, 2);
+                }
+
+                $recognizedQty = bccomp($dispatchedQty, $invoicedQty, 6) >= 0 ? $dispatchedQty : $invoicedQty;
+                $unfulfilledQty = bcsub($orderedQty, $recognizedQty, 6);
+                if (bccomp($unfulfilledQty, '0', 6) > 0) {
+                    $unfulfilledOrderPipeline = bcadd($unfulfilledOrderPipeline, bcmul($unfulfilledQty, (string) $line->unit_price, 2), 2);
+                }
+            }
+
+            if (! $hasAnyInvoice && $orderAllLinesDispatched && bccomp($orderDispatchedUninvoicedSub, '0', 2) > 0) {
+                $fulfilledUninvoicedGross = bcadd($fulfilledUninvoicedGross, (string) $order->grand_total, 2);
+            } elseif (bccomp($orderDispatchedUninvoicedSub, '0', 2) > 0) {
+                $fulfilledUninvoicedGross = bcadd($fulfilledUninvoicedGross, $orderDispatchedUninvoicedSub, 2);
+            }
+        }
+
+        $grossSalesRevenue = bcadd($invoicedGross, $fulfilledUninvoicedGross, 2);
 
         $returnsTotal = number_format((float) SalesReturn::query()->where('status', 'completed')
             ->when($fromDate, fn ($q) => $q->whereDate('return_date', '>=', $fromDate))
@@ -116,7 +180,7 @@ class FinancialReconciliationService
             $netSalesRevenue = '0.00';
         }
 
-        $netCogs = $this->calculateNetCogs($fromDate, $toDate);
+        $netCogs = $this->calculateNetCogs($fromDate, $toDate, $invoicedQtyByOrderAndItem);
         $grossProfit = bcsub($netSalesRevenue, $netCogs, 2);
         $capitalizedProductionCosts = number_format((float) WorkOrder::query()->sum('total_production_cost'), 2, '.', '');
 
@@ -137,14 +201,30 @@ class FinancialReconciliationService
 
         $invoiceReceivables = number_format((float) SalesInvoice::query()->where('status', 'posted')->sum('balance_due'), 2, '.', '');
         $partnerReceivables = number_format((float) Partner::query()->whereIn('partner_type', ['customer', 'dealer', 'distributor'])->sum('outstanding_balance'), 2, '.', '');
-        $receivables = bccomp($invoiceReceivables, '0', 2) > 0 ? $invoiceReceivables : $partnerReceivables;
+        $receivables = bccomp($invoiceReceivables, $partnerReceivables, 2) >= 0 ? $invoiceReceivables : $partnerReceivables;
 
         $payables = number_format((float) SupplierInvoice::query()->whereIn('status', ['posted', 'partially_paid'])->sum('balance_due'), 2, '.', '');
         $customerReceipts = number_format((float) PaymentTransaction::query()->where('transaction_type', 'customer_receipt')->where('status', 'completed')->sum('amount'), 2, '.', '');
+        $customerRefunds = number_format((float) PaymentTransaction::query()->where('transaction_type', 'customer_refund')->where('status', 'completed')->sum('amount'), 2, '.', '');
         $supplierPayments = number_format((float) PaymentTransaction::query()->where('transaction_type', 'supplier_payment')->where('status', 'completed')->sum('amount'), 2, '.', '');
+
+        $openingCash = \Illuminate\Support\Facades\Schema::hasTable('business_configurations')
+            ? number_format((float) BusinessConfiguration::getValue('opening_cash', 0), 2, '.', '')
+            : '0.00';
+        $cashOutflows = bcadd(bcadd($supplierPayments, $allLoggedExpenses, 2), $customerRefunds, 2);
+        $closingCash = bcsub(bcadd($openingCash, $customerReceipts, 2), $cashOutflows, 2);
+
+        $invSummary = $this->reconcileInventory();
+        $invValuation = number_format($invSummary['inventory_valuation'], 2, '.', '');
+        $totalAssets = bcadd(bcadd($closingCash, $invValuation, 2), $receivables, 2);
+        $totalLiabilities = $payables;
+        $closingEquity = bcsub($totalAssets, $totalLiabilities, 2);
 
         return [
             'gross_sales_revenue' => (float) $grossSalesRevenue,
+            'invoiced_sales_revenue' => (float) $invoicedGross,
+            'fulfilled_uninvoiced_revenue' => (float) $fulfilledUninvoicedGross,
+            'unfulfilled_order_pipeline' => (float) $unfulfilledOrderPipeline,
             'sales_returns_credits' => (float) $returnsTotal,
             'net_sales_revenue' => (float) $netSalesRevenue,
             'cogs' => (float) $netCogs,
@@ -158,22 +238,42 @@ class FinancialReconciliationService
             'partner_receivables' => (float) $partnerReceivables,
             'payables' => (float) $payables,
             'customer_receipts' => (float) $customerReceipts,
+            'customer_refunds' => (float) $customerRefunds,
             'supplier_payments' => (float) $supplierPayments,
+            'opening_cash' => (float) $openingCash,
+            'closing_cash' => (float) $closingCash,
+            'raw_materials_valuation' => $invSummary['raw_materials_valuation'],
+            'finished_goods_valuation' => $invSummary['finished_goods_valuation'],
+            'inventory_valuation' => $invSummary['inventory_valuation'],
+            'total_assets' => (float) $totalAssets,
+            'total_liabilities' => (float) $totalLiabilities,
+            'closing_equity' => (float) $closingEquity,
+            'balance_sheet_balanced' => bccomp($totalAssets, bcadd($totalLiabilities, $closingEquity, 2), 2) === 0,
         ];
     }
 
-    private function calculateNetCogs(?string $fromDate = null, ?string $toDate = null): string
+    private function calculateNetCogs(?string $fromDate = null, ?string $toDate = null, array $invoicedQtyByOrderAndItem = []): string
     {
         $orderLines = SalesOrderLine::query()
-            ->whereHas('salesOrder', fn ($q) => $q->whereNotIn('status', ['cancelled', 'draft'])
+            ->whereHas('salesOrder', fn ($q) => $q->whereNotIn('status', ['cancelled', 'draft', 'returned_to_warehouse'])
                 ->when($fromDate, fn ($b) => $b->whereDate('order_date', '>=', $fromDate))
                 ->when($toDate, fn ($b) => $b->whereDate('order_date', '<=', $toDate)))
             ->with('item')->get();
 
         $grossCogs = '0.00';
         foreach ($orderLines as $line) {
-            $qty = bccomp((string) $line->qty_dispatched, '0', 6) > 0 ? (string) $line->qty_dispatched : (string) $line->qty_ordered;
-            $unitCost = number_format((float) ($line->item?->cost_price ?? 0), 4, '.', '');
+            $key = $line->sales_order_id . ':' . $line->item_id;
+            $invoicedQty = $invoicedQtyByOrderAndItem[$key] ?? '0.000000';
+            $dispatchedQty = (string) $line->qty_dispatched;
+            $qty = bccomp($dispatchedQty, $invoicedQty, 6) >= 0 ? $dispatchedQty : $invoicedQty;
+
+            if (bccomp($qty, '0', 6) <= 0) {
+                continue;
+            }
+
+            $unitCost = (float) ($line->unit_cost_snapshot ?? 0) > 0
+                ? number_format((float) $line->unit_cost_snapshot, 4, '.', '')
+                : number_format((float) ($line->item?->cost_price ?? 0), 4, '.', '');
             $grossCogs = bcadd($grossCogs, bcmul($qty, $unitCost, 2), 2);
         }
 
@@ -185,7 +285,9 @@ class FinancialReconciliationService
 
         $restockedCogsCredit = '0.00';
         foreach ($restockedReturns as $rLine) {
-            $unitCost = number_format((float) ($rLine->item?->cost_price ?? 0), 4, '.', '');
+            $unitCost = (float) ($rLine->unit_cost_snapshot ?? 0) > 0
+                ? number_format((float) $rLine->unit_cost_snapshot, 4, '.', '')
+                : number_format((float) ($rLine->item?->cost_price ?? 0), 4, '.', '');
             $restockedCogsCredit = bcadd($restockedCogsCredit, bcmul((string) $rLine->qty_restocked, $unitCost, 2), 2);
         }
 

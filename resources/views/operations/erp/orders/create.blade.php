@@ -54,18 +54,23 @@
                 </div>
 
                 <h4 class="fs-6 mb-2">Order Line Items</h4>
-                <div class="row g-2 mb-3">
-                    <div class="col-md-6">
-                        <select name="lines[0][item_id]" class="form-select" required>
-                            @foreach ($items as $item)
-                                <option value="{{ $item->id }}">{{ $item->name }} ({{ $item->sku }}) — Retail: {{ $item->retail_price }} / Wholesale: {{ $item->wholesale_price }}</option>
-                            @endforeach
-                        </select>
+                <div id="manual-order-lines">
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <select name="lines[0][item_id]" class="form-select" required>
+                                @foreach ($items as $item)
+                                    <option value="{{ $item->id }}">{{ $item->name }} ({{ $item->sku }}) — Retail: {{ $item->retail_price }} / Wholesale: {{ $item->wholesale_price }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3"><input type="number" step="1" min="1" name="lines[0][qty_ordered]" class="form-control" value="24" required placeholder="Qty"></div>
+                        <div class="col-md-3"><input type="number" step="0.01" min="0" name="lines[0][unit_price]" class="form-control" placeholder="Auto tier price"></div>
                     </div>
-                    <div class="col-md-3"><input type="number" step="1" min="1" name="lines[0][qty_ordered]" class="form-control" value="24" required placeholder="Qty"></div>
-                    <div class="col-md-3"><input type="number" step="0.01" min="0" name="lines[0][unit_price]" class="form-control" placeholder="Auto tier price"></div>
                 </div>
-                <button type="submit" class="btn btn-primary">Create Sales Order</button>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="button" class="btn btn-light-primary" onclick="const list=document.getElementById('manual-order-lines'); const idx=list.children.length; const row=list.children[0].cloneNode(true); row.querySelectorAll('select,input').forEach(el => { el.name = el.name.replace(/\[\d+\]/, '['+idx+']'); }); list.appendChild(row);">+ Add Another Product Line</button>
+                    <button type="submit" class="btn btn-primary">Create Sales Order</button>
+                </div>
             </form>
         </div>
     </div>

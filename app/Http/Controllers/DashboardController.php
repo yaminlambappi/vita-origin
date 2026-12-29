@@ -17,7 +17,12 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
-        $is_admin_user = $user->is_superuser || session('role')?->slug === 'admin';
+        $roleSlug = session('role')?->slug ?? (($user->getAttributes()['primary_role_id'] ?? null) ? $user->role?->slug : null);
+        if (! $user->is_superuser && ! $user->can_access_admin_panel && (in_array($roleSlug, ['customer', 'dealer', 'distributor'], true) || Partner::query()->where('user_id', $user->id)->exists())) {
+            abort(403, 'External customer, dealer, and distributor accounts cannot access the internal administration dashboard.');
+        }
+
+        $is_admin_user = $user->is_superuser || $roleSlug === 'admin';
 
         $openPoStatuses = ['draft', 'submitted', 'approved', 'partially_received'];
         $quarantineLots = Lot::query()->where('status', 'quarantine')->count();

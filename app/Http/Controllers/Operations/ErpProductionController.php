@@ -9,7 +9,6 @@ use App\Domain\Quality\InspectionService;
 use App\Domain\Quality\LotReleaseService;
 use App\Http\Controllers\Controller;
 use App\Models\Inspection;
-use App\Models\InspectionPlan;
 use App\Models\Item;
 use App\Models\Lot;
 use App\Models\Recipe;
@@ -138,6 +137,7 @@ class ErpProductionController extends Controller
             'recipe_version_id' => ['required', 'exists:recipe_versions,id'],
             'warehouse_id' => ['required', 'exists:warehouses,id'],
             'planned_qty' => ['required', 'numeric', 'gt:0'],
+            'overhead_cost' => ['nullable', 'numeric', 'min:0'],
             'planned_start' => ['nullable', 'date'],
             'planned_end' => ['nullable', 'date'],
             'notes' => ['nullable', 'string'],
@@ -166,15 +166,19 @@ class ErpProductionController extends Controller
     public function recordBatchOutput(Request $request, WorkOrder $workOrder): RedirectResponse
     {
         $data = $request->validate([
+            'work_order_id' => ['nullable', 'exists:work_orders,id'],
             'good_qty' => ['required', 'numeric', 'gt:0'],
             'reject_qty' => ['nullable', 'numeric', 'min:0'],
+            'overhead_cost' => ['nullable', 'numeric', 'min:0'],
             'lot_number' => ['required', 'string', 'max:64'],
             'manufactured_on' => ['nullable', 'date'],
             'expires_on' => ['nullable', 'date'],
         ]);
 
+        $targetWo = ! empty($data['work_order_id']) ? WorkOrder::query()->findOrFail($data['work_order_id']) : $workOrder;
+
         try {
-            $out = $this->workOrders->recordOutput($workOrder, $data + ['recorded_by' => $request->user()->id]);
+            $out = $this->workOrders->recordOutput($targetWo, $data + ['recorded_by' => $request->user()->id]);
             flash()->success("Finished batch {$out->lot->lot_number} recorded into quarantine pending QA release.");
         } catch (Throwable $e) {
             flash()->error($e->getMessage());
@@ -196,14 +200,17 @@ class ErpProductionController extends Controller
     public function storeConsumption(Request $request, WorkOrder $workOrder): RedirectResponse
     {
         $data = $request->validate([
+            'work_order_id' => ['nullable', 'exists:work_orders,id'],
             'item_id' => ['required', 'exists:items,id'],
             'lot_id' => ['required', 'exists:lots,id'],
             'warehouse_id' => ['required', 'exists:warehouses,id'],
             'quantity' => ['required', 'numeric', 'gt:0'],
         ]);
 
+        $targetWo = ! empty($data['work_order_id']) ? WorkOrder::query()->findOrFail($data['work_order_id']) : $workOrder;
+
         try {
-            $this->workOrders->issueMaterial($workOrder, $data + ['issued_by' => $request->user()->id]);
+            $this->workOrders->issueMaterial($targetWo, $data + ['issued_by' => $request->user()->id]);
             flash()->success('Raw material consumption recorded and deducted from batch inventory.');
         } catch (Throwable $e) {
             flash()->error($e->getMessage());

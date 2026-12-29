@@ -258,7 +258,7 @@ class StockLedger
 
     public function releaseReservation(StockReservation $reservation, ?int $userId = null): StockReservation
     {
-        return DB::transaction(function () use ($reservation, $userId) {
+        return DB::transaction(function () use ($reservation) {
             $locked = StockReservation::query()->whereKey($reservation->id)->lockForUpdate()->firstOrFail();
             if ($locked->status !== 'active') {
                 return $locked;

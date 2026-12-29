@@ -13,7 +13,7 @@ trait PermissionTrait
             return true;
         }
 
-        $role = session('role');
+        $role = session('role') ?? (($this->getAttributes()['primary_role_id'] ?? null) ? $this->role : null);
         if (! $role) {
             return false;
         }

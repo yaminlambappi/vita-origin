@@ -11,7 +11,6 @@ use App\Models\PaymentTransaction;
 use App\Models\PurchaseOrder;
 use App\Models\SalesInvoice;
 use App\Models\SalesOrder;
-use App\Models\SalesOrderLine;
 use App\Models\Site;
 use App\Models\SupplierInvoice;
 use App\Models\Warehouse;
@@ -36,12 +35,15 @@ class ErpFinanceController extends Controller
         $cogs = $fin['cogs'];
         $grossProfit = $fin['gross_profit'];
         $operatingProfit = $fin['operating_profit'];
+        $closingCash = $fin['closing_cash'];
+        $inventoryValuation = $fin['inventory_valuation'];
 
         $recentTransactions = PaymentTransaction::query()->with(['partner', 'salesOrder', 'purchaseOrder'])->latest()->limit(10)->get();
 
         return view('operations.erp.finance.overview', compact(
             'salesRevenue', 'totalReceipts', 'receivables', 'payables',
-            'operationalExpenses', 'productionCosts', 'cogs', 'grossProfit', 'operatingProfit', 'recentTransactions'
+            'operationalExpenses', 'productionCosts', 'cogs', 'grossProfit', 'operatingProfit',
+            'closingCash', 'inventoryValuation', 'recentTransactions'
         ));
     }
 
@@ -89,21 +91,34 @@ class ErpFinanceController extends Controller
         ]);
 
         $po = PurchaseOrder::query()->findOrFail($data['purchase_order_id']);
-        $inv = SupplierInvoice::query()->create([
-            'number' => $this->numbers->next('supplier_invoice', 'SINV'),
-            'purchase_order_id' => $po->id,
-            'supplier_id' => $po->supplier_id,
-            'supplier_invoice_no' => $data['supplier_invoice_no'] ?? null,
-            'invoice_date' => $data['invoice_date'],
-            'due_date' => $data['due_date'] ?? null,
-            'subtotal' => $data['grand_total'],
-            'grand_total' => $data['grand_total'],
-            'paid_amount' => 0,
-            'balance_due' => $data['grand_total'],
-            'status' => 'posted',
-            'created_by' => $request->user()->id,
-            'notes' => $data['notes'] ?? null,
-        ]);
+        $inv = DB::transaction(function () use ($po, $data, $request) {
+            $amtFmt = number_format((float) $data['grand_total'], 2, '.', '');
+            $created = SupplierInvoice::query()->create([
+                'number' => $this->numbers->next('supplier_invoice', 'SINV'),
+                'purchase_order_id' => $po->id,
+                'supplier_id' => $po->supplier_id,
+                'supplier_invoice_no' => $data['supplier_invoice_no'] ?? null,
+                'invoice_date' => $data['invoice_date'],
+                'due_date' => $data['due_date'] ?? null,
+                'subtotal' => $amtFmt,
+                'grand_total' => $amtFmt,
+                'paid_amount' => 0,
+                'balance_due' => $amtFmt,
+                'status' => 'posted',
+                'created_by' => $request->user()->id,
+                'notes' => $data['notes'] ?? null,
+            ]);
+
+            if ($po->supplier_id) {
+                $supplier = Partner::query()->whereKey($po->supplier_id)->lockForUpdate()->first();
+                if ($supplier) {
+                    $supplier->outstanding_balance = bcadd((string) $supplier->outstanding_balance, $amtFmt, 2);
+                    $supplier->save();
+                }
+            }
+
+            return $created;
+        });
 
         flash()->success("Supplier invoice {$inv->number} recorded.");
 
@@ -118,9 +133,16 @@ class ErpFinanceController extends Controller
             'reference_number' => ['nullable', 'string', 'max:120'],
         ]);
 
+        if (bccomp(number_format((float) $data['amount'], 2, '.', ''), (string) $supplierInvoice->balance_due, 2) > 0) {
+            return back()->withErrors(['amount' => 'Supplier payment amount cannot exceed the open balance due on this invoice.']);
+        }
+
         DB::transaction(function () use ($supplierInvoice, $data, $request) {
             $locked = SupplierInvoice::query()->whereKey($supplierInvoice->id)->lockForUpdate()->firstOrFail();
             $amt = number_format((float) $data['amount'], 2, '.', '');
+            if (bccomp($amt, (string) $locked->balance_due, 2) > 0) {
+                throw new \RuntimeException('Payment exceeds remaining balance due.');
+            }
 
             PaymentTransaction::query()->create([
                 'number' => $this->numbers->next('payment', 'PAY'),
@@ -142,6 +164,24 @@ class ErpFinanceController extends Controller
             $locked->balance_due = bccomp($due, '0', 2) > 0 ? $due : '0.00';
             $locked->status = bccomp($locked->balance_due, '0', 2) <= 0 ? 'paid' : 'partially_paid';
             $locked->save();
+
+            if ($locked->purchase_order_id) {
+                $po = PurchaseOrder::query()->whereKey($locked->purchase_order_id)->lockForUpdate()->first();
+                if ($po) {
+                    $po->paid_total = bcadd((string) $po->paid_total, $amt, 2);
+                    $po->payment_status = bccomp((string) $po->paid_total, (string) $locked->grand_total, 2) >= 0 ? 'paid' : 'partially_paid';
+                    $po->save();
+                }
+            }
+
+            if ($locked->supplier_id) {
+                $supplier = Partner::query()->whereKey($locked->supplier_id)->lockForUpdate()->first();
+                if ($supplier) {
+                    $nextOut = bcsub((string) $supplier->outstanding_balance, $amt, 2);
+                    $supplier->outstanding_balance = bccomp($nextOut, '0', 2) > 0 ? $nextOut : '0.00';
+                    $supplier->save();
+                }
+            }
         });
 
         flash()->success('Supplier payment recorded.');
@@ -187,6 +227,13 @@ class ErpFinanceController extends Controller
             'approved_by' => $request->user()->id,
             'approved_at' => now(),
         ]);
+
+        if (! empty($exp->work_order_id)) {
+            $wo = WorkOrder::query()->find($exp->work_order_id);
+            if ($wo) {
+                app(\App\Domain\Manufacturing\WorkOrderService::class)->recalculateCost($wo);
+            }
+        }
 
         flash()->success("Operational expense {$exp->number} recorded.");
 

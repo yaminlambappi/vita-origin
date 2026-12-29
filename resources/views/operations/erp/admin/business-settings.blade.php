@@ -24,9 +24,10 @@
                     <div class="col-md-3"><label class="form-label required">Distributor Minimum Order Qty</label><input type="number" name="distributor_min_order_qty" value="{{ $config['distributor_min_order_qty'] }}" class="form-control" required></div>
                     <div class="col-md-3"><label class="form-label required">Near-Expiry Alert Threshold (Days)</label><input type="number" name="expiry_alert_days" value="{{ $config['expiry_alert_days'] }}" class="form-control" required></div>
 
-                    <div class="col-md-4"><label class="form-label required">Default Dealer Credit Limit (BDT)</label><input type="number" step="0.01" name="default_dealer_credit_limit" value="{{ $config['default_dealer_credit_limit'] }}" class="form-control" required></div>
-                    <div class="col-md-4"><label class="form-label required">Default Distributor Credit Limit (BDT)</label><input type="number" step="0.01" name="default_distributor_credit_limit" value="{{ $config['default_distributor_credit_limit'] }}" class="form-control" required></div>
-                    <div class="col-md-4"><label class="form-label required">Reservation Duration (Hours)</label><input type="number" name="stock_reservation_hours" value="{{ $config['stock_reservation_hours'] }}" class="form-control" required></div>
+                    <div class="col-md-3"><label class="form-label required">Default Dealer Credit Limit (BDT)</label><input type="number" step="0.01" name="default_dealer_credit_limit" value="{{ $config['default_dealer_credit_limit'] }}" class="form-control" required></div>
+                    <div class="col-md-3"><label class="form-label required">Default Distributor Credit Limit (BDT)</label><input type="number" step="0.01" name="default_distributor_credit_limit" value="{{ $config['default_distributor_credit_limit'] }}" class="form-control" required></div>
+                    <div class="col-md-3"><label class="form-label required">Reservation Duration (Hours)</label><input type="number" name="stock_reservation_hours" value="{{ $config['stock_reservation_hours'] }}" class="form-control" required></div>
+                    <div class="col-md-3"><label class="form-label">Opening Cash / Bank Balance (BDT)</label><input type="number" step="0.01" min="0" name="opening_cash" value="{{ $config['opening_cash'] ?? 0 }}" class="form-control"></div>
                 </div>
                 <button type="submit" class="btn btn-primary mt-4">Save Business Settings</button>
             </form>

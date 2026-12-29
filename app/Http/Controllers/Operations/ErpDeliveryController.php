@@ -54,13 +54,16 @@ class ErpDeliveryController extends Controller
             'scheduled_date' => ['nullable', 'date'],
         ]);
 
-        DB::transaction(function () use ($shipment, $data) {
-            $shipment->fill($data);
+        DB::transaction(function () use ($shipment, $data, $request) {
+            $lockedShipment = Shipment::query()->with('lines')->whereKey($shipment->id)->lockForUpdate()->firstOrFail();
+            $previousStatus = $lockedShipment->delivery_status;
+            $lockedShipment->fill($data);
+            $order = $lockedShipment->salesOrder()->with('lines')->lockForUpdate()->first();
+
             if ($data['delivery_status'] === 'delivered') {
-                $shipment->delivered_at = now();
-                $order = $shipment->salesOrder()->with('lines')->lockForUpdate()->first();
+                $lockedShipment->delivered_at = now();
                 if ($order) {
-                    foreach ($shipment->lines as $sLine) {
+                    foreach ($lockedShipment->lines as $sLine) {
                         $oLine = $order->lines->firstWhere('id', $sLine->sales_order_line_id);
                         if ($oLine) {
                             $oLine->qty_delivered = $oLine->qty_dispatched;
@@ -71,10 +74,63 @@ class ErpDeliveryController extends Controller
                     $order->save();
                 }
             } elseif ($data['delivery_status'] === 'delivery_failed') {
-                $shipment->failed_at = now();
-                $shipment->salesOrder?->update(['status' => 'delivery_failed']);
+                $lockedShipment->failed_at = now();
+                $order?->update(['status' => 'delivery_failed']);
+            } elseif ($data['delivery_status'] === 'returned_to_warehouse' && $previousStatus !== 'returned_to_warehouse') {
+                $ledger = app(\App\Domain\Inventory\StockLedger::class);
+                foreach ($lockedShipment->lines as $sLine) {
+                    $ledger->post([
+                        'movement_type' => 'receipt',
+                        'item_id' => $sLine->item_id,
+                        'lot_id' => $sLine->lot_id,
+                        'warehouse_id' => $lockedShipment->warehouse_id,
+                        'uom_id' => $sLine->uom_id,
+                        'quantity' => $sLine->quantity,
+                        'stock_status' => \App\Domain\Inventory\StockStatus::RELEASED,
+                        'reference_type' => Shipment::class,
+                        'reference_id' => $lockedShipment->id,
+                        'created_by' => $request->user()?->id,
+                        'idempotency_key' => 'shp-ret-wh-' . $lockedShipment->id . '-line-' . $sLine->id,
+                        'reason' => 'Failed delivery returned to warehouse (' . $lockedShipment->number . ')',
+                    ]);
+
+                    if ($order) {
+                        $oLine = $order->lines->firstWhere('id', $sLine->sales_order_line_id);
+                        if ($oLine) {
+                            $nextDisp = bcsub((string) $oLine->qty_dispatched, (string) $sLine->quantity, 6);
+                            $oLine->qty_dispatched = bccomp($nextDisp, '0', 6) > 0 ? $nextDisp : '0.000000';
+                            $oLine->qty_delivered = '0.000000';
+                            $oLine->save();
+                        }
+                    }
+                }
+
+                if ($order) {
+                    $order->status = 'returned_to_warehouse';
+                    $order->save();
+
+                    $unpaidInvoices = \App\Models\SalesInvoice::query()
+                        ->where('sales_order_id', $order->id)
+                        ->where('status', 'posted')
+                        ->where('paid_amount', '<=', 0)
+                        ->lockForUpdate()
+                        ->get();
+                    foreach ($unpaidInvoices as $inv) {
+                        if ($order->customer_id && (float) $inv->balance_due > 0) {
+                            $partner = \App\Models\Partner::query()->whereKey($order->customer_id)->lockForUpdate()->first();
+                            if ($partner) {
+                                $nextOut = bcsub((string) $partner->outstanding_balance, (string) $inv->balance_due, 2);
+                                $partner->outstanding_balance = bccomp($nextOut, '0', 2) > 0 ? $nextOut : '0.00';
+                                $partner->save();
+                            }
+                        }
+                        $inv->balance_due = '0.00';
+                        $inv->status = 'void';
+                        $inv->save();
+                    }
+                }
             }
-            $shipment->save();
+            $lockedShipment->save();
         });
 
         flash()->success("Shipment {$shipment->number} updated to {$data['delivery_status']}.");

@@ -11,6 +11,22 @@
                     <form method="POST" action="{{ route('erp.expenses.store') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-2"><label class="form-label required">Category</label><select name="expense_category_id" class="form-select form-select-sm" required>@foreach ($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+                        <div class="mb-2"><label class="form-label">Link to Production Batch / Work Order (Optional — Capitalizes into Batch Cost)</label>
+                            <select name="work_order_id" class="form-select form-select-sm">
+                                <option value="">None (Period Operating Expense)</option>
+                                @foreach ($workOrders as $wo)
+                                    <option value="{{ $wo->id }}">{{ $wo->number }} ({{ $wo->batch_number ?: $wo->status }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="mb-2"><label class="form-label">Warehouse / Site (Optional)</label>
+                            <select name="warehouse_id" class="form-select form-select-sm">
+                                <option value="">All / General</option>
+                                @foreach ($warehouses as $w)
+                                    <option value="{{ $w->id }}">{{ $w->name }} ({{ $w->code }})</option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="mb-2"><label class="form-label required">Date</label><input type="date" name="expense_date" value="{{ now()->toDateString() }}" class="form-control form-control-sm" required></div>
                         <div class="mb-2"><label class="form-label required">Amount (BDT)</label><input type="number" step="0.01" name="amount" value="500" class="form-control form-control-sm" required></div>
                         <div class="mb-2"><label class="form-label">Vendor / Payee</label><input type="text" name="vendor_name" class="form-control form-control-sm"></div>

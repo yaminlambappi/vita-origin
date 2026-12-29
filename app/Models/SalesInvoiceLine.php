@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SalesInvoiceLine extends Model
 {
@@ -17,5 +18,15 @@ class SalesInvoiceLine extends Model
             'unit_price' => 'decimal:6',
             'line_total' => 'decimal:2',
         ];
+    }
+
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(SalesInvoice::class, 'sales_invoice_id');
+    }
+
+    public function item(): BelongsTo
+    {
+        return $this->belongsTo(Item::class);
     }
 }

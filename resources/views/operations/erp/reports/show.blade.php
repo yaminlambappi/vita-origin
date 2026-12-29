@@ -40,7 +40,25 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary w-100">Apply</button></div>
+                <div class="col-md-1 d-flex gap-1">
+                    <button type="submit" class="btn btn-sm btn-primary w-100">Apply</button>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fs-8">Product / Material Filter</label>
+                    <select name="item_id" class="form-select form-select-sm">
+                        <option value="">All Items</option>
+                        @foreach (($items ?? []) as $it)
+                            <option value="{{ $it->id }}" @selected(request('item_id') == $it->id)>{{ $it->name }} ({{ $it->sku }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fs-8">Status Filter</label>
+                    <input type="text" name="status" value="{{ request('status') }}" class="form-control form-control-sm" placeholder="e.g. released, paid">
+                </div>
+                <div class="col-md-2">
+                    <a href="{{ url()->current() }}?sub_report={{ urlencode($subType ?? $reportKey) }}" class="btn btn-sm btn-light w-100">Reset Filters</a>
+                </div>
             </form>
         </div>
     </div>

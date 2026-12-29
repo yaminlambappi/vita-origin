@@ -77,6 +77,7 @@ class WorkOrderService
                 'warehouse_id' => $data['warehouse_id'],
                 'status' => 'draft',
                 'planned_qty' => $qty,
+                'overhead_cost' => isset($data['overhead_cost']) ? number_format((float) $data['overhead_cost'], 2, '.', '') : '0.00',
                 'uom_id' => $version->batch_uom_id,
                 'planned_start' => $data['planned_start'] ?? null,
                 'planned_end' => $data['planned_end'] ?? null,
@@ -272,11 +273,32 @@ class WorkOrderService
                 );
             }
 
+            $wo->batch_number = $data['lot_number'];
+            $wo->completed_qty = bcadd((string) $wo->completed_qty, $good, 6);
+            $wo->scrap_qty = bcadd((string) $wo->scrap_qty, $reject, 6);
+            if (isset($data['overhead_cost']) && is_numeric($data['overhead_cost'])) {
+                $wo->overhead_cost = number_format((float) $data['overhead_cost'], 2, '.', '');
+            }
+            $wo->status = 'completed';
+            $wo->completed_at = now();
+            $wo->save();
+
+            $this->recalculateCost($wo);
+
+            return $output;
+        });
+    }
+
+    public function recalculateCost(WorkOrder $workOrder): WorkOrder
+    {
+        return DB::transaction(function () use ($workOrder) {
+            $wo = WorkOrder::query()->with('issues')->whereKey($workOrder->id)->lockForUpdate()->firstOrFail();
+
             $matCost = '0.00';
             $pkgCost = '0.00';
             foreach ($wo->issues as $iss) {
                 $issItem = Item::query()->find($iss->item_id);
-                $unitCost = (string) ($issItem?->cost_price ?? '0.00');
+                $unitCost = number_format((float) ($issItem?->cost_price ?? 0), 4, '.', '');
                 $lineCost = bcmul((string) $iss->quantity, $unitCost, 2);
                 if ($issItem?->item_type === 'packaging') {
                     $pkgCost = bcadd($pkgCost, $lineCost, 2);
@@ -284,23 +306,55 @@ class WorkOrderService
                     $matCost = bcadd($matCost, $lineCost, 2);
                 }
             }
-            $overhead = (string) ($wo->overhead_cost ?? '0.00');
-            $totalCost = bcadd(bcadd($matCost, $pkgCost, 2), $overhead, 2);
-            $nextCompleted = bcadd((string) $wo->completed_qty, $good, 6);
-            $unitCostVal = bccomp($nextCompleted, '0', 6) > 0 ? bcdiv($totalCost, $nextCompleted, 4) : '0.0000';
 
-            $wo->batch_number = $data['lot_number'];
-            $wo->completed_qty = $nextCompleted;
-            $wo->scrap_qty = bcadd((string) $wo->scrap_qty, $reject, 6);
+            $linkedExpenses = \Illuminate\Support\Facades\Schema::hasTable('operational_expenses')
+                ? (string) \App\Models\OperationalExpense::query()
+                    ->where('work_order_id', $wo->id)
+                    ->whereIn('status', ['approved', 'paid'])
+                    ->sum('amount')
+                : '0.00';
+            $linkedExpensesFmt = number_format((float) $linkedExpenses, 2, '.', '');
+            $directOverhead = number_format((float) ($wo->overhead_cost ?? 0), 2, '.', '');
+
+            // If expenses are linked via work_order_id, ensure overhead_cost reflects at least their sum (or direct + linked if distinct).
+            $effectiveOverhead = bccomp($linkedExpensesFmt, '0', 2) > 0 && bccomp($directOverhead, '0', 2) === 0
+                ? $linkedExpensesFmt
+                : (bccomp($linkedExpensesFmt, $directOverhead, 2) === 0 ? $directOverhead : bcadd($directOverhead, $linkedExpensesFmt, 2));
+
+            $totalCost = bcadd(bcadd($matCost, $pkgCost, 2), $effectiveOverhead, 2);
+            $completedQty = (string) $wo->completed_qty;
+            $unitCostVal = bccomp($completedQty, '0', 6) > 0 ? bcdiv($totalCost, $completedQty, 4) : '0.0000';
+
             $wo->material_cost = $matCost;
             $wo->packaging_cost = $pkgCost;
+            $wo->overhead_cost = $effectiveOverhead;
             $wo->total_production_cost = $totalCost;
             $wo->unit_production_cost = $unitCostVal;
-            $wo->status = 'completed';
-            $wo->completed_at = now();
             $wo->save();
 
-            return $output;
+            if (bccomp($completedQty, '0', 6) > 0 && bccomp($unitCostVal, '0', 4) > 0) {
+                $outputItem = Item::query()->whereKey($wo->output_item_id)->lockForUpdate()->first();
+                if ($outputItem) {
+                    $totalOnHand = (float) \App\Models\StockBalance::query()
+                        ->where('item_id', $outputItem->id)
+                        ->whereIn('stock_status', [StockStatus::RELEASED, StockStatus::QUARANTINE, StockStatus::IN_TRANSIT])
+                        ->sum('on_hand');
+                    $batchQty = (float) $completedQty;
+                    $preBatchQty = max(0.0, $totalOnHand - $batchQty);
+                    $oldCost = (float) ($outputItem->cost_price ?? 0);
+                    $newUnitCost = (float) $unitCostVal;
+
+                    if ($preBatchQty <= 0.0001 || $oldCost <= 0.0001) {
+                        $outputItem->cost_price = number_format($newUnitCost, 2, '.', '');
+                    } else {
+                        $weighted = (($preBatchQty * $oldCost) + ($batchQty * $newUnitCost)) / ($preBatchQty + $batchQty);
+                        $outputItem->cost_price = number_format($weighted, 2, '.', '');
+                    }
+                    $outputItem->save();
+                }
+            }
+
+            return $wo;
         });
     }
 
