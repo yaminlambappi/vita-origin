@@ -1,7 +1,0 @@
-200	/	hits=[]
-200	/products	hits=[]
-200	/products/drinking-water	hits=[]
-200	/contact	hits=[]
-200	/faq	hits=[]
-200	/start	hits=[]
-done
